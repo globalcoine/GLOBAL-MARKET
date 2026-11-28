@@ -1,33 +1,124 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Global Market — discover products and independent sellers around the world.">
   <title>Global Market | A world of products</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
   <header class="topbar">
-    <a class="brand" href="#home"><span class="brand-mark">G</span><span>GLOBAL <b>MARKET</b></span></a>
-    <nav><a href="#browse">Explore</a><a href="#sell">Become a seller</a></nav>
+    <a class="brand" href="#home">
+      <span class="brand-mark">G</span>
+      <span>GLOBAL <b>MARKET</b></span>
+    </a>
+    <nav>
+      <a href="#browse">Explore</a>
+      <a href="#sell">Become a seller</a>
+    </nav>
     <a class="sign-in" href="#sell">Sign in</a>
   </header>
+
   <main id="home">
+
     <section class="hero">
-      <div class="hero-copy"><p class="eyebrow">ONE MARKET. MANY POSSIBILITIES.</p>
+      <div class="hero-copy">
+        <p class="eyebrow">ONE MARKET. MANY POSSIBILITIES.</p>
         <h1>Discover more.<br><em>Sell everywhere.</em></h1>
-        <p class="intro">A place for independent sellers and curious shoppers to meet. Explore unique products from around the world.</p>
-        <div class="actions"><a class="primary" href="#browse">Explore marketplace <span>→</span></a><a class="secondary" href="#sell">Start selling</a></div>
-        <div class="trust"><span>✦</span> Built for buyers and independent sellers</div>
+        <p class="intro">
+          A place for independent sellers and curious shoppers to meet.
+          Explore unique products from around the world.
+        </p>
+        <div class="actions">
+          <a class="primary" href="#browse">Explore marketplace <span>→</span></a>
+          <a class="secondary" href="#sell">Start selling</a>
+        </div>
+        <div class="trust">
+          <span>✦</span> Built for buyers and independent sellers
+        </div>
       </div>
-      <div class="hero-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="globe">🌍</div><div class="float-card card-a">✦ Discover something new</div><div class="float-card card-b">↗ Your next opportunity</div></div>
+
+      <div class="hero-art">
+        <div class="orb orb-one"></div>
+        <div class="orb orb-two"></div>
+        <div class="globe">🌍</div>
+        <div class="float-card card-a">✦ Discover something new</div>
+        <div class="float-card card-b">↗ Your next opportunity</div>
+      </div>
     </section>
-    <section class="section" id="browse"><div class="section-heading"><div><p class="eyebrow">START EXPLORING</p><h2>Browse categories</h2></div><span class="muted">More categories coming soon</span></div>
-      <div class="categories"><a class="category" href="#coming"><span>⌚</span><b>Electronics</b><small>Gadgets & devices</small></a><a class="category" href="#coming"><span>✧</span><b>Fashion</b><small>Style & accessories</small></a><a class="category" href="#coming"><span>⌂</span><b>Home & living</b><small>Make it yours</small></a><a class="category" href="#coming"><span>♧</span><b>Sports</b><small>Move with purpose</small></a></div>
+
+    <section class="section" id="browse">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">START EXPLORING</p>
+          <h2>Browse categories</h2>
+        </div>
+        <span class="muted">More categories coming soon</span>
+      </div>
+
+      <div class="categories">
+        <a class="category" href="#coming">
+          <span>⌚</span><b>Electronics</b>
+          <small>Gadgets & devices</small>
+        </a>
+        <a class="category" href="#coming">
+          <span>✧</span><b>Fashion</b>
+          <small>Style & accessories</small>
+        </a>
+        <a class="category" href="#coming">
+          <span>⌂</span><b>Home & living</b>
+          <small>Make it yours</small>
+        </a>
+        <a class="category" href="#coming">
+          <span>♧</span><b>Sports</b>
+          <small>Move with purpose</small>
+        </a>
+      </div>
     </section>
-    <section class="seller" id="sell"><div><p class="eyebrow">YOUR STORE STARTS HERE</p><h2>Have something to sell?</h2><p>Create your seller account and bring your products to a wider audience. Seller registration will be available in the next release.</p></div><a class="primary" href="mailto:hello@global-market.example?subject=Seller%20interest">I'm interested <span>→</span></a></section>
-    <section class="section coming" id="coming"><p class="eyebrow">THE FIRST RELEASE</p><h2>We're preparing the marketplace.</h2><p>Product listings, seller accounts and membership plans will be added in upcoming stages.</p></section>
+
+    <section class="seller" id="sell">
+      <div>
+        <p class="eyebrow">YOUR STORE STARTS HERE</p>
+        <h2>Have something to sell?</h2>
+        <p>
+          Create your seller account and bring your products
+          to a wider audience.
+        </p>
+      </div>
+      <a class="primary" href="mailto:hello@global-market.example?subject=Seller%20interest">
+        I'm interested <span>→</span>
+      </a>
+    </section>
+
+    <section class="section coming" id="coming">
+      <p class="eyebrow">THE FIRST RELEASE</p>
+      <h2>We're preparing the marketplace.</h2>
+      <p>Product listings, seller accounts and membership plans will be added in upcoming stages.</p>
+    </section>
+
   </main>
-  <footer><a class="brand" href="#home"><span class="brand-mark">G</span><span>GLOBAL <b>MARKET</b></span></a><span>© <span id="year"></span> Global Market. A world of possibilities.</span></footer>
+
+  <footer>
+    <a class="brand" href="#home">
+      <span class="brand-mark">G</span>
+      <span>GLOBAL <b>MARKET</b></span>
+    </a>
+    <span>
+      © <span id="year"></span> Global Market. A world of possibilities.
+    </span>
+  </footer>
+
+  <!-- Supabase library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Supabase connection -->
+  <script src="supabase.js"></script>
+
+  <!-- Main application -->
   <script src="script.js"></script>
-</body></html>
+
+</body>
+</html>
