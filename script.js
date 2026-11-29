@@ -54,6 +54,80 @@
     message.style.color = error ? "#b42318" : "#147d62";
   }
 
+  function isRecoveryLink() {
+    const hashParams = new URLSearchParams(
+      window.location.hash.substring(1)
+    );
+
+    const queryParams = new URLSearchParams(
+      window.location.search
+    );
+
+    return (
+      hashParams.get("type") === "recovery" ||
+      queryParams.get("type") === "recovery"
+    );
+  }
+
+  function showPasswordRecovery() {
+    authBox.style.display = "block";
+    dashboard.innerHTML = "";
+
+    authBox.innerHTML = `
+      <h3>Reset Your Password</h3>
+      <p>Choose a new password for your GLOBAL MARKET account.</p>
+
+      <label>New Password</label>
+      <input id="gm-new-password" type="password"
+        placeholder="Enter new password">
+
+      <label>Confirm New Password</label>
+      <input id="gm-confirm-password" type="password"
+        placeholder="Confirm new password">
+
+      <button id="gm-save-password" type="button">
+        Save New Password
+      </button>
+    `;
+
+    document.getElementById("gm-save-password")
+      .addEventListener("click", async () => {
+        const newPassword =
+          document.getElementById("gm-new-password").value;
+
+        const confirmPassword =
+          document.getElementById("gm-confirm-password").value;
+
+        if (newPassword.length < 6) {
+          showMessage("Password must be at least 6 characters.", true);
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          showMessage("Passwords do not match.", true);
+          return;
+        }
+
+        showMessage("Updating password...");
+
+        const { error } = await supabase.auth.updateUser({
+          password: newPassword
+        });
+
+        if (error) {
+          showMessage(error.message, true);
+          return;
+        }
+
+        showMessage("Password updated successfully.");
+
+        recoveringPassword = false;
+        await supabase.auth.signOut();
+        window.history.replaceState({}, document.title, window.location.pathname);
+        window.location.reload();
+      });
+  }
+
   async function register() {
     const email = emailInput.value.trim();
     const password = passwordInput.value;
@@ -129,45 +203,6 @@
     }
 
     showMessage("Password recovery email sent. Check your inbox.");
-  }
-
-  function showPasswordRecovery() {
-    authBox.innerHTML = `
-      <h3>Reset Your Password</h3>
-      <label>New Password</label>
-      <input id="gm-new-password" type="password"
-        placeholder="Enter new password">
-      <button id="gm-save-password" type="button">
-        Save New Password
-      </button>
-    `;
-
-    document.getElementById("gm-save-password")
-      .addEventListener("click", async () => {
-        const newPassword =
-          document.getElementById("gm-new-password").value;
-
-        if (newPassword.length < 6) {
-          showMessage("Password must be at least 6 characters.", true);
-          return;
-        }
-
-        showMessage("Updating password...");
-
-        const { error } = await supabase.auth.updateUser({
-          password: newPassword
-        });
-
-        if (error) {
-          showMessage(error.message, true);
-          return;
-        }
-
-        showMessage("Password updated. You can now sign in.");
-
-        await supabase.auth.signOut();
-        window.location.reload();
-      });
   }
 
   async function loadDashboard() {
@@ -288,9 +323,7 @@
           <input id="gm-product-stock" type="number"
             min="0" value="1">
 
-          <button id="gm-add-product" type="button">
-            Add Product
-          </button>
+          <button id="gm-add-product" type="button">Add Product</button>
         </div>
 
         <div class="dashboard-card">
@@ -309,23 +342,12 @@
 
     document.getElementById("gm-add-product")
       .addEventListener("click", async () => {
-        const name =
-          document.getElementById("gm-product-name").value.trim();
-
-        const price =
-          Number(document.getElementById("gm-product-price").value);
-
-        const imageUrl =
-          document.getElementById("gm-product-image").value.trim();
-
-        const category =
-          document.getElementById("gm-product-category").value.trim();
-
-        const description =
-          document.getElementById("gm-product-description").value.trim();
-
-        const stock =
-          Number(document.getElementById("gm-product-stock").value);
+        const name = document.getElementById("gm-product-name").value.trim();
+        const price = Number(document.getElementById("gm-product-price").value);
+        const imageUrl = document.getElementById("gm-product-image").value.trim();
+        const category = document.getElementById("gm-product-category").value.trim();
+        const description = document.getElementById("gm-product-description").value.trim();
+        const stock = Number(document.getElementById("gm-product-stock").value);
 
         if (!name || !Number.isFinite(price) || price <= 0 ||
             !Number.isInteger(stock) || stock < 0) {
@@ -358,13 +380,6 @@
         }
 
         showMessage("Product submitted successfully.");
-        document.getElementById("gm-product-name").value = "";
-        document.getElementById("gm-product-price").value = "";
-        document.getElementById("gm-product-image").value = "";
-        document.getElementById("gm-product-category").value = "";
-        document.getElementById("gm-product-description").value = "";
-        document.getElementById("gm-product-stock").value = "1";
-
         await loadProducts(seller.id);
       });
 
@@ -439,16 +454,11 @@
     });
   }
 
-  document.getElementById("gm-login")
-    .addEventListener("click", login);
-
-  document.getElementById("gm-register")
-    .addEventListener("click", register);
-
-  document.getElementById("gm-forgot")
-    .addEventListener("click", forgotPassword);
-
   let recoveringPassword = false;
+
+  document.getElementById("gm-login").addEventListener("click", login);
+  document.getElementById("gm-register").addEventListener("click", register);
+  document.getElementById("gm-forgot").addEventListener("click", forgotPassword);
 
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
@@ -465,7 +475,20 @@
   });
 
   supabase.auth.getSession().then(({ data }) => {
-    if (!recoveringPassword && data.session) {
+    if (isRecoveryLink()) {
+      if (data.session && data.session.user) {
+        recoveringPassword = true;
+        showPasswordRecovery();
+      } else {
+        showMessage(
+          "Recovery link is invalid or expired. Please request a new one.",
+          true
+        );
+      }
+      return;
+    }
+
+    if (data.session) {
       loadDashboard();
     }
   });
