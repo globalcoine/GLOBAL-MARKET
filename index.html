@@ -17,6 +17,7 @@
     </a>
     <nav>
       <a href="#browse">Explore</a>
+      <a href="#marketplace">Marketplace</a>
       <a href="#sell">Become a seller</a>
     </nav>
     <a class="sign-in" href="#sell">Sign in</a>
@@ -33,7 +34,7 @@
           Explore unique products from around the world.
         </p>
         <div class="actions">
-          <a class="primary" href="#browse">Explore marketplace <span>→</span></a>
+          <a class="primary" href="#marketplace">Explore marketplace <span>→</span></a>
           <a class="secondary" href="#sell">Start selling</a>
         </div>
         <div class="trust">
@@ -60,26 +61,25 @@
       </div>
 
       <div class="categories">
-        <a class="category" href="#coming">
+        <a class="category" href="#marketplace">
           <span>⌚</span><b>Electronics</b>
           <small>Gadgets & devices</small>
         </a>
-        <a class="category" href="#coming">
+        <a class="category" href="#marketplace">
           <span>✧</span><b>Fashion</b>
           <small>Style & accessories</small>
         </a>
-        <a class="category" href="#coming">
+        <a class="category" href="#marketplace">
           <span>⌂</span><b>Home & living</b>
           <small>Make it yours</small>
         </a>
-        <a class="category" href="#coming">
+        <a class="category" href="#marketplace">
           <span>♧</span><b>Sports</b>
           <small>Move with purpose</small>
         </a>
       </div>
     </section>
 
-    
     <section class="section" id="marketplace">
       <div class="section-heading">
         <div>
@@ -90,11 +90,7 @@
       </div>
 
       <div class="marketplace-tools">
-        <input
-          type="search"
-          id="gm-search"
-          placeholder="Search products..."
-        >
+        <input id="gm-search" type="search" placeholder="Search products...">
 
         <select id="gm-category-filter">
           <option value="">All Categories</option>
@@ -110,23 +106,25 @@
       </div>
     </section>
 
-      <div>
-        <p class="eyebrow">YOUR STORE STARTS HERE</p>
-        <h2>Have something to sell?</h2>
-        <p>
-          Create your seller account and bring your products
-          to a wider audience.
-        </p>
+    <section class="section" id="sell">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR STORE STARTS HERE</p>
+          <h2>Have something to sell?</h2>
+          <p>
+            Create your seller account and bring your products
+            to a wider audience.
+          </p>
+        </div>
       </div>
-      <a class="primary" href="mailto:hello@global-market.example?subject=Seller%20interest">
-        I'm interested <span>→</span>
-      </a>
+
+      <div id="global-market-app"></div>
     </section>
 
     <section class="section coming" id="coming">
       <p class="eyebrow">THE FIRST RELEASE</p>
-      <h2>We're preparing the marketplace.</h2>
-      <p>Product listings, seller accounts and membership plans will be added in upcoming stages.</p>
+      <h2>One marketplace. Global opportunities.</h2>
+      <p>Discover products and connect with independent sellers around the world.</p>
     </section>
 
   </main>
@@ -141,13 +139,8 @@
     </span>
   </footer>
 
-  <!-- Supabase library -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Supabase connection -->
   <script src="supabase.js"></script>
-
-  <!-- Main application -->
   <script src="script.js"></script>
 
 </body>
