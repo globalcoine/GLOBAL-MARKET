@@ -56,6 +56,16 @@
     message.style.color = error ? "#b42318" : "#147d62";
   }
 
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
   async function register() {
     const email = emailInput.value.trim();
     const password = passwordInput.value;
@@ -177,15 +187,70 @@
       });
   }
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
+  async function logout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      showMessage(error.message, true);
+      return;
+    }
+
+    window.location.reload();
   }
+
+  // CHECK USER ROLE
+
+  async function loadDashboard() {
+    const { data: userData, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !userData.user) {
+      dashboard.innerHTML = "";
+      authBox.style.display = "block";
+      return;
+    }
+
+    const user = userData.user;
+
+    authBox.style.display = "none";
+    showMessage("Checking account permissions...");
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError) {
+      showMessage(profileError.message, true);
+      return;
+    }
+
+    if (profile && profile.role === "admin") {
+      await showAdminDashboard();
+      return;
+    }
+
+    const { data: seller, error } = await supabase
+      .from("sellers")
+      .select("*")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error) {
+      showMessage(error.message, true);
+      return;
+    }
+
+    if (!seller) {
+      showCreateStoreForm(user);
+      return;
+    }
+
+    showSellerDashboard(seller);
+  }
+
+  // SELLER REGISTRATION
 
   function showCreateStoreForm(user) {
     dashboard.innerHTML = `
@@ -237,44 +302,13 @@
       });
   }
 
-  async function loadDashboard() {
-    const { data: userData, error: userError } =
-      await supabase.auth.getUser();
-
-    if (userError || !userData.user) {
-      dashboard.innerHTML = "";
-      authBox.style.display = "block";
-      return;
-    }
-
-    const user = userData.user;
-
-    authBox.style.display = "none";
-    showMessage("Loading your seller account...");
-
-    const { data: seller, error } = await supabase
-      .from("sellers")
-      .select("*")
-      .eq("user_id", user.id)
-      .maybeSingle();
-
-    if (error) {
-      showMessage(error.message, true);
-      return;
-    }
-
-    if (!seller) {
-      showCreateStoreForm(user);
-      return;
-    }
-
-    showSellerDashboard(seller);
-  }
+  // SELLER DASHBOARD
 
   async function showSellerDashboard(seller) {
     dashboard.innerHTML = `
       <h2>Seller Dashboard</h2>
       <h3>${escapeHTML(seller.store_name)}</h3>
+
       <p>Store status: ${seller.is_approved ? "Approved" : "Pending approval"}</p>
 
       <button id="gm-logout" type="button">Sign Out</button>
@@ -306,10 +340,7 @@
     `;
 
     document.getElementById("gm-logout")
-      .addEventListener("click", async () => {
-        await supabase.auth.signOut();
-        window.location.reload();
-      });
+      .addEventListener("click", logout);
 
     document.getElementById("gm-add-product")
       .addEventListener("click", async () => {
@@ -417,6 +448,198 @@
     });
   }
 
+  // ADMIN DASHBOARD
+
+  async function showAdminDashboard() {
+    dashboard.innerHTML = `
+      <h2>GLOBAL MARKET Admin Panel</h2>
+      <p>Welcome, Administrator.</p>
+
+      <button id="gm-admin-logout" type="button">Sign Out</button>
+
+      <hr>
+
+      <h3>Seller Management</h3>
+      <div id="gm-admin-sellers">Loading sellers...</div>
+
+      <hr>
+
+      <h3>Product Management</h3>
+      <div id="gm-admin-products">Loading products...</div>
+    `;
+
+    document.getElementById("gm-admin-logout")
+      .addEventListener("click", logout);
+
+    await loadAdminSellers();
+    await loadAdminProducts();
+  }
+
+  async function loadAdminSellers() {
+    const container = document.getElementById("gm-admin-sellers");
+    if (!container) return;
+
+    const { data, error } = await supabase
+      .from("sellers")
+      .select("id, store_name, email, country, description, is_approved, subscription_status, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.textContent = "Unable to load sellers: " + error.message;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      container.innerHTML = "<p>No seller applications found.</p>";
+      return;
+    }
+
+    container.innerHTML = data.map(seller => `
+      <div class="gm-product-item">
+        <h4>${escapeHTML(seller.store_name)}</h4>
+        <p>Email: ${escapeHTML(seller.email)}</p>
+        <p>Country: ${escapeHTML(seller.country)}</p>
+        <p>Description: ${escapeHTML(seller.description)}</p>
+        <p>Approval: ${seller.is_approved ? "Approved" : "Not approved"}</p>
+        <p>Subscription: ${escapeHTML(seller.subscription_status || "Pending")}</p>
+
+        <button
+          type="button"
+          data-seller-action="approve"
+          data-seller-id="${escapeHTML(seller.id)}">
+          Approve Store
+        </button>
+
+        <button
+          type="button"
+          data-seller-action="reject"
+          data-seller-id="${escapeHTML(seller.id)}">
+          Reject Store
+        </button>
+      </div>
+    `).join("");
+
+    container.querySelectorAll("[data-seller-action]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const sellerId = button.getAttribute("data-seller-id");
+        const action = button.getAttribute("data-seller-action");
+
+        const approved = action === "approve";
+
+        if (!confirm(
+          approved
+            ? "Approve this seller store?"
+            : "Reject this seller store?"
+        )) return;
+
+        showMessage("Updating seller status...");
+
+        const { error } = await supabase
+          .from("sellers")
+          .update({ is_approved: approved })
+          .eq("id", sellerId);
+
+        if (error) {
+          showMessage(error.message, true);
+          return;
+        }
+
+        showMessage(
+          approved
+            ? "Seller store approved."
+            : "Seller store rejected."
+        );
+
+        await loadAdminSellers();
+      });
+    });
+  }
+
+  async function loadAdminProducts() {
+    const container = document.getElementById("gm-admin-products");
+    if (!container) return;
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("id, name, price_eur, category, approval_status, is_active, stock, seller_id")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.textContent = "Unable to load products: " + error.message;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      container.innerHTML = "<p>No products found.</p>";
+      return;
+    }
+
+    container.innerHTML = data.map(product => `
+      <div class="gm-product-item">
+        <h4>${escapeHTML(product.name)}</h4>
+        <p>Price: €${Number(product.price_eur || 0).toFixed(2)}</p>
+        <p>Category: ${escapeHTML(product.category)}</p>
+        <p>Status: ${escapeHTML(product.approval_status || "Pending")}</p>
+        <p>Stock: ${Number(product.stock || 0)}</p>
+
+        <button
+          type="button"
+          data-product-action="approve"
+          data-product-id="${escapeHTML(product.id)}">
+          Approve Product
+        </button>
+
+        <button
+          type="button"
+          data-product-action="reject"
+          data-product-id="${escapeHTML(product.id)}">
+          Reject Product
+        </button>
+      </div>
+    `).join("");
+
+    container.querySelectorAll("[data-product-action]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const productId = button.getAttribute("data-product-id");
+        const action = button.getAttribute("data-product-action");
+
+        const approved = action === "approve";
+
+        if (!confirm(
+          approved
+            ? "Approve this product?"
+            : "Reject this product?"
+        )) return;
+
+        showMessage("Updating product status...");
+
+        const { error } = await supabase
+          .from("products")
+          .update({
+            approval_status: approved ? "approved" : "rejected",
+            is_active: approved
+          })
+          .eq("id", productId);
+
+        if (error) {
+          showMessage(error.message, true);
+          return;
+        }
+
+        showMessage(
+          approved
+            ? "Product approved and activated."
+            : "Product rejected and deactivated."
+        );
+
+        await loadAdminProducts();
+        await loadPublicProducts();
+      });
+    });
+  }
+
+  // PUBLIC MARKETPLACE
+
   async function loadPublicProducts() {
     const container = document.getElementById("gm-public-products");
     if (!container) return;
@@ -450,6 +673,7 @@
     const filtered = products.filter(product => {
       const name = product.name_en || product.name || "";
       const description = product.description_en || "";
+
       const matchesSearch =
         name.toLowerCase().includes(searchText) ||
         description.toLowerCase().includes(searchText);
@@ -492,6 +716,8 @@
       categoryFilter.addEventListener("change", loadPublicProducts);
     }
   }
+
+  // CONNECT BUTTONS
 
   document.getElementById("gm-register")
     .addEventListener("click", register);
