@@ -488,4 +488,110 @@
     }
   });
 
+  // GLOBAL MARKET - Public Marketplace
+
+  const publicProducts = document.getElementById("gm-public-products");
+  const searchInput = document.getElementById("gm-search");
+  const categoryFilter = document.getElementById("gm-category-filter");
+
+  let marketplaceProducts = [];
+
+  async function loadPublicProducts() {
+    if (!publicProducts) return;
+
+    publicProducts.innerHTML = "<p>Loading products...</p>";
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("id, name, name_en, price, price_eur, image_url, category, description, description_en")
+      .eq("is_active", true)
+      .eq("approval_status", "approved")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      publicProducts.textContent = "Unable to load products. Please try again later.";
+      console.error("Marketplace error:", error.message);
+      return;
+    }
+
+    marketplaceProducts = data || [];
+    renderPublicProducts();
+  }
+
+  function renderPublicProducts() {
+    if (!publicProducts) return;
+
+    const search = searchInput
+      ? searchInput.value.trim().toLowerCase()
+      : "";
+
+    const category = categoryFilter
+      ? categoryFilter.value
+      : "";
+
+    const filtered = marketplaceProducts.filter((product) => {
+      const name = product.name_en || product.name || "";
+      const description =
+        product.description_en || product.description || "";
+
+      const matchesSearch =
+        name.toLowerCase().includes(search) ||
+        description.toLowerCase().includes(search);
+
+      const matchesCategory =
+        !category || product.category === category;
+
+      return matchesSearch && matchesCategory;
+    });
+
+    publicProducts.innerHTML = "";
+
+    if (filtered.length === 0) {
+      publicProducts.innerHTML =
+        "<p>No approved products available yet. Check back soon.</p>";
+      return;
+    }
+
+    filtered.forEach((product) => {
+      const card = document.createElement("article");
+      card.className = "public-product-card";
+
+      if (product.image_url) {
+        const image = document.createElement("img");
+        image.src = product.image_url;
+        image.alt = product.name_en || product.name || "Product";
+        image.loading = "lazy";
+        card.appendChild(image);
+      }
+
+      const title = document.createElement("h3");
+      title.textContent = product.name_en || product.name || "Product";
+
+      const price = document.createElement("p");
+      const amount = product.price_eur ?? product.price;
+      price.textContent =
+        amount == null ? "Price unavailable" : "€" + Number(amount).toFixed(2);
+
+      const categoryText = document.createElement("p");
+      categoryText.textContent = product.category || "General";
+
+      const description = document.createElement("p");
+      description.textContent =
+        product.description_en || product.description || "";
+
+      card.append(title, price, categoryText, description);
+      publicProducts.appendChild(card);
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", renderPublicProducts);
+  }
+
+  if (categoryFilter) {
+    categoryFilter.addEventListener("change", renderPublicProducts);
+  }
+
+  loadPublicProducts();
+
 })();
