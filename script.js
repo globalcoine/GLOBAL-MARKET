@@ -454,11 +454,17 @@
     });
   }
 
+  
   let recoveringPassword = false;
 
-  document.getElementById("gm-login").addEventListener("click", login);
-  document.getElementById("gm-register").addEventListener("click", register);
-  document.getElementById("gm-forgot").addEventListener("click", forgotPassword);
+  document.getElementById("gm-login")
+    .addEventListener("click", login);
+
+  document.getElementById("gm-register")
+    .addEventListener("click", register);
+
+  document.getElementById("gm-forgot")
+    .addEventListener("click", forgotPassword);
 
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
@@ -469,27 +475,16 @@
 
     if (recoveringPassword) return;
 
-    if (session && session.user) {
-      loadDashboard();
-    }
-  });
-
-  supabase.auth.getSession().then(({ data }) => {
-    if (isRecoveryLink()) {
-      if (data.session && data.session.user) {
-        recoveringPassword = true;
-        showPasswordRecovery();
-      } else {
-        showMessage(
-          "Recovery link is invalid or expired. Please request a new one.",
-          true
-        );
-      }
-      return;
-    }
-
-    if (data.session) {
-      loadDashboard();
+    if (
+      (event === "INITIAL_SESSION" || event === "SIGNED_IN") &&
+      session &&
+      session.user
+    ) {
+      setTimeout(() => {
+        if (!recoveringPassword) {
+          loadDashboard();
+        }
+      }, 0);
     }
   });
 
