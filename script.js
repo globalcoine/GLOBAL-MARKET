@@ -1,22 +1,24 @@
 
 (() => {
+  "use strict";
+
   const supabase = window.supabaseClient;
 
   if (!supabase) {
-    console.error("Supabase connection not found.");
+    console.error("GLOBAL MARKET: Supabase connection not found.");
     return;
   }
 
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
-  const section =
-    document.getElementById("sell") ||
-    document.querySelector("main") ||
-    document.body;
+  const app = document.getElementById("global-market-app");
 
-  const app = document.createElement("section");
-  app.id = "global-market-app";
+  if (!app) {
+    console.error("GLOBAL MARKET: Seller section not found.");
+    return;
+  }
+
   app.className = "auth-section";
 
   app.innerHTML = `
@@ -25,10 +27,10 @@
       <p>Sign in or create your account to start selling worldwide.</p>
 
       <div id="gm-auth">
-        <label>Email</label>
+        <label for="gm-email">Email</label>
         <input id="gm-email" type="email" placeholder="Your email">
 
-        <label>Password</label>
+        <label for="gm-password">Password</label>
         <input id="gm-password" type="password" placeholder="Your password">
 
         <button id="gm-login" type="button">Sign In</button>
@@ -36,96 +38,22 @@
         <button id="gm-forgot" type="button">Forgot Password?</button>
       </div>
 
-      <div id="gm-message" class="auth-message"></div>
+      <div id="gm-message" class="auth-message" aria-live="polite"></div>
       <div id="gm-dashboard"></div>
     </div>
   `;
 
-  section.appendChild(app);
-
   const emailInput = document.getElementById("gm-email");
   const passwordInput = document.getElementById("gm-password");
+  const authBox = document.getElementById("gm-auth");
   const message = document.getElementById("gm-message");
   const dashboard = document.getElementById("gm-dashboard");
-  const authBox = document.getElementById("gm-auth");
+
+  let recoveringPassword = false;
 
   function showMessage(text, error = false) {
     message.textContent = text;
     message.style.color = error ? "#b42318" : "#147d62";
-  }
-
-  function isRecoveryLink() {
-    const hashParams = new URLSearchParams(
-      window.location.hash.substring(1)
-    );
-
-    const queryParams = new URLSearchParams(
-      window.location.search
-    );
-
-    return (
-      hashParams.get("type") === "recovery" ||
-      queryParams.get("type") === "recovery"
-    );
-  }
-
-  function showPasswordRecovery() {
-    authBox.style.display = "block";
-    dashboard.innerHTML = "";
-
-    authBox.innerHTML = `
-      <h3>Reset Your Password</h3>
-      <p>Choose a new password for your GLOBAL MARKET account.</p>
-
-      <label>New Password</label>
-      <input id="gm-new-password" type="password"
-        placeholder="Enter new password">
-
-      <label>Confirm New Password</label>
-      <input id="gm-confirm-password" type="password"
-        placeholder="Confirm new password">
-
-      <button id="gm-save-password" type="button">
-        Save New Password
-      </button>
-    `;
-
-    document.getElementById("gm-save-password")
-      .addEventListener("click", async () => {
-        const newPassword =
-          document.getElementById("gm-new-password").value;
-
-        const confirmPassword =
-          document.getElementById("gm-confirm-password").value;
-
-        if (newPassword.length < 6) {
-          showMessage("Password must be at least 6 characters.", true);
-          return;
-        }
-
-        if (newPassword !== confirmPassword) {
-          showMessage("Passwords do not match.", true);
-          return;
-        }
-
-        showMessage("Updating password...");
-
-        const { error } = await supabase.auth.updateUser({
-          password: newPassword
-        });
-
-        if (error) {
-          showMessage(error.message, true);
-          return;
-        }
-
-        showMessage("Password updated successfully.");
-
-        recoveringPassword = false;
-        await supabase.auth.signOut();
-        window.history.replaceState({}, document.title, window.location.pathname);
-        window.location.reload();
-      });
   }
 
   async function register() {
@@ -133,7 +61,7 @@
     const password = passwordInput.value;
 
     if (!email || password.length < 6) {
-      showMessage("Enter email and password of at least 6 characters.", true);
+      showMessage("Enter email and a password of at least 6 characters.", true);
       return;
     }
 
@@ -152,11 +80,12 @@
       return;
     }
 
-    showMessage(
-      data.session
-        ? "Account created successfully."
-        : "Check your email to confirm your account."
-    );
+    if (data.session) {
+      showMessage("Account created successfully.");
+      await loadDashboard();
+    } else {
+      showMessage("Check your email to confirm your account.");
+    }
   }
 
   async function login() {
@@ -202,7 +131,110 @@
       return;
     }
 
-    showMessage("Password recovery email sent. Check your inbox.");
+    showMessage("Recovery email sent. Check your inbox.");
+  }
+
+  function showPasswordRecovery() {
+    recoveringPassword = true;
+    authBox.style.display = "block";
+    dashboard.innerHTML = "";
+
+    authBox.innerHTML = `
+      <h3>Reset Your Password</h3>
+      <label>New Password</label>
+      <input id="gm-new-password" type="password">
+      <label>Confirm New Password</label>
+      <input id="gm-confirm-password" type="password">
+      <button id="gm-save-password" type="button">Save New Password</button>
+    `;
+
+    document.getElementById("gm-save-password")
+      .addEventListener("click", async () => {
+        const password = document.getElementById("gm-new-password").value;
+        const confirm = document.getElementById("gm-confirm-password").value;
+
+        if (password.length < 6) {
+          showMessage("Password must be at least 6 characters.", true);
+          return;
+        }
+
+        if (password !== confirm) {
+          showMessage("Passwords do not match.", true);
+          return;
+        }
+
+        const { error } = await supabase.auth.updateUser({ password });
+
+        if (error) {
+          showMessage(error.message, true);
+          return;
+        }
+
+        showMessage("Password updated successfully.");
+        recoveringPassword = false;
+        await supabase.auth.signOut();
+        window.location.reload();
+      });
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function showCreateStoreForm(user) {
+    dashboard.innerHTML = `
+      <h3>Create Your Seller Store</h3>
+
+      <label>Store Name</label>
+      <input id="gm-store-name" type="text" placeholder="Your store name">
+
+      <label>Country</label>
+      <input id="gm-country" type="text" placeholder="Your country">
+
+      <label>Store Description</label>
+      <textarea id="gm-store-description" placeholder="Describe your store"></textarea>
+
+      <button id="gm-create-store" type="button">Create Store</button>
+    `;
+
+    document.getElementById("gm-create-store")
+      .addEventListener("click", async () => {
+        const storeName = document.getElementById("gm-store-name").value.trim();
+        const country = document.getElementById("gm-country").value.trim();
+        const description = document.getElementById("gm-store-description").value.trim();
+
+        if (!storeName || !country) {
+          showMessage("Enter your store name and country.", true);
+          return;
+        }
+
+        showMessage("Creating your store...");
+
+        const { error } = await supabase.from("sellers").insert({
+          user_id: user.id,
+          store_name: storeName,
+          owner_name: user.email,
+          email: user.email,
+          country,
+          description,
+          subscription_status: "pending",
+          is_approved: false
+        });
+
+        if (error) {
+          showMessage(error.message, true);
+          return;
+        }
+
+        showMessage("Your store has been submitted for review.");
+        await loadDashboard();
+      });
   }
 
   async function loadDashboard() {
@@ -210,16 +242,17 @@
       await supabase.auth.getUser();
 
     if (userError || !userData.user) {
-      showMessage("Please sign in first.", true);
+      dashboard.innerHTML = "";
+      authBox.style.display = "block";
       return;
     }
 
     const user = userData.user;
 
     authBox.style.display = "none";
-    dashboard.innerHTML = "<p>Loading seller dashboard...</p>";
+    showMessage("Loading your seller account...");
 
-    let { data: seller, error } = await supabase
+    const { data: seller, error } = await supabase
       .from("sellers")
       .select("*")
       .eq("user_id", user.id)
@@ -231,367 +264,268 @@
     }
 
     if (!seller) {
-      dashboard.innerHTML = `
-        <h2>Become a Seller</h2>
-        <p>Create your store to start selling worldwide.</p>
-
-        <label>Store Name</label>
-        <input id="gm-store-name" placeholder="Your store name">
-
-        <label>Country</label>
-        <input id="gm-country" placeholder="Your country">
-
-        <label>Store Description</label>
-        <textarea id="gm-store-description"
-          placeholder="Describe your store"></textarea>
-
-        <button id="gm-create-store" type="button">
-          Create My Store
-        </button>
-      `;
-
-      document.getElementById("gm-create-store")
-        .addEventListener("click", async () => {
-          const storeName =
-            document.getElementById("gm-store-name").value.trim();
-
-          const country =
-            document.getElementById("gm-country").value.trim();
-
-          const description =
-            document.getElementById("gm-store-description").value.trim();
-
-          if (!storeName || !country) {
-            showMessage("Enter your store name and country.", true);
-            return;
-          }
-
-          showMessage("Creating your store...");
-
-          const { error: createError } = await supabase
-            .from("sellers")
-            .insert({
-              user_id: user.id,
-              store_name: storeName,
-              email: user.email,
-              country,
-              description,
-              subscription_status: "pending",
-              is_approved: false
-            });
-
-          if (createError) {
-            showMessage(createError.message, true);
-            return;
-          }
-
-          showMessage("Your store has been created.");
-          await loadDashboard();
-        });
-
+      showCreateStoreForm(user);
       return;
     }
 
+    showSellerDashboard(seller);
+  }
+
+  async function showSellerDashboard(seller) {
     dashboard.innerHTML = `
-      <div class="dashboard">
-        <h2>Seller Dashboard</h2>
-        <h3 id="gm-store-title"></h3>
-        <p>Manage your store and products.</p>
+      <h2>Seller Dashboard</h2>
+      <h3>${escapeHTML(seller.store_name)}</h3>
+      <p>Store status: ${seller.is_approved ? "Approved" : "Pending approval"}</p>
 
-        <div class="dashboard-card">
-          <h3>Add New Product</h3>
+      <button id="gm-logout" type="button">Sign Out</button>
 
-          <label>Product Name</label>
-          <input id="gm-product-name" placeholder="Product name">
+      <hr>
+      <h3>Add New Product</h3>
 
-          <label>Price (EUR)</label>
-          <input id="gm-product-price" type="number"
-            min="0.01" step="0.01" placeholder="Example: 35">
+      <label>Product Name</label>
+      <input id="gm-product-name" type="text">
 
-          <label>Product Image URL</label>
-          <input id="gm-product-image" type="url"
-            placeholder="https://example.com/image.jpg">
+      <label>Price (EUR)</label>
+      <input id="gm-product-price" type="number" min="0.01" step="0.01">
 
-          <label>Category</label>
-          <input id="gm-product-category" placeholder="Electronics, Fashion...">
+      <label>Category</label>
+      <input id="gm-product-category" type="text" placeholder="Electronics, Fashion...">
 
-          <label>Description</label>
-          <textarea id="gm-product-description"
-            placeholder="Product description"></textarea>
+      <label>Image URL</label>
+      <input id="gm-product-image" type="url" placeholder="https://...">
 
-          <label>Stock Quantity</label>
-          <input id="gm-product-stock" type="number"
-            min="0" value="1">
+      <label>Description</label>
+      <textarea id="gm-product-description"></textarea>
 
-          <button id="gm-add-product" type="button">Add Product</button>
-        </div>
+      <label>Stock Quantity</label>
+      <input id="gm-product-stock" type="number" min="0" value="1">
 
-        <div class="dashboard-card">
-          <h3>My Products</h3>
-          <div id="gm-product-list">Loading products...</div>
-        </div>
+      <button id="gm-add-product" type="button">Submit Product</button>
 
-        <button id="gm-logout" type="button">Sign Out</button>
-      </div>
+      <div id="gm-my-products"></div>
     `;
-
-    document.getElementById("gm-store-title").textContent =
-      seller.store_name;
-
-    await loadProducts(seller.id);
-
-    document.getElementById("gm-add-product")
-      .addEventListener("click", async () => {
-        const name = document.getElementById("gm-product-name").value.trim();
-        const price = Number(document.getElementById("gm-product-price").value);
-        const imageUrl = document.getElementById("gm-product-image").value.trim();
-        const category = document.getElementById("gm-product-category").value.trim();
-        const description = document.getElementById("gm-product-description").value.trim();
-        const stock = Number(document.getElementById("gm-product-stock").value);
-
-        if (!name || !Number.isFinite(price) || price <= 0 ||
-            !Number.isInteger(stock) || stock < 0) {
-          showMessage("Enter a product name, valid price and stock.", true);
-          return;
-        }
-
-        showMessage("Adding product...");
-
-        const { error: productError } = await supabase
-          .from("products")
-          .insert({
-            seller_id: seller.id,
-            name,
-            name_en: name,
-            price,
-            price_eur: price,
-            image_url: imageUrl || null,
-            category: category || null,
-            description: description || null,
-            description_en: description || null,
-            stock,
-            is_active: true,
-            approval_status: "pending"
-          });
-
-        if (productError) {
-          showMessage(productError.message, true);
-          return;
-        }
-
-        showMessage("Product submitted successfully.");
-        await loadProducts(seller.id);
-      });
 
     document.getElementById("gm-logout")
       .addEventListener("click", async () => {
         await supabase.auth.signOut();
         window.location.reload();
       });
-  }
 
-  async function loadProducts(sellerId) {
-    const list = document.getElementById("gm-product-list");
+    document.getElementById("gm-add-product")
+      .addEventListener("click", async () => {
+        const name = document.getElementById("gm-product-name").value.trim();
+        const price = Number(document.getElementById("gm-product-price").value);
+        const category = document.getElementById("gm-product-category").value.trim();
+        const image = document.getElementById("gm-product-image").value.trim();
+        const description = document.getElementById("gm-product-description").value.trim();
+        const stock = Number(document.getElementById("gm-product-stock").value);
 
-    const { data: products, error } = await supabase
-      .from("products")
-      .select("*")
-      .eq("seller_id", sellerId)
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      list.textContent = error.message;
-      return;
-    }
-
-    if (!products || products.length === 0) {
-      list.textContent = "You have not added any products yet.";
-      return;
-    }
-
-    list.innerHTML = "";
-
-    products.forEach((product) => {
-      const item = document.createElement("div");
-      item.className = "dashboard-card";
-
-      const title = document.createElement("h4");
-      title.textContent = product.name;
-
-      const price = document.createElement("p");
-      price.textContent = `€${Number(product.price).toFixed(2)}`;
-
-      const status = document.createElement("p");
-      status.textContent =
-        `Status: ${product.approval_status || "Pending"}`;
-
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.textContent = "Delete Product";
-
-      deleteButton.addEventListener("click", async () => {
-        if (!confirm("Are you sure you want to delete this product?")) {
+        if (!name || !Number.isFinite(price) || price <= 0) {
+          showMessage("Enter a product name and a valid price.", true);
           return;
         }
 
-        const { error: deleteError } = await supabase
+        if (!Number.isInteger(stock) || stock < 0) {
+          showMessage("Enter a valid stock quantity.", true);
+          return;
+        }
+
+        showMessage("Submitting product...");
+
+        const { error } = await supabase.from("products").insert({
+          seller_id: seller.id,
+          name,
+          name_en: name,
+          price,
+          price_eur: price,
+          category,
+          image_url: image,
+          description,
+          description_en: description,
+          stock,
+          is_active: true,
+          approval_status: "pending"
+        });
+
+        if (error) {
+          showMessage(error.message, true);
+          return;
+        }
+
+        showMessage("Product submitted for approval.");
+        await loadMyProducts(seller);
+      });
+
+    await loadMyProducts(seller);
+  }
+
+  async function loadMyProducts(seller) {
+    const container = document.getElementById("gm-my-products");
+    if (!container) return;
+
+    const { data, error } = await supabase
+      .from("products")
+      .select("id, name, price_eur, approval_status, stock")
+      .eq("seller_id", seller.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.textContent = error.message;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      container.innerHTML = "<p>You have not added any products yet.</p>";
+      return;
+    }
+
+    container.innerHTML = `
+      <h3>My Products</h3>
+      ${data.map(product => `
+        <div class="gm-product-item">
+          <strong>${escapeHTML(product.name)}</strong>
+          <p>€${Number(product.price_eur || 0).toFixed(2)}</p>
+          <p>Status: ${escapeHTML(product.approval_status || "Pending")}</p>
+          <p>Stock: ${Number(product.stock || 0)}</p>
+          <button type="button" data-delete-product="${escapeHTML(product.id)}">
+            Delete
+          </button>
+        </div>
+      `).join("")}
+    `;
+
+    container.querySelectorAll("[data-delete-product]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const productId = button.getAttribute("data-delete-product");
+
+        if (!confirm("Are you sure you want to delete this product?")) return;
+
+        const { error } = await supabase
           .from("products")
           .delete()
-          .eq("id", product.id)
-          .eq("seller_id", sellerId);
+          .eq("id", productId)
+          .eq("seller_id", seller.id);
 
-        if (deleteError) {
-          showMessage(deleteError.message, true);
+        if (error) {
+          showMessage(error.message, true);
           return;
         }
 
         showMessage("Product deleted.");
-        await loadProducts(sellerId);
+        await loadMyProducts(seller);
       });
-
-      item.append(title, price, status, deleteButton);
-      list.appendChild(item);
     });
   }
 
-  
-  let recoveringPassword = false;
-
-  document.getElementById("gm-login")
-    .addEventListener("click", login);
-
-  document.getElementById("gm-register")
-    .addEventListener("click", register);
-
-  document.getElementById("gm-forgot")
-    .addEventListener("click", forgotPassword);
-
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "PASSWORD_RECOVERY") {
-      recoveringPassword = true;
-      showPasswordRecovery();
-      return;
-    }
-
-    if (recoveringPassword) return;
-
-    if (
-      (event === "INITIAL_SESSION" || event === "SIGNED_IN") &&
-      session &&
-      session.user
-    ) {
-      setTimeout(() => {
-        if (!recoveringPassword) {
-          loadDashboard();
-        }
-      }, 0);
-    }
-  });
-
-  // GLOBAL MARKET - Public Marketplace
-
-  const publicProducts = document.getElementById("gm-public-products");
-  const searchInput = document.getElementById("gm-search");
-  const categoryFilter = document.getElementById("gm-category-filter");
-
-  let marketplaceProducts = [];
-
   async function loadPublicProducts() {
-    if (!publicProducts) return;
-
-    publicProducts.innerHTML = "<p>Loading products...</p>";
+    const container = document.getElementById("gm-public-products");
+    if (!container) return;
 
     const { data, error } = await supabase
       .from("products")
-      .select("id, name, name_en, price, price_eur, image_url, category, description, description_en")
+      .select("id, name, name_en, price_eur, image_url, description_en, category")
       .eq("is_active", true)
       .eq("approval_status", "approved")
       .order("created_at", { ascending: false });
 
     if (error) {
-      publicProducts.textContent = "Unable to load products. Please try again later.";
-      console.error("Marketplace error:", error.message);
+      container.textContent = "Unable to load products.";
+      console.error(error);
       return;
     }
 
-    marketplaceProducts = data || [];
-    renderPublicProducts();
+    renderPublicProducts(data || []);
   }
 
-  function renderPublicProducts() {
-    if (!publicProducts) return;
+  function renderPublicProducts(products) {
+    const container = document.getElementById("gm-public-products");
+    if (!container) return;
 
-    const search = searchInput
-      ? searchInput.value.trim().toLowerCase()
-      : "";
+    const search = document.getElementById("gm-search");
+    const categoryFilter = document.getElementById("gm-category-filter");
 
-    const category = categoryFilter
-      ? categoryFilter.value
-      : "";
+    const searchText = search ? search.value.trim().toLowerCase() : "";
+    const selectedCategory = categoryFilter ? categoryFilter.value : "";
 
-    const filtered = marketplaceProducts.filter((product) => {
+    const filtered = products.filter(product => {
       const name = product.name_en || product.name || "";
-      const description =
-        product.description_en || product.description || "";
-
+      const description = product.description_en || "";
       const matchesSearch =
-        name.toLowerCase().includes(search) ||
-        description.toLowerCase().includes(search);
+        name.toLowerCase().includes(searchText) ||
+        description.toLowerCase().includes(searchText);
 
       const matchesCategory =
-        !category || product.category === category;
+        !selectedCategory || product.category === selectedCategory;
 
       return matchesSearch && matchesCategory;
     });
 
-    publicProducts.innerHTML = "";
-
     if (filtered.length === 0) {
-      publicProducts.innerHTML =
-        "<p>No approved products available yet. Check back soon.</p>";
+      container.innerHTML = "<p>No approved products found.</p>";
       return;
     }
 
-    filtered.forEach((product) => {
-      const card = document.createElement("article");
-      card.className = "public-product-card";
-
-      if (product.image_url) {
-        const image = document.createElement("img");
-        image.src = product.image_url;
-        image.alt = product.name_en || product.name || "Product";
-        image.loading = "lazy";
-        card.appendChild(image);
-      }
-
-      const title = document.createElement("h3");
-      title.textContent = product.name_en || product.name || "Product";
-
-      const price = document.createElement("p");
-      const amount = product.price_eur ?? product.price;
-      price.textContent =
-        amount == null ? "Price unavailable" : "€" + Number(amount).toFixed(2);
-
-      const categoryText = document.createElement("p");
-      categoryText.textContent = product.category || "General";
-
-      const description = document.createElement("p");
-      description.textContent =
-        product.description_en || product.description || "";
-
-      card.append(title, price, categoryText, description);
-      publicProducts.appendChild(card);
-    });
+    container.innerHTML = filtered.map(product => `
+      <article class="gm-public-product">
+        ${
+          product.image_url
+            ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}" loading="lazy">`
+            : ""
+        }
+        <h3>${escapeHTML(product.name_en || product.name)}</h3>
+        <p>${escapeHTML(product.description_en || "")}</p>
+        <strong>€${Number(product.price_eur || 0).toFixed(2)}</strong>
+        <p>${escapeHTML(product.category || "")}</p>
+      </article>
+    `).join("");
   }
 
-  if (searchInput) {
-    searchInput.addEventListener("input", renderPublicProducts);
+  function connectMarketplaceFilters() {
+    const search = document.getElementById("gm-search");
+    const categoryFilter = document.getElementById("gm-category-filter");
+
+    if (search) {
+      search.addEventListener("input", loadPublicProducts);
+    }
+
+    if (categoryFilter) {
+      categoryFilter.addEventListener("change", loadPublicProducts);
+    }
   }
 
-  if (categoryFilter) {
-    categoryFilter.addEventListener("change", renderPublicProducts);
-  }
+  document.getElementById("gm-register")
+    .addEventListener("click", register);
+
+  document.getElementById("gm-login")
+    .addEventListener("click", login);
+
+  document.getElementById("gm-forgot")
+    .addEventListener("click", forgotPassword);
+
+  connectMarketplaceFilters();
+
+  supabase.auth.onAuthStateChange(async (event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showPasswordRecovery();
+      return;
+    }
+
+    if (session && !recoveringPassword) {
+      await loadDashboard();
+    }
+
+    if (!session) {
+      dashboard.innerHTML = "";
+      authBox.style.display = "block";
+    }
+  });
 
   loadPublicProducts();
+
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session && !recoveringPassword) {
+      loadDashboard();
+    }
+  });
 
 })();
