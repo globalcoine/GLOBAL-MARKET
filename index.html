@@ -4,141 +4,252 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Global Market — discover products and independent sellers around the world.">
-  <title>Global Market | A world of products</title>
+
+  <meta name="description"
+    content="Global Market — discover products and independent sellers around the world.">
+
+  <meta name="theme-color" content="#101c2c">
+
+  <title>Global Market | A World of Products</title>
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
+  <!-- HEADER -->
   <header class="topbar">
-    <a class="brand" href="#home">
+
+    <a class="brand" href="#home" aria-label="Global Market home">
       <span class="brand-mark">G</span>
       <span>GLOBAL <b>MARKET</b></span>
     </a>
-    <nav>
+
+    <nav aria-label="Main navigation">
       <a href="#browse">Explore</a>
       <a href="#marketplace">Marketplace</a>
       <a href="#sell">Become a seller</a>
     </nav>
-    <a class="sign-in" href="#sell">Sign in</a>
+
+    <a class="sign-in" href="#sell">
+      Sign in
+    </a>
+
   </header>
 
   <main id="home">
 
+    <!-- HERO -->
     <section class="hero">
+
       <div class="hero-copy">
-        <p class="eyebrow">ONE MARKET. MANY POSSIBILITIES.</p>
-        <h1>Discover more.<br><em>Sell everywhere.</em></h1>
+
+        <p class="eyebrow">
+          ONE MARKET. MANY POSSIBILITIES.
+        </p>
+
+        <h1>
+          Discover more.<br>
+          <em>Sell everywhere.</em>
+        </h1>
+
         <p class="intro">
           A place for independent sellers and curious shoppers to meet.
           Explore unique products from around the world.
         </p>
+
         <div class="actions">
-          <a class="primary" href="#marketplace">Explore marketplace <span>→</span></a>
-          <a class="secondary" href="#sell">Start selling</a>
+
+          <a class="primary" href="#marketplace">
+            Explore marketplace <span>→</span>
+          </a>
+
+          <a class="secondary" href="#sell">
+            Start selling
+          </a>
+
         </div>
+
         <div class="trust">
-          <span>✦</span> Built for buyers and independent sellers
+          <span>✦</span>
+          Built for buyers and independent sellers
         </div>
+
       </div>
 
-      <div class="hero-art">
+      <div class="hero-art" aria-hidden="true">
+
         <div class="orb orb-one"></div>
         <div class="orb orb-two"></div>
+
         <div class="globe">🌍</div>
-        <div class="float-card card-a">✦ Discover something new</div>
-        <div class="float-card card-b">↗ Your next opportunity</div>
+
+        <div class="float-card card-a">
+          ✦ Discover something new
+        </div>
+
+        <div class="float-card card-b">
+          ↗ Your next opportunity
+        </div>
+
       </div>
+
     </section>
 
+    <!-- CATEGORIES -->
     <section class="section" id="browse">
+
       <div class="section-heading">
+
         <div>
           <p class="eyebrow">START EXPLORING</p>
           <h2>Browse categories</h2>
         </div>
-        <span class="muted">More categories coming soon</span>
+
+        <span class="muted">
+          More categories coming soon
+        </span>
+
       </div>
 
       <div class="categories">
+
         <a class="category" href="#marketplace">
-          <span>⌚</span><b>Electronics</b>
-          <small>Gadgets & devices</small>
+          <span>⌚</span>
+          <b>Electronics</b>
+          <small>Gadgets &amp; devices</small>
         </a>
+
         <a class="category" href="#marketplace">
-          <span>✧</span><b>Fashion</b>
-          <small>Style & accessories</small>
+          <span>✧</span>
+          <b>Fashion</b>
+          <small>Style &amp; accessories</small>
         </a>
+
         <a class="category" href="#marketplace">
-          <span>⌂</span><b>Home & living</b>
+          <span>⌂</span>
+          <b>Home &amp; living</b>
           <small>Make it yours</small>
         </a>
+
         <a class="category" href="#marketplace">
-          <span>♧</span><b>Sports</b>
+          <span>♧</span>
+          <b>Sports</b>
           <small>Move with purpose</small>
         </a>
+
       </div>
+
     </section>
 
+    <!-- MARKETPLACE -->
     <section class="section" id="marketplace">
+
       <div class="section-heading">
+
         <div>
           <p class="eyebrow">DISCOVER PRODUCTS</p>
           <h2>Explore the Marketplace</h2>
-          <p class="muted">Discover products from independent sellers around the world.</p>
+
+          <p class="muted">
+            Discover products from independent sellers around the world.
+          </p>
         </div>
+
       </div>
 
       <div class="marketplace-tools">
-        <input id="gm-search" type="search" placeholder="Search products...">
 
-        <select id="gm-category-filter">
+        <input
+          id="gm-search"
+          type="search"
+          placeholder="Search products..."
+          aria-label="Search products"
+        >
+
+        <select
+          id="gm-category-filter"
+          aria-label="Filter products by category"
+        >
           <option value="">All Categories</option>
           <option value="Electronics">Electronics</option>
           <option value="Fashion">Fashion</option>
-          <option value="Home & living">Home & living</option>
+          <option value="Home &amp; living">Home &amp; living</option>
           <option value="Sports">Sports</option>
         </select>
+
       </div>
 
-      <div id="gm-public-products" class="public-products">
+      <div
+        id="gm-public-products"
+        class="public-products"
+        aria-live="polite"
+      >
         <p>Loading products...</p>
       </div>
+
     </section>
 
+    <!-- SELLER AND ACCOUNT AREA -->
     <section class="section" id="sell">
+
       <div class="section-heading">
+
         <div>
           <p class="eyebrow">YOUR STORE STARTS HERE</p>
           <h2>Have something to sell?</h2>
+
           <p>
             Create your seller account and bring your products
             to a wider audience.
           </p>
+
         </div>
+
       </div>
 
-      <div id="global-market-app"></div>
+      <div id="global-market-app" aria-live="polite">
+
+        <p>Loading your account...</p>
+
+      </div>
+
     </section>
 
+    <!-- ABOUT -->
     <section class="section coming" id="coming">
+
       <p class="eyebrow">THE FIRST RELEASE</p>
-      <h2>One marketplace. Global opportunities.</h2>
-      <p>Discover products and connect with independent sellers around the world.</p>
+
+      <h2>
+        One marketplace. Global opportunities.
+      </h2>
+
+      <p>
+        Discover products and connect with independent sellers
+        around the world.
+      </p>
+
     </section>
 
   </main>
 
+  <!-- FOOTER -->
   <footer>
+
     <a class="brand" href="#home">
       <span class="brand-mark">G</span>
       <span>GLOBAL <b>MARKET</b></span>
     </a>
+
     <span>
-      © <span id="year"></span> Global Market. A world of possibilities.
+      © <span id="year"></span>
+      Global Market. A world of possibilities.
     </span>
+
   </footer>
 
+  <!-- SCRIPTS -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="script.js"></script>
