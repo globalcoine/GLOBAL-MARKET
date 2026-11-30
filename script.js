@@ -16,6 +16,7 @@
   let currentUser = null;
   let currentProfile = null;
   let currentSeller = null;
+
   let recoveryMode =
     window.location.hash.includes("type=recovery") ||
     new URLSearchParams(window.location.search).get("type") === "recovery";
@@ -56,6 +57,7 @@
 
     try {
       const url = new URL(value);
+
       return ["http:", "https:"].includes(url.protocol)
         ? url.href
         : null;
@@ -340,14 +342,12 @@
       .eq("id", currentUser.id)
       .maybeSingle();
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     if (data) return data;
 
-    // The database default sets role to buyer.
-    // Never allow the browser to assign an admin role.
+    // Database default role is buyer.
+    // The browser must never assign an admin role.
     const { data: created, error: insertError } = await supabase
       .from("profiles")
       .insert({
@@ -467,8 +467,6 @@
 
     showMessage("Submitting seller application...");
 
-    // Sensitive fields are intentionally omitted.
-    // Database defaults set approval and subscription to pending.
     const { error } = await supabase
       .from("sellers")
       .insert({
@@ -621,6 +619,10 @@
     await loadMyProducts(seller);
   }
 
+  // --------------------------------------------------
+  // ADD PRODUCT
+  // --------------------------------------------------
+
   async function addProduct() {
     const name =
       document.getElementById("gm-product-name").value.trim();
@@ -665,6 +667,8 @@
 
     showMessage("Submitting product...");
 
+    // approval_status and is_active are intentionally omitted.
+    // Database defaults set them to pending and true.
     const { error } = await supabase
       .from("products")
       .insert({
@@ -677,9 +681,7 @@
         image_url: image,
         description,
         description_en: description,
-        stock,
-        is_active: true,
-        approval_status: "pending"
+        stock
       });
 
     if (error) {
@@ -691,6 +693,10 @@
 
     await loadMyProducts(currentSeller);
   }
+
+  // --------------------------------------------------
+  // MY PRODUCTS
+  // --------------------------------------------------
 
   async function loadMyProducts(seller) {
     const container = document.getElementById("gm-my-products");
@@ -765,6 +771,10 @@
         });
       });
   }
+
+  // --------------------------------------------------
+  // EDIT PRODUCT
+  // --------------------------------------------------
 
   async function editProduct(product) {
     const name = prompt("Product name:", product.name);
@@ -856,6 +866,10 @@
     await loadMyProducts(currentSeller);
   }
 
+  // --------------------------------------------------
+  // DELETE PRODUCT
+  // --------------------------------------------------
+
   async function deleteProduct(product) {
     if (!confirm(`Delete "${product.name}"?`)) return;
 
@@ -913,6 +927,10 @@
     await loadAdminSellers();
     await loadAdminProducts();
   }
+
+  // --------------------------------------------------
+  // ADMIN SELLER MANAGEMENT
+  // --------------------------------------------------
 
   async function loadAdminSellers() {
     const container = document.getElementById("gm-admin-sellers");
@@ -1019,7 +1037,10 @@
           if (!seller) return;
 
           if (action === "activate" && !seller.is_approved) {
-            showMessage("Approve the store before activating its subscription.", true);
+            showMessage(
+              "Approve the store before activating its subscription.",
+              true
+            );
             return;
           }
 
@@ -1144,19 +1165,24 @@
               : "Reject this product?"
           )) return;
 
-          const { error } = await supabase
-            .from("products")
-            .update({
-              approval_status: approvalStatus
-            })
-            .eq("id", productId);
+          showMessage("Updating product status...");
+
+          // Use the secure admin RPC.
+          // Do not directly update approval_status from the browser.
+          const { error } = await supabase.rpc(
+            "gm_admin_set_product_approval",
+            {
+              p_product_id: productId,
+              p_status: approvalStatus
+            }
+          );
 
           if (error) {
             showMessage(error.message, true);
             return;
           }
 
-          showMessage("Product status updated.");
+          showMessage("Product status updated successfully.");
 
           await loadAdminProducts();
         });
@@ -1200,7 +1226,10 @@
         document.getElementById("gm-category-filter")?.value || "";
 
       const filtered = data.filter(product => {
-        const name = String(product.name_en || product.name || "").toLowerCase();
+        const name = String(
+          product.name_en || product.name || ""
+        ).toLowerCase();
+
         const description = String(
           product.description_en || product.description || ""
         ).toLowerCase();
@@ -1308,7 +1337,10 @@
 
     } catch (error) {
       console.error("GLOBAL MARKET dashboard error:", error);
-      showMessage(error.message || "Unable to load your dashboard.", true);
+      showMessage(
+        error.message || "Unable to load your dashboard.",
+        true
+      );
     }
   }
 
