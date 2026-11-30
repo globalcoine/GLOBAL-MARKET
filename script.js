@@ -3,25 +3,22 @@
   "use strict";
 
   const supabase = window.supabaseClient;
+  const app = document.getElementById("global-market-app");
 
-  if (!supabase) {
-    console.error("GLOBAL MARKET: Supabase connection not found.");
+  if (!supabase || !app) {
+    console.error("GLOBAL MARKET: Supabase or app container not found.");
     return;
   }
 
   const year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 
-  const app = document.getElementById("global-market-app");
-
-  if (!app) {
-    console.error("GLOBAL MARKET: App container not found.");
-    return;
-  }
-
   let currentUser = null;
   let currentProfile = null;
   let currentSeller = null;
+  let recoveryMode =
+    window.location.hash.includes("type=recovery") ||
+    new URLSearchParams(window.location.search).get("type") === "recovery";
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -71,51 +68,86 @@
     return data.user;
   }
 
-  async function loadDashboard() {
-    currentUser = await getCurrentUser();
+  // PASSWORD RECOVERY
 
-    if (!currentUser) {
-      showAuthScreen();
+  function showPasswordRecovery() {
+    recoveryMode = true;
+
+    app.innerHTML = `
+      <section class="gm-auth">
+        <h2>GLOBAL MARKET</h2>
+        <h3>Reset Your Password</h3>
+
+        <p>Enter your new password below.</p>
+
+        <label>New Password</label>
+        <input
+          id="gm-new-password"
+          type="password"
+          minlength="8"
+          autocomplete="new-password"
+          placeholder="New password"
+        >
+
+        <label>Confirm New Password</label>
+        <input
+          id="gm-confirm-password"
+          type="password"
+          minlength="8"
+          autocomplete="new-password"
+          placeholder="Confirm password"
+        >
+
+        <button id="gm-save-password" type="button">
+          Save New Password
+        </button>
+      </section>
+    `;
+
+    document.getElementById("gm-save-password")
+      .addEventListener("click", saveNewPassword);
+  }
+
+  async function saveNewPassword() {
+    const password =
+      document.getElementById("gm-new-password").value;
+
+    const confirmation =
+      document.getElementById("gm-confirm-password").value;
+
+    if (password.length < 8) {
+      showMessage("Password must contain at least 8 characters.", true);
       return;
     }
 
-    const { data: profile, error } = await supabase
-      .from("profiles")
-      .select("*")
-      .eq("id", currentUser.id)
-      .maybeSingle();
+    if (password !== confirmation) {
+      showMessage("Passwords do not match.", true);
+      return;
+    }
+
+    showMessage("Saving your new password...");
+
+    const { error } = await supabase.auth.updateUser({
+      password: password
+    });
 
     if (error) {
       showMessage(error.message, true);
       return;
     }
 
-    currentProfile = profile;
+    recoveryMode = false;
 
-    if (profile?.role === "admin") {
-      await showAdminDashboard();
-      return;
-    }
+    showMessage("Password updated successfully. You can now sign in.");
 
-    const { data: seller, error: sellerError } = await supabase
-      .from("sellers")
-      .select("*")
-      .eq("user_id", currentUser.id)
-      .maybeSingle();
+    await supabase.auth.signOut();
+    currentUser = null;
 
-    if (sellerError) {
-      showMessage(sellerError.message, true);
-      return;
-    }
-
-    if (seller) {
-      currentSeller = seller;
-      await showSellerDashboard(seller);
-      return;
-    }
-
-    showBuyerScreen();
+    showAuthScreen();
+    showMessage("Your password has been changed. Please sign in.");
   }
+
+  // AUTHENTICATION
 
   function showAuthScreen() {
     app.innerHTML = `
@@ -124,13 +156,26 @@
         <h3>Welcome</h3>
 
         <label>Email</label>
-        <input id="gm-email" type="email" placeholder="Your email">
+        <input
+          id="gm-email"
+          type="email"
+          autocomplete="email"
+          placeholder="Your email"
+        >
 
         <label>Password</label>
-        <input id="gm-password" type="password" placeholder="Password">
+        <input
+          id="gm-password"
+          type="password"
+          autocomplete="current-password"
+          placeholder="Password"
+        >
 
         <button id="gm-login" type="button">Sign In</button>
         <button id="gm-register" type="button">Create Account</button>
+        <button id="gm-forgot-password" type="button">
+          Forgot Password?
+        </button>
       </section>
     `;
 
@@ -139,11 +184,17 @@
 
     document.getElementById("gm-register")
       .addEventListener("click", register);
+
+    document.getElementById("gm-forgot-password")
+      .addEventListener("click", sendPasswordRecovery);
   }
 
   async function login() {
-    const email = document.getElementById("gm-email").value.trim();
-    const password = document.getElementById("gm-password").value;
+    const email =
+      document.getElementById("gm-email").value.trim();
+
+    const password =
+      document.getElementById("gm-password").value;
 
     if (!email || !password) {
       showMessage("Enter your email and password.", true);
@@ -162,15 +213,22 @@
       return;
     }
 
+    recoveryMode = false;
     await loadDashboard();
   }
 
   async function register() {
-    const email = document.getElementById("gm-email").value.trim();
-    const password = document.getElementById("gm-password").value;
+    const email =
+      document.getElementById("gm-email").value.trim();
 
-    if (!email || password.length < 6) {
-      showMessage("Enter a valid email and a password of at least 6 characters.", true);
+    const password =
+      document.getElementById("gm-password").value;
+
+    if (!email || password.length < 8) {
+      showMessage(
+        "Enter a valid email and a password of at least 8 characters.",
+        true
+      );
       return;
     }
 
@@ -186,8 +244,38 @@
       return;
     }
 
-    showMessage("Registration successful. Check your email to confirm your account.");
+    showMessage(
+      "Registration successful. Check your email to confirm your account."
+    );
   }
+
+  async function sendPasswordRecovery() {
+    const email =
+      document.getElementById("gm-email").value.trim();
+
+    if (!email) {
+      showMessage("Enter your email address first.", true);
+      return;
+    }
+
+    showMessage("Sending password recovery email...");
+
+    const { error } = await supabase.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: window.location.origin
+      }
+    );
+
+    if (error) {
+      showMessage(error.message, true);
+      return;
+    }
+
+    showMessage("Password recovery email sent. Check your inbox.");
+  }
+
+  // BUYER DASHBOARD
 
   function showBuyerScreen() {
     app.innerHTML = `
@@ -209,6 +297,8 @@
     document.getElementById("gm-logout")
       .addEventListener("click", logout);
   }
+
+  // SELLER REGISTRATION
 
   function showSellerRegistration() {
     app.innerHTML = `
@@ -246,11 +336,20 @@
   }
 
   async function submitSellerApplication() {
-    const storeName = document.getElementById("gm-store-name").value.trim();
-    const ownerName = document.getElementById("gm-owner-name").value.trim();
-    const country = document.getElementById("gm-country").value.trim();
-    const phone = document.getElementById("gm-phone").value.trim();
-    const description = document.getElementById("gm-store-description").value.trim();
+    const storeName =
+      document.getElementById("gm-store-name").value.trim();
+
+    const ownerName =
+      document.getElementById("gm-owner-name").value.trim();
+
+    const country =
+      document.getElementById("gm-country").value.trim();
+
+    const phone =
+      document.getElementById("gm-phone").value.trim();
+
+    const description =
+      document.getElementById("gm-store-description").value.trim();
 
     if (!storeName || !country) {
       showMessage("Store name and country are required.", true);
@@ -302,7 +401,9 @@
           ${escapeHTML(seller.subscription_status || "Pending")}
         </p>
 
-        <p>Monthly subscription: €10</p>
+        <p>Monthly subscription: €${Number(
+          seller.subscription_price_eur || 10
+        ).toFixed(2)}</p>
 
         ${
           !seller.is_approved
@@ -351,12 +452,23 @@
     if (subscriptionActive) {
       document.getElementById("gm-add-product")
         .addEventListener("click", async () => {
-          const name = document.getElementById("gm-product-name").value.trim();
-          const price = Number(document.getElementById("gm-product-price").value);
-          const category = document.getElementById("gm-product-category").value.trim();
-          const image = document.getElementById("gm-product-image").value.trim();
-          const description = document.getElementById("gm-product-description").value.trim();
-          const stock = Number(document.getElementById("gm-product-stock").value);
+          const name =
+            document.getElementById("gm-product-name").value.trim();
+
+          const price =
+            Number(document.getElementById("gm-product-price").value);
+
+          const category =
+            document.getElementById("gm-product-category").value.trim();
+
+          const image =
+            document.getElementById("gm-product-image").value.trim();
+
+          const description =
+            document.getElementById("gm-product-description").value.trim();
+
+          const stock =
+            Number(document.getElementById("gm-product-stock").value);
 
           if (!name || !Number.isFinite(price) || price <= 0) {
             showMessage("Enter a product name and valid price.", true);
@@ -411,7 +523,8 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      container.textContent = "Unable to load products: " + error.message;
+      container.textContent =
+        "Unable to load products: " + error.message;
       return;
     }
 
@@ -423,7 +536,9 @@
     container.innerHTML = data.map(product => `
       <div class="gm-product-item">
         <h4>${escapeHTML(product.name)}</h4>
-        <p>Price: €${Number(product.price_eur ?? product.price).toFixed(2)}</p>
+        <p>Price: €${Number(
+          product.price_eur ?? product.price
+        ).toFixed(2)}</p>
         <p>Status: ${escapeHTML(product.approval_status || "Pending")}</p>
         <p>Stock: ${Number(product.stock || 0)}</p>
       </div>
@@ -466,7 +581,8 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      container.textContent = "Unable to load sellers: " + error.message;
+      container.textContent =
+        "Unable to load sellers: " + error.message;
       return;
     }
 
@@ -483,7 +599,9 @@
         <p>Description: ${escapeHTML(seller.description)}</p>
         <p>Approval: ${seller.is_approved ? "Approved" : "Not approved"}</p>
         <p>Subscription: ${escapeHTML(seller.subscription_status || "Pending")}</p>
-        <p>Monthly fee: €${Number(seller.subscription_price_eur || 10).toFixed(2)}</p>
+        <p>Monthly fee: €${Number(
+          seller.subscription_price_eur || 10
+        ).toFixed(2)}</p>
 
         <button type="button"
           data-seller-action="approve"
@@ -515,20 +633,22 @@
     container.querySelectorAll("[data-seller-action]")
       .forEach(button => {
         button.addEventListener("click", async () => {
-          const sellerId = button.getAttribute("data-seller-id");
-          const action = button.getAttribute("data-seller-action");
+          const sellerId =
+            button.getAttribute("data-seller-id");
+
+          const action =
+            button.getAttribute("data-seller-action");
 
           const seller = data.find(item => item.id === sellerId);
           if (!seller) return;
 
           if (action === "activate" && !seller.is_approved) {
-            showMessage("Approve the store before activating its subscription.", true);
+            showMessage(
+              "Approve the store before activating its subscription.",
+              true
+            );
             return;
           }
-
-          const approved = action === "approve";
-          const rejected = action === "reject";
-          const activating = action === "activate";
 
           const confirmation = {
             approve: "Approve this seller store?",
@@ -565,10 +685,13 @@
           }
 
           showMessage(
-            activating ? "Subscription activated." :
-            rejected ? "Seller store rejected." :
-            action === "suspend" ? "Subscription suspended." :
-            "Seller store approved."
+            action === "activate"
+              ? "Subscription activated."
+              : action === "suspend"
+                ? "Subscription suspended."
+                : action === "reject"
+                  ? "Seller store rejected."
+                  : "Seller store approved."
           );
 
           await loadAdminSellers();
@@ -588,7 +711,8 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      container.textContent = "Unable to load products: " + error.message;
+      container.textContent =
+        "Unable to load products: " + error.message;
       return;
     }
 
@@ -600,7 +724,9 @@
     container.innerHTML = data.map(product => `
       <div class="gm-product-item">
         <h4>${escapeHTML(product.name)}</h4>
-        <p>Price: €${Number(product.price_eur ?? product.price).toFixed(2)}</p>
+        <p>Price: €${Number(
+          product.price_eur ?? product.price
+        ).toFixed(2)}</p>
         <p>Category: ${escapeHTML(product.category)}</p>
         <p>Status: ${escapeHTML(product.approval_status || "Pending")}</p>
         <p>Stock: ${Number(product.stock || 0)}</p>
@@ -622,8 +748,11 @@
     container.querySelectorAll("[data-product-action]")
       .forEach(button => {
         button.addEventListener("click", async () => {
-          const productId = button.getAttribute("data-product-id");
-          const action = button.getAttribute("data-product-action");
+          const productId =
+            button.getAttribute("data-product-id");
+
+          const action =
+            button.getAttribute("data-product-action");
 
           if (!confirm(
             action === "approve"
@@ -634,7 +763,8 @@
           const { error } = await supabase
             .from("products")
             .update({
-              approval_status: action === "approve" ? "approved" : "rejected"
+              approval_status:
+                action === "approve" ? "approved" : "rejected"
             })
             .eq("id", productId);
 
@@ -657,7 +787,9 @@
   // PUBLIC MARKETPLACE
 
   async function loadPublicProducts() {
-    const container = document.getElementById("gm-public-products");
+    const container =
+      document.getElementById("gm-public-products");
+
     if (!container) return;
 
     const { data, error } = await supabase
@@ -682,34 +814,122 @@
       <article class="gm-product-item">
         ${
           product.image_url
-            ? `<img src="${escapeHTML(product.image_url)}"
+            ? `<img
+                src="${escapeHTML(product.image_url)}"
                 alt="${escapeHTML(product.name)}"
                 loading="lazy"
-                style="max-width:100%;height:auto;">`
+                style="max-width:100%;height:auto;">
+              `
             : ""
         }
 
         <h3>${escapeHTML(product.name_en || product.name)}</h3>
-        <p>${escapeHTML(product.description_en || product.description)}</p>
-        <p><strong>€${Number(product.price_eur ?? product.price).toFixed(2)}</strong></p>
+        <p>${escapeHTML(
+          product.description_en || product.description
+        )}</p>
+        <p><strong>€${Number(
+          product.price_eur ?? product.price
+        ).toFixed(2)}</strong></p>
         <p>${escapeHTML(product.category)}</p>
       </article>
     `).join("");
   }
 
+  // LOAD USER DASHBOARD
+
+  async function loadDashboard() {
+    if (recoveryMode) {
+      showPasswordRecovery();
+      return;
+    }
+
+    currentUser = await getCurrentUser();
+
+    if (!currentUser) {
+      showAuthScreen();
+      return;
+    }
+
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
+    if (error) {
+      showMessage(error.message, true);
+      return;
+    }
+
+    currentProfile = profile;
+
+    if (profile?.role === "admin") {
+      await showAdminDashboard();
+      return;
+    }
+
+    const { data: seller, error: sellerError } = await supabase
+      .from("sellers")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (sellerError) {
+      showMessage(sellerError.message, true);
+      return;
+    }
+
+    if (seller) {
+      currentSeller = seller;
+      await showSellerDashboard(seller);
+      return;
+    }
+
+    showBuyerScreen();
+  }
+
+  // AUTH STATE LISTENER
+
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+      recoveryMode = true;
+      showPasswordRecovery();
+      return;
+    }
+
+    if (recoveryMode) return;
+
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
+      currentProfile = null;
+      currentSeller = null;
+      showAuthScreen();
+      return;
+    }
+
+    if (
+      event === "SIGNED_IN" ||
+      event === "INITIAL_SESSION" ||
+      event === "USER_UPDATED"
+    ) {
+      setTimeout(() => {
+        if (!recoveryMode) loadDashboard();
+      }, 0);
+    }
+  });
+
   // START APPLICATION
 
   async function startGlobalMarket() {
     await loadPublicProducts();
-    await loadDashboard();
+
+    if (recoveryMode) {
+      showPasswordRecovery();
+    } else {
+      await loadDashboard();
+    }
   }
 
   startGlobalMarket();
-
-  supabase.auth.onAuthStateChange(() => {
-    setTimeout(() => {
-      loadDashboard();
-    }, 0);
-  });
 
 })();
