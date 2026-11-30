@@ -1,15 +1,43 @@
 
 // GLOBAL MARKET - Supabase Connection
 
-const SUPABASE_URL = 'https://elyfvumqlzpnlqqbapbx.supabase.co';
+(() => {
+  "use strict";
 
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_S9aO-XkkN_5y2oF0RmiDsA_bhG4rW_g';
+  const SUPABASE_URL =
+    "https://elyfvumqlzpnlqqbapbx.supabase.co";
 
-const { createClient } = window.supabase;
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_S9aO-XkkN_5y2oF0RmiDsA_bhG4rW_g";
 
-window.supabaseClient = createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+  if (!window.supabase || !window.supabase.createClient) {
+    console.error(
+      "GLOBAL MARKET: Supabase library not found."
+    );
+    return;
+  }
 
-console.log('GLOBAL MARKET: Supabase connected successfully');
+  try {
+    window.supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      }
+    );
+
+    console.log(
+      "GLOBAL MARKET: Supabase connected successfully."
+    );
+
+  } catch (error) {
+    console.error(
+      "GLOBAL MARKET: Supabase connection failed.",
+      error
+    );
+  }
+})();
