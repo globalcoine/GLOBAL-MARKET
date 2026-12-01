@@ -1636,9 +1636,9 @@
     const id = button.dataset.id;
 
     switch (action) {
-      case "add-to-cart":
-        addToCart(id);
-        break;
+    case "add-cart":
+  addToCart(id);
+  break;
 
       case "remove-from-cart":
         removeFromCart(id);
