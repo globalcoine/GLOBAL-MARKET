@@ -1,4 +1,3 @@
-
 (() => {
   "use strict";
 
@@ -416,24 +415,6 @@
         </div>
       </section>
 
-      <section class="gm-panel">
-        <h2>Explore Marketplace</h2>
-
-        <input
-          id="gm-search"
-          type="search"
-          placeholder="Search products..."
-        >
-
-        <select id="gm-category-filter">
-          <option value="">All Categories</option>
-        </select>
-
-        <div id="gm-public-products" class="gm-grid">
-          Loading products...
-        </div>
-      </section>
-
       <section class="gm-panel" id="gm-cart-panel">
         <h2>Shopping Cart</h2>
 
@@ -454,22 +435,22 @@
       </section>
     `;
 
-    attachBuyerSearch();
-    loadPublicProducts();
     renderCart();
     loadMyOrders();
   }
+
+  // PUBLIC MARKETPLACE SEARCH
 
   function attachBuyerSearch() {
     const search = document.getElementById("gm-search");
     const category = document.getElementById("gm-category-filter");
 
     if (search) {
-      search.addEventListener("input", renderPublicProducts);
+      search.oninput = renderPublicProducts;
     }
 
     if (category) {
-      category.addEventListener("change", renderPublicProducts);
+      category.onchange = renderPublicProducts;
     }
   }
 
@@ -480,46 +461,53 @@
 
     container.textContent = "Loading products...";
 
-    const { data, error } = await supabase
-      .from("products")
-      .select("*")
-      .eq("is_active", true)
-      .eq("approval_status", "approved")
-      .order("created_at", { ascending: false });
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("*")
+        .eq("is_active", true)
+        .eq("approval_status", "approved")
+        .order("created_at", { ascending: false });
 
-    if (error) {
+      if (error) {
+        container.textContent =
+          "Could not load products: " + error.message;
+        return;
+      }
+
+      publicProducts = data || [];
+
+      const categorySelect =
+        document.getElementById("gm-category-filter");
+
+      if (categorySelect) {
+        const previous = categorySelect.value;
+
+        const categories = [...new Set(
+          publicProducts
+            .map(product => product.category)
+            .filter(Boolean)
+        )].sort();
+
+        categorySelect.innerHTML =
+          '<option value="">All Categories</option>' +
+          categories.map(category => `
+            <option value="${escapeHTML(category)}">
+              ${escapeHTML(category)}
+            </option>
+          `).join("");
+
+        categorySelect.value = previous;
+      }
+
+      renderPublicProducts();
+      renderCart();
+
+    } catch (error) {
+      console.error("GLOBAL MARKET public products error:", error);
       container.textContent =
-        "Could not load products: " + error.message;
-      return;
+        "Could not load products. Please refresh the page.";
     }
-
-    publicProducts = data || [];
-
-    const categorySelect =
-      document.getElementById("gm-category-filter");
-
-    if (categorySelect) {
-      const previous = categorySelect.value;
-
-      const categories = [...new Set(
-        publicProducts
-          .map(product => product.category)
-          .filter(Boolean)
-      )].sort();
-
-      categorySelect.innerHTML =
-        '<option value="">All Categories</option>' +
-        categories.map(category => `
-          <option value="${escapeHTML(category)}">
-            ${escapeHTML(category)}
-          </option>
-        `).join("");
-
-      categorySelect.value = previous;
-    }
-
-    renderPublicProducts();
-    renderCart();
   }
 
   function renderPublicProducts() {
@@ -605,8 +593,7 @@
   }
 
   // PART 2 CONTINUES HERE
-
-  // SHOPPING CART
+   // SHOPPING CART
 
   function addToCart(productId) {
     const product = publicProducts.find(
@@ -1513,8 +1500,7 @@
   }
 
   // PART 3 CONTINUES HERE
-
-  // ADMIN DASHBOARD
+   // ADMIN DASHBOARD
 
   async function adminScreen() {
     app.innerHTML = `
@@ -2284,11 +2270,12 @@
   });
 
   // CLICK HANDLER
+  // Handles both dashboard buttons and public marketplace buttons.
 
-  app.addEventListener("click", async event => {
+  document.addEventListener("click", async event => {
     const button = event.target.closest("[data-action]");
 
-    if (!button || !app.contains(button)) return;
+    if (!button) return;
 
     try {
       await handleAction(button);
@@ -2302,6 +2289,13 @@
 
   async function startGlobalMarket() {
     pageStyles();
+
+    // Load public products for visitors, including users who are not signed in.
+    attachBuyerSearch();
+
+    loadPublicProducts().catch(error => {
+      console.error("GLOBAL MARKET public products startup error:", error);
+    });
 
     const isRecovery =
       new URLSearchParams(window.location.search).get("type") === "recovery";
