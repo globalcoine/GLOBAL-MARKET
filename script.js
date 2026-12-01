@@ -513,7 +513,97 @@
 
     container.innerHTML = lines.join("");
     totalElement.textContent = "Total: " + money(total);
-  }  async function checkout() {
+  
+async function checkout() {
+  if (!currentUser) {
+    showMessage(
+      "Please sign in before placing an order.",
+      "error"
+    );
+    return;
+  }
+
+  const items = Object.entries(cart)
+    .filter(([, quantity]) => Number(quantity) > 0)
+    .map(([product_id, quantity]) => ({
+      product_id,
+      quantity: Number(quantity)
+    }));
+
+  if (!items.length) {
+    showMessage("Your shopping cart is empty.", "error");
+    return;
+  }
+
+  const delivery = {
+    recipient_name: window.prompt("Recipient full name:")?.trim(),
+    phone: window.prompt("Phone number:")?.trim(),
+    address_line1: window.prompt("Street and house number:")?.trim(),
+    address_line2: window.prompt("Apartment or unit (optional):")?.trim() || null,
+    city: window.prompt("City:")?.trim(),
+    postal_code: window.prompt("Postal code:")?.trim(),
+    country: window.prompt("Country:")?.trim(),
+    delivery_notes: window.prompt("Delivery instructions (optional):")?.trim() || null
+  };
+
+  if (
+    !delivery.recipient_name ||
+    !delivery.phone ||
+    !delivery.address_line1 ||
+    !delivery.city ||
+    !delivery.postal_code ||
+    !delivery.country
+  ) {
+    showMessage(
+      "Please complete all required delivery fields.",
+      "error"
+    );
+    return;
+  }
+
+  if (!window.confirm("Confirm your order and delivery address?")) {
+    return;
+  }
+
+  const button = document.querySelector(
+    '[data-action="checkout"]'
+  );
+
+  if (button) button.disabled = true;
+
+  try {
+    const { data, error } = await supabase.rpc(
+      "gm_create_order",
+      {
+        p_items: items,
+        p_delivery: delivery
+      }
+    );
+
+    if (error) throw error;
+
+    cart = {};
+    saveCart();
+    renderCart();
+
+    showMessage(
+      "Order successfully placed. Order ID: " + data,
+      "success"
+    );
+
+    await loadPublicProducts();
+    await loadMyOrders();
+
+  } catch (error) {
+    showMessage(
+      "Could not place order: " + error.message,
+      "error"
+    );
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
     if (!currentUser) {
       showMessage(
         "Please sign in before placing an order.",
