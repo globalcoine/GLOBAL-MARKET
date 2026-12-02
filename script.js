@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -10,9 +11,7 @@
   const app = document.getElementById("global-market-app");
 
   if (!supabase || !app) {
-    console.error(
-      "GLOBAL MARKET: Supabase or app container missing."
-    );
+    console.error("GLOBAL MARKET: Supabase or app container missing.");
     return;
   }
 
@@ -20,7 +19,6 @@
 
   const money = value => {
     const number = Number(value || 0);
-
     return "€" + (
       Number.isFinite(number) ? number : 0
     ).toFixed(2);
@@ -63,7 +61,6 @@
     }
 
     box.textContent = String(message || "");
-
     box.className = "gm-message gm-" + type;
 
     box.style.cssText =
@@ -127,9 +124,7 @@
     if (!seller) return false;
 
     const expiry = seller.subscription_expires_at
-      ? new Date(
-          seller.subscription_expires_at
-        ).getTime()
+      ? new Date(seller.subscription_expires_at).getTime()
       : 0;
 
     return (
@@ -169,19 +164,17 @@
 
       const cleanCart = {};
 
-      Object.entries(value).forEach(
-        ([id, quantity]) => {
-          const amount = Number(quantity);
+      Object.entries(value).forEach(([id, quantity]) => {
+        const amount = Number(quantity);
 
-          if (
-            id &&
-            Number.isSafeInteger(amount) &&
-            amount > 0
-          ) {
-            cleanCart[String(id)] = amount;
-          }
+        if (
+          id &&
+          Number.isSafeInteger(amount) &&
+          amount > 0
+        ) {
+          cleanCart[String(id)] = amount;
         }
-      );
+      });
 
       return cleanCart;
 
@@ -249,14 +242,11 @@
   }
 
   function pageStyles() {
-    if (
-      document.getElementById("gm-dynamic-styles")
-    ) {
+    if (document.getElementById("gm-dynamic-styles")) {
       return;
     }
 
     const style = document.createElement("style");
-
     style.id = "gm-dynamic-styles";
 
     style.textContent = `
@@ -476,12 +466,8 @@
       <section class="gm-panel gm-form">
         <h2>Sign in</h2>
 
-        <form
-          id="gm-login-form"
-          data-form="login"
-        >
+        <form id="gm-login-form" data-form="login">
           <label>Email</label>
-
           <input
             type="email"
             name="email"
@@ -490,7 +476,6 @@
           >
 
           <label>Password</label>
-
           <input
             type="password"
             name="password"
@@ -498,21 +483,15 @@
             autocomplete="current-password"
           >
 
-          <button type="submit">
-            Sign In
-          </button>
+          <button type="submit">Sign In</button>
         </form>
 
         <hr>
 
         <h2>Create an account</h2>
 
-        <form
-          id="gm-register-form"
-          data-form="register"
-        >
+        <form id="gm-register-form" data-form="register">
           <label>Full name</label>
-
           <input
             name="full_name"
             required
@@ -520,7 +499,6 @@
           >
 
           <label>Email</label>
-
           <input
             type="email"
             name="email"
@@ -529,7 +507,6 @@
           >
 
           <label>Password (minimum 8 characters)</label>
-
           <input
             type="password"
             name="password"
@@ -538,19 +515,14 @@
             autocomplete="new-password"
           >
 
-          <button type="submit">
-            Register
-          </button>
+          <button type="submit">Register</button>
         </form>
 
         <hr>
 
         <h3>Forgot password?</h3>
 
-        <form
-          id="gm-reset-form"
-          data-form="password-reset"
-        >
+        <form id="gm-reset-form" data-form="password-reset">
           <input
             type="email"
             name="email"
@@ -573,12 +545,8 @@
       <section class="gm-panel gm-form">
         <h2>Set a new password</h2>
 
-        <form
-          id="gm-recovery-form"
-          data-form="recovery"
-        >
+        <form id="gm-recovery-form" data-form="recovery">
           <label>New password</label>
-
           <input
             type="password"
             name="password"
@@ -588,7 +556,6 @@
           >
 
           <label>Confirm new password</label>
-
           <input
             type="password"
             name="confirm_password"
@@ -597,9 +564,7 @@
             autocomplete="new-password"
           >
 
-          <button type="submit">
-            Update Password
-          </button>
+          <button type="submit">Update Password</button>
         </form>
       </section>
     `;
@@ -617,7 +582,6 @@
         <div class="gm-row">
           <div>
             <h2>Welcome to GLOBAL MARKET</h2>
-
             <p class="gm-muted">
               Discover products from independent sellers
               around the world.
@@ -643,10 +607,7 @@
       <section class="gm-panel">
         <h2>Explore Marketplace</h2>
 
-        <label for="gm-search">
-          Search products
-        </label>
-
+        <label for="gm-search">Search products</label>
         <input
           id="gm-search"
           type="search"
@@ -661,34 +622,23 @@
           <option value="">All Categories</option>
         </select>
 
-        <div
-          id="gm-public-products"
-          class="gm-grid"
-        >
+        <div id="gm-public-products" class="gm-grid">
           Loading products...
         </div>
       </section>
 
-      <section
-        class="gm-panel"
-        id="gm-cart-panel"
-      >
+      <section class="gm-panel" id="gm-cart-panel">
         <div class="gm-row">
           <h2>
             Shopping Cart
-            <span
-              id="gm-cart-count"
-              class="gm-cart-count"
-            >0</span>
+            <span id="gm-cart-count" class="gm-cart-count">0</span>
           </h2>
         </div>
 
         <div id="gm-cart-items"></div>
 
         <div class="gm-row">
-          <strong id="gm-cart-total">
-            Total: €0.00
-          </strong>
+          <strong id="gm-cart-total">Total: €0.00</strong>
 
           <button
             type="button"
@@ -701,19 +651,13 @@
 
       <section class="gm-panel">
         <h2>My Orders</h2>
-
-        <div id="gm-my-orders">
-          Loading orders...
-        </div>
+        <div id="gm-my-orders">Loading orders...</div>
       </section>
     `;
 
     attachBuyerSearch();
-
     renderCart();
-
     loadMyOrders();
-
     loadPublicProducts();
   }
 
@@ -722,24 +666,15 @@
   // ==========================================
 
   function attachBuyerSearch() {
-    const search =
-      document.getElementById("gm-search");
-
-    const category =
-      document.getElementById("gm-category-filter");
+    const search = document.getElementById("gm-search");
+    const category = document.getElementById("gm-category-filter");
 
     if (search) {
-      search.addEventListener(
-        "input",
-        renderPublicProducts
-      );
+      search.addEventListener("input", renderPublicProducts);
     }
 
     if (category) {
-      category.addEventListener(
-        "change",
-        renderPublicProducts
-      );
+      category.addEventListener("change", renderPublicProducts);
     }
   }
 
@@ -748,8 +683,7 @@
   // ==========================================
 
   async function loadPublicProducts() {
-    const container =
-      document.getElementById("gm-public-products");
+    const container = document.getElementById("gm-public-products");
 
     if (!container) return;
 
@@ -761,22 +695,14 @@
         .select("*")
         .eq("is_active", true)
         .eq("approval_status", "approved")
-        .order("created_at", {
-          ascending: false
-        });
+        .order("created_at", { ascending: false });
 
-      if (error) {
-        throw error;
-      }
+      if (error) throw error;
 
-      publicProducts = Array.isArray(data)
-        ? data
-        : [];
+      publicProducts = Array.isArray(data) ? data : [];
 
       const categorySelect =
-        document.getElementById(
-          "gm-category-filter"
-        );
+        document.getElementById("gm-category-filter");
 
       if (categorySelect) {
         const previous = categorySelect.value;
@@ -798,9 +724,7 @@
           `).join("");
 
         categorySelect.value =
-          categories.includes(previous)
-            ? previous
-            : "";
+          categories.includes(previous) ? previous : "";
       }
 
       renderPublicProducts();
@@ -838,123 +762,104 @@
     ).trim().toLowerCase();
 
     const category =
-      document.getElementById(
-        "gm-category-filter"
-      )?.value || "";
+      document.getElementById("gm-category-filter")?.value || "";
 
-    const filtered = publicProducts.filter(
-      product => {
-        const name = String(
-          getProductName(product)
-        ).toLowerCase();
+    const filtered = publicProducts.filter(product => {
+      const name = String(getProductName(product)).toLowerCase();
 
-        const description = String(
-          product.description_en ||
-          product.description ||
-          ""
-        ).toLowerCase();
+      const description = String(
+        product.description_en ||
+        product.description ||
+        ""
+      ).toLowerCase();
 
-        const matchesSearch =
-          !search ||
-          name.includes(search) ||
-          description.includes(search);
+      const matchesSearch =
+        !search ||
+        name.includes(search) ||
+        description.includes(search);
 
-        const matchesCategory =
-          !category ||
-          product.category === category;
+      const matchesCategory =
+        !category ||
+        product.category === category;
 
-        return (
-          matchesSearch &&
-          matchesCategory
-        );
-      }
-    );
+      return matchesSearch && matchesCategory;
+    });
 
     if (!filtered.length) {
-      container.innerHTML =
-        "<p>No products found.</p>";
-
+      container.innerHTML = "<p>No products found.</p>";
       return;
     }
 
-    container.innerHTML = filtered.map(
-      product => {
-        const image = getProductImage(product);
+    container.innerHTML = filtered.map(product => {
+      const image = getProductImage(product);
+      const stock = Number(product.stock || 0);
 
-        const stock = Number(product.stock || 0);
+      const validStock =
+        Number.isInteger(stock) && stock > 0;
 
-        const validStock =
-          Number.isInteger(stock) && stock > 0;
+      return `
+        <article class="gm-card">
+          ${
+            image
+              ? `
+                <img
+                  src="${escapeHTML(image)}"
+                  alt="${escapeHTML(getProductName(product))}"
+                  loading="lazy"
+                >
+              `
+              : `
+                <div style="
+                  height:160px;
+                  background:#f1f5f3;
+                  display:grid;
+                  place-items:center;
+                ">
+                  No image
+                </div>
+              `
+          }
 
-        return `
-          <article class="gm-card">
+          <h3>${escapeHTML(getProductName(product))}</h3>
 
-            ${
-              image
-                ? `
-                  <img
-                    src="${escapeHTML(image)}"
-                    alt="${escapeHTML(getProductName(product))}"
-                    loading="lazy"
-                  >
-                `
-                : `
-                  <div style="
-                    height:160px;
-                    background:#f1f5f3;
-                    display:grid;
-                    place-items:center;
-                  ">
-                    No image
-                  </div>
-                `
-            }
+          <p>
+            ${escapeHTML(
+              product.description_en ||
+              product.description ||
+              ""
+            )}
+          </p>
 
-            <h3>
-              ${escapeHTML(getProductName(product))}
-            </h3>
+          <p class="gm-muted">
+            Category:
+            ${escapeHTML(product.category || "General")}
+          </p>
 
-            <p>
-              ${escapeHTML(
-                product.description_en ||
-                product.description ||
-                ""
-              )}
-            </p>
+          <p class="gm-price">
+            ${money(getPrice(product))}
+          </p>
 
-            <p class="gm-muted">
-              Category:
-              ${escapeHTML(product.category || "General")}
-            </p>
+          <p class="gm-muted">Stock: ${stock}</p>
 
-            <p class="gm-price">
-              ${money(getPrice(product))}
-            </p>
-
-            <p class="gm-muted">
-              Stock: ${stock}
-            </p>
-
-            <button
-              type="button"
-              data-action="add-cart"
-              data-id="${escapeHTML(product.id)}"
-              ${validStock ? "" : "disabled"}
-            >
-              Add to Cart
-            </button>
-
-          </article>
-        `;
-      }
-    ).join("");
+          <button
+            type="button"
+            data-action="add-cart"
+            data-id="${escapeHTML(product.id)}"
+            ${validStock ? "" : "disabled"}
+          >
+            Add to Cart
+          </button>
+        </article>
+      `;
+    }).join("");
   }
 
   // ==========================================
   // END OF PART 1
-  // PART 2 CONTINUES WITH SHOPPING CART
+  // PART 2 CONTINUES
   // ==========================================
-   // ==========================================
+
+  // ==========================================
   // SHOPPING CART
   // ==========================================
 
@@ -1018,10 +923,8 @@
 
   function calculateCartTotal() {
     return getCartItems().reduce(
-      (total, item) => {
-        return total +
-          item.price_eur * item.quantity;
-      },
+      (total, item) =>
+        total + item.price_eur * item.quantity,
       0
     );
   }
@@ -1047,10 +950,7 @@
 
   function addToCart(productId) {
     if (!productId) {
-      showMessage(
-        "Invalid product.",
-        "error"
-      );
+      showMessage("Invalid product.", "error");
       return;
     }
 
@@ -1081,10 +981,7 @@
 
     const stock = Number(product.stock || 0);
 
-    if (
-      !Number.isSafeInteger(stock) ||
-      stock <= 0
-    ) {
+    if (!Number.isSafeInteger(stock) || stock <= 0) {
       showMessage(
         "This product is out of stock.",
         "error"
@@ -1115,24 +1012,21 @@
       return;
     }
 
-    cart[String(productId)] =
-      safeCurrentQuantity + 1;
+    const previousCart = { ...cart };
+
+    cart[String(productId)] = safeCurrentQuantity + 1;
+
+    if (!saveCart()) {
+      cart = previousCart;
+      return;
+    }
 
     cartRevision++;
-
-    if (!saveCart()) return;
-
     renderCart();
 
     showMessage(
       getProductName(product) + " added to cart.",
       "success"
-    );
-
-    console.log(
-      "GLOBAL MARKET: Product added to cart:",
-      productId,
-      cart[String(productId)]
     );
   }
 
@@ -1165,28 +1059,32 @@
     const stock = Number(product.stock || 0);
 
     if (!Number.isSafeInteger(newQuantity)) {
-      showMessage(
-        "Invalid quantity.",
-        "error"
-      );
+      showMessage("Invalid quantity.", "error");
       return;
     }
 
-    if (newQuantity <= 0) {
-      delete cart[String(productId)];
-    } else if (newQuantity > stock) {
+    if (newQuantity > stock) {
       showMessage(
         "Not enough stock available.",
         "error"
       );
       return;
+    }
+
+    const previousCart = { ...cart };
+
+    if (newQuantity <= 0) {
+      delete cart[String(productId)];
     } else {
       cart[String(productId)] = newQuantity;
     }
 
-    cartRevision++;
+    if (!saveCart()) {
+      cart = previousCart;
+      return;
+    }
 
-    saveCart();
+    cartRevision++;
     renderCart();
   }
 
@@ -1195,20 +1093,24 @@
   // ==========================================
 
   function removeFromCart(productId) {
+    const key = String(productId);
+
     if (
-      !Object.prototype.hasOwnProperty.call(
-        cart,
-        String(productId)
-      )
+      !Object.prototype.hasOwnProperty.call(cart, key)
     ) {
       return;
     }
 
-    delete cart[String(productId)];
+    const previousCart = { ...cart };
+
+    delete cart[key];
+
+    if (!saveCart()) {
+      cart = previousCart;
+      return;
+    }
 
     cartRevision++;
-
-    saveCart();
     renderCart();
 
     showMessage(
@@ -1245,9 +1147,7 @@
       container.innerHTML =
         "<p>Your shopping cart is empty.</p>";
 
-      totalElement.textContent =
-        "Total: €0.00";
-
+      totalElement.textContent = "Total: €0.00";
       return;
     }
 
@@ -1255,12 +1155,10 @@
 
     html += items.map(item => {
       const product = item.product;
-
       const productId = escapeHTML(product.id);
 
       return `
         <div class="gm-cart-line">
-
           <div>
             <strong>
               ${escapeHTML(getProductName(product))}
@@ -1270,16 +1168,12 @@
               ${money(item.price_eur)} each
             </p>
 
-            <p>
-              Quantity: ${item.quantity}
-            </p>
+            <p>Quantity: ${item.quantity}</p>
 
             <p>
               Subtotal:
               <strong>
-                ${money(
-                  item.price_eur * item.quantity
-                )}
+                ${money(item.price_eur * item.quantity)}
               </strong>
             </p>
           </div>
@@ -1289,17 +1183,13 @@
               type="button"
               data-action="cart-minus"
               data-id="${productId}"
-            >
-              −
-            </button>
+            >−</button>
 
             <button
               type="button"
               data-action="cart-plus"
               data-id="${productId}"
-            >
-              +
-            </button>
+            >+</button>
 
             <button
               type="button"
@@ -1310,14 +1200,12 @@
               Remove
             </button>
           </div>
-
         </div>
       `;
     }).join("");
 
     html += unavailable.map(item => `
       <div class="gm-cart-line">
-
         <div>
           <strong>Unavailable product</strong>
 
@@ -1327,8 +1215,7 @@
           </p>
 
           <p class="gm-muted">
-            Saved quantity:
-            ${Number(item.quantity)}
+            Saved quantity: ${Number(item.quantity)}
           </p>
         </div>
 
@@ -1340,7 +1227,6 @@
         >
           Remove
         </button>
-
       </div>
     `).join("");
 
@@ -1406,7 +1292,6 @@
         behavior: "smooth",
         block: "start"
       });
-
       return;
     }
 
@@ -1415,11 +1300,7 @@
     panel.insertAdjacentHTML(
       "beforeend",
       `
-        <div
-          class="gm-panel"
-          id="gm-checkout-section"
-        >
-
+        <div class="gm-panel" id="gm-checkout-section">
           <h3>Delivery Information</h3>
 
           <form
@@ -1427,9 +1308,7 @@
             data-form="checkout"
             data-cart-revision="${revisionAtCheckout}"
           >
-
             <label>Recipient Name</label>
-
             <input
               name="recipient_name"
               required
@@ -1441,7 +1320,6 @@
             >
 
             <label>Phone Number</label>
-
             <input
               name="phone"
               type="tel"
@@ -1451,7 +1329,6 @@
             >
 
             <label>Address Line 1</label>
-
             <input
               name="address_line1"
               required
@@ -1460,7 +1337,6 @@
             >
 
             <label>Address Line 2 (Optional)</label>
-
             <input
               name="address_line2"
               maxlength="200"
@@ -1468,7 +1344,6 @@
             >
 
             <label>City</label>
-
             <input
               name="city"
               required
@@ -1477,7 +1352,6 @@
             >
 
             <label>Postal Code</label>
-
             <input
               name="postal_code"
               required
@@ -1486,7 +1360,6 @@
             >
 
             <label>Country</label>
-
             <input
               name="country"
               required
@@ -1496,7 +1369,6 @@
             >
 
             <label>Delivery Notes (Optional)</label>
-
             <textarea
               name="delivery_notes"
               rows="3"
@@ -1505,8 +1377,7 @@
 
             <p>
               <strong>
-                Order Total:
-                ${money(calculateCartTotal())}
+                Order Total: ${money(calculateCartTotal())}
               </strong>
             </p>
 
@@ -1521,7 +1392,6 @@
             >
               Cancel
             </button>
-
           </form>
         </div>
       `
@@ -1574,7 +1444,6 @@
         "Your cart contains empty or unavailable products.",
         "error"
       );
-
       return;
     }
 
@@ -1623,32 +1492,25 @@
       delivery.country
     ];
 
-    if (
-      requiredFields.some(value => !value)
-    ) {
+    if (requiredFields.some(value => !value)) {
       showMessage(
         "Please complete all required delivery fields.",
         "error"
       );
-
       return;
     }
 
-    if (
-      !Number.isFinite(
-        items.reduce(
-          (sum, item) =>
-            sum +
-            item.price_eur * item.quantity,
-          0
-        )
-      )
-    ) {
-      showMessage(
-        "Invalid order total.",
-        "error"
-      );
+    const calculatedTotal = items.reduce(
+      (sum, item) =>
+        sum + item.price_eur * item.quantity,
+      0
+    );
 
+    if (
+      !Number.isFinite(calculatedTotal) ||
+      calculatedTotal <= 0
+    ) {
+      showMessage("Invalid order total.", "error");
       return;
     }
 
@@ -1669,8 +1531,6 @@
     }
 
     try {
-      // Recheck authentication before sending the order.
-
       const {
         data: authData,
         error: authError
@@ -1686,8 +1546,8 @@
         );
       }
 
-      // The database function validates the final prices
-      // and stock. Never trust browser-calculated totals.
+      // Database validates prices and stock.
+      // Prices are never trusted from the browser.
 
       const { data, error } = await supabase.rpc(
         "gm_create_order",
@@ -1704,16 +1564,12 @@
         );
 
         showMessage(
-          "Order could not be placed: " +
-          error.message,
+          "Order could not be placed: " + error.message,
           "error"
         );
 
         return;
       }
-
-      // Do not clear the cart if the user changed it
-      // while the request was processing.
 
       if (
         currentUser?.id === userIdAtCheckout &&
@@ -1754,12 +1610,8 @@
     } finally {
       checkoutInProgress = false;
 
-      if (
-        submitButton &&
-        submitButton.isConnected
-      ) {
+      if (submitButton && submitButton.isConnected) {
         submitButton.disabled = false;
-
         submitButton.textContent =
           "Confirm and Place Order";
       }
@@ -1788,9 +1640,7 @@
       .from("orders")
       .select("*")
       .eq("user_id", currentUser.id)
-      .order("created_at", {
-        ascending: false
-      });
+      .order("created_at", { ascending: false });
 
     if (error) {
       console.error(
@@ -1807,13 +1657,10 @@
     if (!orders || !orders.length) {
       container.innerHTML =
         "<p>You have not placed any orders yet.</p>";
-
       return;
     }
 
-    const orderIds = orders.map(
-      order => order.id
-    );
+    const orderIds = orders.map(order => order.id);
 
     const {
       data: orderItems,
@@ -1827,7 +1674,6 @@
       container.textContent =
         "Could not load order items: " +
         itemsError.message;
-
       return;
     }
 
@@ -1871,8 +1717,7 @@
       const itemRows = items.map(item => `
         <li>
           ${escapeHTML(
-            productNames[String(item.product_id)] ||
-            "Product"
+            productNames[String(item.product_id)] || "Product"
           )}
           × ${Number(item.quantity || 0)}
           — ${money(item.price_eur)}
@@ -1881,7 +1726,6 @@
 
       return `
         <article class="gm-card">
-
           <div class="gm-row">
             <strong>
               Order #${escapeHTML(
@@ -1890,27 +1734,19 @@
             </strong>
 
             <span class="gm-status">
-              ${escapeHTML(
-                order.status || "pending"
-              )}
+              ${escapeHTML(order.status || "pending")}
             </span>
           </div>
 
           <p class="gm-muted">
-            Date:
-            ${escapeHTML(
-              formatDate(order.created_at)
-            )}
+            Date: ${escapeHTML(formatDate(order.created_at))}
           </p>
 
           <p>
-            <strong>
-              Total: ${money(order.total)}
-            </strong>
+            <strong>Total: ${money(order.total)}</strong>
           </p>
 
           <h4>Items</h4>
-
           <ul>
             ${itemRows || "<li>Order items unavailable</li>"}
           </ul>
@@ -1928,26 +1764,15 @@
 
           ${
             order.phone
-              ? `
-                <p>
-                  Phone:
-                  ${escapeHTML(order.phone)}
-                </p>
-              `
+              ? `<p>Phone: ${escapeHTML(order.phone)}</p>`
               : ""
           }
 
           ${
             order.delivery_notes
-              ? `
-                <p>
-                  Delivery Notes:
-                  ${escapeHTML(order.delivery_notes)}
-                </p>
-              `
+              ? `<p>Delivery Notes: ${escapeHTML(order.delivery_notes)}</p>`
               : ""
           }
-
         </article>
       `;
     }).join("");
@@ -1962,14 +1787,12 @@
       ${header("Become a Seller")}
 
       <section class="gm-panel gm-form">
-
         <h2>Create Your Seller Account</h2>
 
         <form
           id="gm-seller-registration-form"
           data-form="seller-registration"
         >
-
           <label>Store Name</label>
           <input
             name="store_name"
@@ -1985,7 +1808,6 @@
           >
 
           <label>Store Description</label>
-
           <textarea
             name="description"
             rows="4"
@@ -2004,7 +1826,6 @@
           >
             Back
           </button>
-
         </form>
       </section>
     `;
@@ -2012,10 +1833,7 @@
 
   async function submitSellerRegistration(form) {
     if (!currentUser) {
-      showMessage(
-        "Please sign in first.",
-        "error"
-      );
+      showMessage("Please sign in first.", "error");
       return;
     }
 
@@ -2033,15 +1851,8 @@
       formData.get("description") || ""
     ).trim();
 
-    if (
-      !storeName ||
-      !country ||
-      !description
-    ) {
-      showMessage(
-        "Please complete all fields.",
-        "error"
-      );
+    if (!storeName || !country || !description) {
+      showMessage("Please complete all fields.", "error");
       return;
     }
 
@@ -2055,10 +1866,7 @@
       .maybeSingle();
 
     if (checkError) {
-      showMessage(
-        checkError.message,
-        "error"
-      );
+      showMessage(checkError.message, "error");
       return;
     }
 
@@ -2088,7 +1896,6 @@
         "Registration failed: " + error.message,
         "error"
       );
-
       return;
     }
 
@@ -2106,11 +1913,7 @@
 
   async function loadSellerDashboard() {
     if (!currentUser) {
-      showMessage(
-        "Please sign in first.",
-        "error"
-      );
-
+      showMessage("Please sign in first.", "error");
       authScreen();
       return;
     }
@@ -2122,10 +1925,7 @@
       .maybeSingle();
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
+      showMessage(error.message, "error");
       return;
     }
 
@@ -2136,33 +1936,20 @@
     }
 
     currentSeller = seller;
-
     sellerScreen();
   }
 
   function sellerScreen() {
-    const active =
-      subscriptionIsActive(currentSeller);
+    const active = subscriptionIsActive(currentSeller);
 
     app.innerHTML = `
       ${header("Seller Dashboard")}
 
       <section class="gm-panel">
-
         <div class="gm-row">
-
           <div>
-            <h2>
-              ${escapeHTML(
-                currentSeller.store_name
-              )}
-            </h2>
-
-            <p>
-              ${escapeHTML(
-                currentSeller.country || ""
-              )}
-            </p>
+            <h2>${escapeHTML(currentSeller.store_name)}</h2>
+            <p>${escapeHTML(currentSeller.country || "")}</p>
           </div>
 
           <button
@@ -2172,15 +1959,12 @@
           >
             Sign Out
           </button>
-
         </div>
 
         <p>
           Approval:
           <strong>
-            ${currentSeller.is_approved
-              ? "Approved"
-              : "Pending"}
+            ${currentSeller.is_approved ? "Approved" : "Pending"}
           </strong>
         </p>
 
@@ -2188,22 +1972,18 @@
           Subscription:
           <strong>
             ${escapeHTML(
-              currentSeller.subscription_status ||
-              "pending"
+              currentSeller.subscription_status || "pending"
             )}
           </strong>
         </p>
 
         <p>Monthly Subscription: €10.00</p>
-
         <p>Commission: 3%</p>
 
         <p>
           Expiration:
           ${escapeHTML(
-            formatDate(
-              currentSeller.subscription_expires_at
-            )
+            formatDate(currentSeller.subscription_expires_at)
           )}
         </p>
 
@@ -2221,36 +2001,19 @@
               </p>
             `
         }
-
       </section>
 
       <section class="gm-panel">
-
         <h2>Add Product</h2>
 
-        <form
-          id="gm-add-product-form"
-          data-form="add-product"
-        >
-
+        <form id="gm-add-product-form" data-form="add-product">
           <label>Product Name</label>
-
-          <input
-            name="name"
-            required
-            maxlength="200"
-          >
+          <input name="name" required maxlength="200">
 
           <label>Description</label>
-
-          <textarea
-            name="description"
-            rows="3"
-            maxlength="3000"
-          ></textarea>
+          <textarea name="description" rows="3" maxlength="3000"></textarea>
 
           <label>Price (EUR)</label>
-
           <input
             name="price_eur"
             type="number"
@@ -2260,7 +2023,6 @@
           >
 
           <label>Stock</label>
-
           <input
             name="stock"
             type="number"
@@ -2270,40 +2032,24 @@
           >
 
           <label>Category</label>
-
-          <input
-            name="category"
-            required
-            maxlength="100"
-          >
+          <input name="category" required maxlength="100">
 
           <label>Image URL</label>
-
           <input
             name="image_url"
             type="url"
             placeholder="https://..."
           >
 
-          <button
-            type="submit"
-            ${active ? "" : "disabled"}
-          >
+          <button type="submit" ${active ? "" : "disabled"}>
             Add Product
           </button>
-
         </form>
-
       </section>
 
       <section class="gm-panel">
-
         <h2>My Products</h2>
-
-        <div id="gm-seller-products">
-          Loading products...
-        </div>
-
+        <div id="gm-seller-products">Loading products...</div>
       </section>
     `;
 
@@ -2324,9 +2070,7 @@
       .from("products")
       .select("*")
       .eq("seller_id", currentSeller.id)
-      .order("created_at", {
-        ascending: false
-      });
+      .order("created_at", { ascending: false });
 
     if (error) {
       container.textContent = error.message;
@@ -2336,7 +2080,6 @@
     if (!data || !data.length) {
       container.innerHTML =
         "<p>You have not added any products.</p>";
-
       return;
     }
 
@@ -2345,24 +2088,15 @@
 
     container.innerHTML = data.map(product => `
       <article class="gm-card">
+        <h3>${escapeHTML(getProductName(product))}</h3>
 
-        <h3>
-          ${escapeHTML(getProductName(product))}
-        </h3>
+        <p>${money(getPrice(product))}</p>
 
-        <p>
-          ${money(getPrice(product))}
-        </p>
-
-        <p>
-          Stock: ${Number(product.stock || 0)}
-        </p>
+        <p>Stock: ${Number(product.stock || 0)}</p>
 
         <p>
           Status:
-          ${escapeHTML(
-            product.approval_status || "pending"
-          )}
+          ${escapeHTML(product.approval_status || "pending")}
         </p>
 
         <button
@@ -2383,7 +2117,6 @@
         >
           Delete
         </button>
-
       </article>
     `).join("");
   }
@@ -2411,13 +2144,8 @@
       formData.get("description") || ""
     ).trim();
 
-    const price = Number(
-      formData.get("price_eur")
-    );
-
-    const stock = Number(
-      formData.get("stock")
-    );
+    const price = Number(formData.get("price_eur"));
+    const stock = Number(formData.get("stock"));
 
     const category = String(
       formData.get("category") || ""
@@ -2472,11 +2200,9 @@
 
     if (error) {
       showMessage(
-        "Product could not be added: " +
-        error.message,
+        "Product could not be added: " + error.message,
         "error"
       );
-
       return;
     }
 
@@ -2486,7 +2212,6 @@
     );
 
     form.reset();
-
     await loadSellerProducts();
   }
 
@@ -2500,7 +2225,6 @@
         "Your seller subscription is not active.",
         "error"
       );
-
       return;
     }
 
@@ -2517,19 +2241,11 @@
       .eq("seller_id", currentSeller.id);
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
-    showMessage(
-      "Product deleted.",
-      "success"
-    );
-
+    showMessage("Product deleted.", "success");
     await loadSellerProducts();
   }
 
@@ -2543,7 +2259,6 @@
         "Your seller subscription is not active.",
         "error"
       );
-
       return;
     }
 
@@ -2559,7 +2274,6 @@
         "Product could not be loaded.",
         "error"
       );
-
       return;
     }
 
@@ -2598,7 +2312,6 @@
         "Invalid product information.",
         "error"
       );
-
       return;
     }
 
@@ -2614,27 +2327,20 @@
       .eq("seller_id", currentSeller.id);
 
     if (updateError) {
-      showMessage(
-        updateError.message,
-        "error"
-      );
-
+      showMessage(updateError.message, "error");
       return;
     }
 
-    showMessage(
-      "Product updated.",
-      "success"
-    );
-
+    showMessage("Product updated.", "success");
     await loadSellerProducts();
   }
 
   // ==========================================
   // END OF PART 2
-  // PART 3 CONTINUES WITH ADMIN AND AUTH
+  // PART 3 CONTINUES
   // ==========================================
-   // ==========================================
+
+  // ==========================================
   // ADMIN DASHBOARD
   // ==========================================
 
@@ -2643,7 +2349,6 @@
       ${header("Admin Dashboard")}
 
       <section class="gm-panel">
-
         <div class="gm-row">
           <h2>Administration</h2>
 
@@ -2656,33 +2361,20 @@
           </button>
         </div>
 
-        <button
-          type="button"
-          data-action="admin-orders"
-        >
+        <button type="button" data-action="admin-orders">
           Orders
         </button>
 
-        <button
-          type="button"
-          data-action="admin-sellers"
-        >
+        <button type="button" data-action="admin-sellers">
           Sellers
         </button>
 
-        <button
-          type="button"
-          data-action="admin-products"
-        >
+        <button type="button" data-action="admin-products">
           Products
         </button>
-
       </section>
 
-      <section
-        class="gm-panel"
-        id="gm-admin-content"
-      >
+      <section class="gm-panel" id="gm-admin-content">
         Select an administration section.
       </section>
     `;
@@ -2703,9 +2395,7 @@
     const { data: orders, error } = await supabase
       .from("orders")
       .select("*")
-      .order("created_at", {
-        ascending: false
-      });
+      .order("created_at", { ascending: false });
 
     if (error) {
       container.textContent = error.message;
@@ -2713,9 +2403,7 @@
     }
 
     if (!orders || !orders.length) {
-      container.innerHTML =
-        "<p>No orders found.</p>";
-
+      container.innerHTML = "<p>No orders found.</p>";
       return;
     }
 
@@ -2731,9 +2419,7 @@
       <h2>Manage Orders</h2>
 
       <div class="gm-table-wrap">
-
         <table class="gm-table">
-
           <thead>
             <tr>
               <th>Order</th>
@@ -2745,7 +2431,6 @@
           </thead>
 
           <tbody>
-
             ${orders.map(order => {
               const canCancel = [
                 "pending",
@@ -2755,7 +2440,6 @@
 
               return `
                 <tr>
-
                   <td>
                     ${escapeHTML(
                       String(order.id).slice(0, 8)
@@ -2763,39 +2447,25 @@
                   </td>
 
                   <td>
-                    ${escapeHTML(
-                      order.recipient_name || ""
-                    )}
+                    ${escapeHTML(order.recipient_name || "")}
                     <br>
-                    ${escapeHTML(
-                      order.phone || ""
-                    )}
+                    ${escapeHTML(order.phone || "")}
                     <br>
-                    ${escapeHTML(
-                      order.address_line1 || ""
-                    )}
+                    ${escapeHTML(order.address_line1 || "")}
                     <br>
-                    ${escapeHTML(
-                      order.city || ""
-                    )}
+                    ${escapeHTML(order.city || "")}
                   </td>
 
-                  <td>
-                    ${money(order.total)}
-                  </td>
+                  <td>${money(order.total)}</td>
 
                   <td>
-
                     ${
                       order.status === "cancelled"
-                        ? `
-                          <strong>Cancelled</strong>
-                        `
+                        ? "<strong>Cancelled</strong>"
                         : `
                           <select
                             id="gm-order-status-${escapeHTML(order.id)}"
                           >
-
                             ${statuses.map(status => `
                               <option
                                 value="${status}"
@@ -2808,15 +2478,12 @@
                                 ${status}
                               </option>
                             `).join("")}
-
                           </select>
                         `
                     }
-
                   </td>
 
                   <td>
-
                     ${
                       order.status !== "cancelled"
                         ? `
@@ -2845,17 +2512,12 @@
                         `
                         : ""
                     }
-
                   </td>
-
                 </tr>
               `;
             }).join("")}
-
           </tbody>
-
         </table>
-
       </div>
     `;
   }
@@ -2880,37 +2542,25 @@
     ];
 
     if (!allowedStatuses.includes(select.value)) {
-      showMessage(
-        "Invalid order status.",
-        "error"
-      );
-
+      showMessage("Invalid order status.", "error");
       return;
     }
 
     const { error } = await supabase
       .from("orders")
-      .update({
-        status: select.value
-      })
+      .update({ status: select.value })
       .eq("id", orderId)
       .neq("status", "cancelled");
 
     if (error) {
       showMessage(
-        "Could not update order: " +
-        error.message,
+        "Could not update order: " + error.message,
         "error"
       );
-
       return;
     }
 
-    showMessage(
-      "Order status updated.",
-      "success"
-    );
-
+    showMessage("Order status updated.", "success");
     await loadAdminOrders();
   }
 
@@ -2934,11 +2584,9 @@
 
     if (error) {
       showMessage(
-        "Order cancellation failed: " +
-        error.message,
+        "Order cancellation failed: " + error.message,
         "error"
       );
-
       return;
     }
 
@@ -2965,9 +2613,7 @@
     const { data, error } = await supabase
       .from("sellers")
       .select("*")
-      .order("created_at", {
-        ascending: false
-      });
+      .order("created_at", { ascending: false });
 
     if (error) {
       container.textContent = error.message;
@@ -2975,9 +2621,7 @@
     }
 
     if (!data || !data.length) {
-      container.innerHTML =
-        "<p>No sellers found.</p>";
-
+      container.innerHTML = "<p>No sellers found.</p>";
       return;
     }
 
@@ -2986,23 +2630,17 @@
 
       ${data.map(seller => `
         <article class="gm-card">
-
           <h3>
-            ${escapeHTML(
-              seller.store_name || "Unnamed Store"
-            )}
+            ${escapeHTML(seller.store_name || "Unnamed Store")}
           </h3>
 
           <p>
-            Country:
-            ${escapeHTML(seller.country || "")}
+            Country: ${escapeHTML(seller.country || "")}
           </p>
 
           <p>
             Approval:
-            ${seller.is_approved
-              ? "Approved"
-              : "Pending"}
+            ${seller.is_approved ? "Approved" : "Pending"}
           </p>
 
           <p>
@@ -3015,9 +2653,7 @@
           <p>
             Expiration:
             ${escapeHTML(
-              formatDate(
-                seller.subscription_expires_at
-              )
+              formatDate(seller.subscription_expires_at)
             )}
           </p>
 
@@ -3026,9 +2662,7 @@
             data-action="seller-approve"
             data-id="${escapeHTML(seller.id)}"
             data-value="${
-              seller.is_approved
-                ? "false"
-                : "true"
+              seller.is_approved ? "false" : "true"
             }"
           >
             ${
@@ -3054,16 +2688,12 @@
           >
             Suspend Subscription
           </button>
-
         </article>
       `).join("")}
     `;
   }
 
-  async function setSellerApproval(
-    sellerId,
-    approved
-  ) {
+  async function setSellerApproval(sellerId, approved) {
     const { error } = await supabase.rpc(
       "gm_admin_set_seller_approval",
       {
@@ -3073,19 +2703,11 @@
     );
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
-    showMessage(
-      "Seller approval updated.",
-      "success"
-    );
-
+    showMessage("Seller approval updated.", "success");
     await loadAdminSellers();
   }
 
@@ -3098,11 +2720,7 @@
     );
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
@@ -3129,11 +2747,7 @@
     );
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
@@ -3160,9 +2774,7 @@
     const { data, error } = await supabase
       .from("products")
       .select("*")
-      .order("created_at", {
-        ascending: false
-      });
+      .order("created_at", { ascending: false });
 
     if (error) {
       container.textContent = error.message;
@@ -3170,9 +2782,7 @@
     }
 
     if (!data || !data.length) {
-      container.innerHTML =
-        "<p>No products found.</p>";
-
+      container.innerHTML = "<p>No products found.</p>";
       return;
     }
 
@@ -3181,25 +2791,17 @@
 
       ${data.map(product => `
         <article class="gm-card">
+          <h3>${escapeHTML(getProductName(product))}</h3>
 
-          <h3>
-            ${escapeHTML(getProductName(product))}
-          </h3>
-
-          <p>
-            ${money(getPrice(product))}
-          </p>
+          <p>${money(getPrice(product))}</p>
 
           <p>
             Approval:
-            ${escapeHTML(
-              product.approval_status || "pending"
-            )}
+            ${escapeHTML(product.approval_status || "pending")}
           </p>
 
           <p>
-            Active:
-            ${product.is_active ? "Yes" : "No"}
+            Active: ${product.is_active ? "Yes" : "No"}
           </p>
 
           ${
@@ -3224,7 +2826,6 @@
           >
             Delete Product
           </button>
-
         </article>
       `).join("")}
     `;
@@ -3245,11 +2846,9 @@
 
     if (error) {
       showMessage(
-        "Product approval failed: " +
-        error.message,
+        "Product approval failed: " + error.message,
         "error"
       );
-
       return;
     }
 
@@ -3280,11 +2879,9 @@
 
     if (error) {
       showMessage(
-        "Product could not be deleted: " +
-        error.message,
+        "Product could not be deleted: " + error.message,
         "error"
       );
-
       return;
     }
 
@@ -3308,9 +2905,7 @@
       .eq("id", user.id)
       .maybeSingle();
 
-    if (error) {
-      throw error;
-    }
+    if (error) throw error;
 
     if (profile) {
       currentProfile = profile;
@@ -3334,12 +2929,9 @@
         .select()
         .single();
 
-    if (insertError) {
-      throw insertError;
-    }
+    if (insertError) throw insertError;
 
     currentProfile = newProfile;
-
     return newProfile;
   }
 
@@ -3351,7 +2943,6 @@
     if (!currentUser) {
       currentProfile = null;
       currentSeller = null;
-
       authScreen();
       return;
     }
@@ -3362,10 +2953,8 @@
 
       if (profile.role === "admin") {
         currentSeller = null;
-
         await adminScreen();
         await loadAdminOrders();
-
         return;
       }
 
@@ -3378,31 +2967,22 @@
         .eq("user_id", currentUser.id)
         .maybeSingle();
 
-      if (sellerError) {
-        throw sellerError;
-      }
+      if (sellerError) throw sellerError;
 
       if (seller) {
         currentSeller = seller;
-
         sellerScreen();
-
         return;
       }
 
       currentSeller = null;
-
       buyerScreen();
 
     } catch (error) {
-      console.error(
-        "Dashboard error:",
-        error
-      );
+      console.error("Dashboard error:", error);
 
       showMessage(
-        error.message ||
-        "Could not load dashboard.",
+        error.message || "Could not load dashboard.",
         "error"
       );
     }
@@ -3423,25 +3003,18 @@
       formData.get("password") || ""
     );
 
-    const {
-      data,
-      error
-    } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
     currentUser = data.user;
-
     await loadDashboard();
   }
 
@@ -3469,7 +3042,6 @@
         "Please enter your full name.",
         "error"
       );
-
       return;
     }
 
@@ -3478,14 +3050,10 @@
         "Password must contain at least 8 characters.",
         "error"
       );
-
       return;
     }
 
-    const {
-      data,
-      error
-    } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -3496,19 +3064,13 @@
     });
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
     if (data.user && data.session) {
       currentUser = data.user;
-
       await loadDashboard();
-
     } else {
       showMessage(
         "Registration successful. Please check your email to confirm your account.",
@@ -3532,17 +3094,12 @@
       await supabase.auth.resetPasswordForEmail(
         email,
         {
-          redirectTo:
-            window.location.origin + "/"
+          redirectTo: window.location.origin + "/"
         }
       );
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
@@ -3572,7 +3129,6 @@
         "Password must contain at least 8 characters.",
         "error"
       );
-
       return;
     }
 
@@ -3581,7 +3137,6 @@
         "Passwords do not match.",
         "error"
       );
-
       return;
     }
 
@@ -3590,11 +3145,7 @@
     });
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
@@ -3609,11 +3160,9 @@
       window.location.pathname
     );
 
-    const { data } =
-      await supabase.auth.getUser();
+    const { data } = await supabase.auth.getUser();
 
     currentUser = data.user;
-
     await loadDashboard();
   }
 
@@ -3622,26 +3171,19 @@
   // ==========================================
 
   async function signOut() {
-    const { error } =
-      await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut();
 
     if (error) {
-      showMessage(
-        error.message,
-        "error"
-      );
-
+      showMessage(error.message, "error");
       return;
     }
 
     currentUser = null;
     currentProfile = null;
     currentSeller = null;
-
     publicProducts = [];
 
     clearCart();
-
     authScreen();
   }
 
@@ -3654,7 +3196,6 @@
     const id = button.dataset.id;
 
     switch (action) {
-
       case "add-cart":
         addToCart(id);
         break;
@@ -3754,143 +3295,116 @@
   // FORM EVENT HANDLER
   // ==========================================
 
-  app.addEventListener(
-    "submit",
-    async event => {
-      const form = event.target;
+  app.addEventListener("submit", async event => {
+    const form = event.target;
 
-      if (
-        !(form instanceof HTMLFormElement) ||
-        !form.matches("form[data-form]")
-      ) {
-        return;
-      }
-
-      event.preventDefault();
-
-      if (!form.reportValidity()) {
-        return;
-      }
-
-      const formType = form.dataset.form;
-
-      try {
-        switch (formType) {
-
-          case "login":
-            await signIn(form);
-            break;
-
-          case "register":
-            await registerAccount(form);
-            break;
-
-          case "password-reset":
-            await sendPasswordReset(form);
-            break;
-
-          case "recovery":
-            await updateRecoveredPassword(form);
-            break;
-
-          case "checkout":
-            await submitCheckout(form);
-            break;
-
-          case "seller-registration":
-            await submitSellerRegistration(form);
-            break;
-
-          case "add-product":
-            await addSellerProduct(form);
-            break;
-
-          default:
-            console.warn(
-              "Unknown form:",
-              formType
-            );
-        }
-
-      } catch (error) {
-        console.error(
-          "GLOBAL MARKET form error:",
-          error
-        );
-
-        showMessage(
-          error.message ||
-          "An unexpected error occurred.",
-          "error"
-        );
-      }
+    if (
+      !(form instanceof HTMLFormElement) ||
+      !form.matches("form[data-form]")
+    ) {
+      return;
     }
-  );
+
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const formType = form.dataset.form;
+
+    try {
+      switch (formType) {
+        case "login":
+          await signIn(form);
+          break;
+
+        case "register":
+          await registerAccount(form);
+          break;
+
+        case "password-reset":
+          await sendPasswordReset(form);
+          break;
+
+        case "recovery":
+          await updateRecoveredPassword(form);
+          break;
+
+        case "checkout":
+          await submitCheckout(form);
+          break;
+
+        case "seller-registration":
+          await submitSellerRegistration(form);
+          break;
+
+        case "add-product":
+          await addSellerProduct(form);
+          break;
+
+        default:
+          console.warn("Unknown form:", formType);
+      }
+    } catch (error) {
+      console.error(
+        "GLOBAL MARKET form error:",
+        error
+      );
+
+      showMessage(
+        error.message || "An unexpected error occurred.",
+        "error"
+      );
+    }
+  });
 
   // ==========================================
   // CLICK EVENT HANDLER
   // ==========================================
 
-  app.addEventListener(
-    "click",
-    async event => {
-      const target = event.target;
+  app.addEventListener("click", async event => {
+    const target = event.target;
 
-      if (!(target instanceof Element)) {
-        return;
-      }
+    if (!(target instanceof Element)) return;
 
-      const button = target.closest(
-        "button[data-action]"
+    const button = target.closest(
+      "button[data-action]"
+    );
+
+    if (!button || !app.contains(button)) return;
+    if (button.disabled) return;
+
+    event.preventDefault();
+
+    try {
+      await handleAction(button);
+    } catch (error) {
+      console.error(
+        "GLOBAL MARKET action error:",
+        error
       );
 
-      if (!button || !app.contains(button)) {
-        return;
-      }
-
-      if (button.disabled) {
-        return;
-      }
-
-      event.preventDefault();
-
-      try {
-        await handleAction(button);
-
-      } catch (error) {
-        console.error(
-          "GLOBAL MARKET action error:",
-          error
-        );
-
-        showMessage(
-          error.message ||
-          "An unexpected action error occurred.",
-          "error"
-        );
-      }
+      showMessage(
+        error.message || "An unexpected action error occurred.",
+        "error"
+      );
     }
-  );
+  });
 
   // ==========================================
   // AUTH STATE LISTENER
   // ==========================================
 
-  supabase.auth.onAuthStateChange(
-    (event, session) => {
-      if (event === "SIGNED_OUT") {
-        currentUser = null;
-        currentProfile = null;
-        currentSeller = null;
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
+      currentProfile = null;
+      currentSeller = null;
+      publicProducts = [];
 
-        publicProducts = [];
-
-        clearCart();
-
-        authScreen();
-      }
+      clearCart();
+      authScreen();
     }
-  );
+  });
 
   // ==========================================
   // APPLICATION STARTUP
@@ -3899,10 +3413,9 @@
   async function startGlobalMarket() {
     pageStyles();
 
-    const urlParams =
-      new URLSearchParams(
-        window.location.search
-      );
+    const urlParams = new URLSearchParams(
+      window.location.search
+    );
 
     const isRecovery =
       urlParams.get("type") === "recovery";
@@ -3912,10 +3425,8 @@
       return;
     }
 
-    const {
-      data,
-      error
-    } = await supabase.auth.getSession();
+    const { data, error } =
+      await supabase.auth.getSession();
 
     if (error) {
       console.error(
@@ -3927,8 +3438,7 @@
       return;
     }
 
-    currentUser =
-      data.session?.user || null;
+    currentUser = data.session?.user || null;
 
     await loadDashboard();
   }
@@ -3945,7 +3455,6 @@
 
     app.innerHTML = `
       <section class="gm-panel">
-
         <h2>Application Error</h2>
 
         <p>
@@ -3961,7 +3470,6 @@
         >
           Refresh Page
         </button>
-
       </section>
     `;
   });
