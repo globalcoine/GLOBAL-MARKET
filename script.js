@@ -10,13 +10,17 @@
   }
 
   const CART_KEY = "global_market_cart";
-  const money = value => "€" + Number(value || 0).toFixed(2);
+  const money = value => {
+    const number = Number(value || 0);
+    return "€" + (Number.isFinite(number) ? number : 0).toFixed(2);
+  };
 
   let currentUser = null;
   let currentProfile = null;
   let currentSeller = null;
   let publicProducts = [];
   let cart = readCart();
+  let checkoutInProgress = false;
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -55,26 +59,55 @@
         localStorage.getItem(CART_KEY) || "{}"
       );
 
-      return value && typeof value === "object" ? value : {};
+      if (!value || typeof value !== "object" || Array.isArray(value)) {
+        return {};
+      }
+
+      const cleanCart = {};
+
+      Object.entries(value).forEach(([id, quantity]) => {
+        const amount = Number(quantity);
+
+        if (
+          id &&
+          Number.isInteger(amount) &&
+          amount > 0
+        ) {
+          cleanCart[id] = amount;
+        }
+      });
+
+      return cleanCart;
     } catch {
       return {};
     }
   }
 
   function saveCart() {
-    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+      return true;
+    } catch (error) {
+      console.error("GLOBAL MARKET cart storage error:", error);
+      showMessage(
+        "Your cart could not be saved on this device.",
+        "error"
+      );
+      return false;
+    }
   }
 
   function getPrice(product) {
-    return Number(product.price_eur ?? product.price ?? 0);
+    const value = Number(product?.price_eur ?? product?.price ?? 0);
+    return Number.isFinite(value) && value >= 0 ? value : 0;
   }
 
   function getProductName(product) {
-    return product.name_en || product.name || "Product";
+    return product?.name_en || product?.name || "Product";
   }
 
   function getProductImage(product) {
-    const url = product.image_url || "";
+    const url = product?.image_url || "";
 
     if (!/^https?:\/\//i.test(url)) return "";
 
@@ -84,16 +117,26 @@
   function formatDate(value) {
     if (!value) return "Not available";
 
-    return new Date(value).toLocaleString();
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Not available";
+    }
+
+    return date.toLocaleString();
   }
 
   function subscriptionIsActive(seller) {
     if (!seller) return false;
 
+    const expiry = seller.subscription_expires_at
+      ? new Date(seller.subscription_expires_at).getTime()
+      : 0;
+
     return seller.is_approved === true &&
       seller.subscription_status === "active" &&
-      seller.subscription_expires_at &&
-      new Date(seller.subscription_expires_at).getTime() > Date.now();
+      Number.isFinite(expiry) &&
+      expiry > Date.now();
   }
 
   function header(title = "GLOBAL MARKET") {
@@ -621,7 +664,7 @@
     }).join("");
   }
 
-  // PART 1 ENDS HERE
+  // END OF PART 1
    // SHOPPING CART
 
   function addToCart(productId) {
@@ -636,6 +679,11 @@
 
     const stock = Number(product.stock || 0);
     const currentQuantity = Number(cart[productId] || 0);
+
+    if (!Number.isInteger(stock) || stock <= 0) {
+      showMessage("This product is out of stock.", "error");
+      return;
+    }
 
     if (currentQuantity >= stock) {
       showMessage("Not enough stock available.", "error");
@@ -655,11 +703,16 @@
       item => String(item.id) === String(productId)
     );
 
-    if (!product) return;
+    if (!product) {
+      showMessage("Product is no longer available.", "error");
+      return;
+    }
 
     const currentQuantity = Number(cart[productId] || 0);
     const newQuantity = currentQuantity + Number(change);
     const stock = Number(product.stock || 0);
+
+    if (!Number.isInteger(newQuantity)) return;
 
     if (newQuantity <= 0) {
       delete cart[productId];
@@ -692,14 +745,25 @@
 
         if (!product) return null;
 
+        const amount = Number(quantity);
+        const stock = Number(product.stock || 0);
+
+        if (
+          !Number.isInteger(amount) ||
+          amount <= 0 ||
+          amount > stock
+        ) {
+          return null;
+        }
+
         return {
           product,
           product_id: product.id,
-          quantity: Number(quantity),
+          quantity: amount,
           price_eur: getPrice(product)
         };
       })
-      .filter(item => item && item.quantity > 0);
+      .filter(Boolean);
   }
 
   function calculateCartTotal() {
@@ -880,6 +944,8 @@
   }
 
   async function submitCheckout(form) {
+    if (checkoutInProgress) return;
+
     if (!currentUser) {
       showMessage("Please sign in before placing an order.", "error");
       return;
@@ -888,7 +954,7 @@
     const items = getCartItems();
 
     if (!items.length) {
-      showMessage("Your shopping cart is empty.", "error");
+      showMessage("Your shopping cart is empty or contains unavailable products.", "error");
       return;
     }
 
@@ -951,48 +1017,55 @@
       'button[type="submit"]'
     );
 
+    checkoutInProgress = true;
+
     if (submitButton) {
       submitButton.disabled = true;
       submitButton.textContent = "Processing...";
     }
 
-    const { data, error } = await supabase.rpc(
-      "gm_create_order",
-      {
-        p_items: orderItems,
-        p_delivery: delivery
-      }
-    );
-
-    if (error) {
-      console.error("GLOBAL MARKET checkout error:", error);
-
-      showMessage(
-        "Order could not be placed: " + error.message,
-        "error"
+    try {
+      const { data, error } = await supabase.rpc(
+        "gm_create_order",
+        {
+          p_items: orderItems,
+          p_delivery: delivery
+        }
       );
 
-      if (submitButton) {
+      if (error) {
+        console.error("GLOBAL MARKET checkout error:", error);
+
+        showMessage(
+          "Order could not be placed: " + error.message,
+          "error"
+        );
+
+        return;
+      }
+
+      cart = {};
+      saveCart();
+
+      renderCart();
+
+      document.getElementById("gm-checkout-section")?.remove();
+
+      showMessage("Your order has been placed successfully.", "success");
+
+      await loadMyOrders();
+      await loadPublicProducts();
+
+      console.log("GLOBAL MARKET order created:", data);
+
+    } finally {
+      checkoutInProgress = false;
+
+      if (submitButton && submitButton.isConnected) {
         submitButton.disabled = false;
         submitButton.textContent = "Confirm and Place Order";
       }
-
-      return;
     }
-
-    cart = {};
-    saveCart();
-
-    renderCart();
-
-    document.getElementById("gm-checkout-section")?.remove();
-
-    showMessage("Your order has been placed successfully.", "success");
-
-    await loadMyOrders();
-    await loadPublicProducts();
-
-    console.log("GLOBAL MARKET order created:", data);
   }
 
   function cancelCheckout() {
@@ -1043,7 +1116,7 @@
       allItems.map(item => item.product_id).filter(Boolean)
     )];
 
-    let productNames = {};
+    const productNames = {};
 
     if (productIds.length) {
       const { data: products, error: productsError } = await supabase
@@ -1226,6 +1299,12 @@
   // SELLER DASHBOARD
 
   async function loadSellerDashboard() {
+    if (!currentUser) {
+      showMessage("Please sign in first.", "error");
+      authScreen();
+      return;
+    }
+
     const { data: seller, error } = await supabase
       .from("sellers")
       .select("*")
@@ -1312,7 +1391,7 @@
                  step="0.01" required>
 
           <label>Stock</label>
-          <input name="stock" type="number" min="0" required>
+          <input name="stock" type="number" min="0" step="1" required>
 
           <label>Category</label>
           <input name="category" required>
@@ -1356,6 +1435,8 @@
       return;
     }
 
+    const canManageProducts = subscriptionIsActive(currentSeller);
+
     container.innerHTML = data.map(product => `
       <article class="gm-card">
         <h3>${escapeHTML(getProductName(product))}</h3>
@@ -1371,14 +1452,16 @@
 
         <button
           data-action="edit-product"
-          data-id="${escapeHTML(product.id)}">
+          data-id="${escapeHTML(product.id)}"
+          ${canManageProducts ? "" : "disabled"}>
           Edit
         </button>
 
         <button
           class="gm-button danger"
           data-action="delete-product"
-          data-id="${escapeHTML(product.id)}">
+          data-id="${escapeHTML(product.id)}"
+          ${canManageProducts ? "" : "disabled"}>
           Delete
         </button>
       </article>
@@ -1409,8 +1492,14 @@
       formData.get("image_url") || ""
     ).trim();
 
-    if (!name || !category || !Number.isFinite(price) ||
-        price <= 0 || !Number.isInteger(stock) || stock < 0) {
+    if (
+      !name ||
+      !category ||
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      !Number.isInteger(stock) ||
+      stock < 0
+    ) {
       showMessage("Please enter valid product information.", "error");
       return;
     }
@@ -1452,6 +1541,11 @@
   }
 
   async function deleteSellerProduct(productId) {
+    if (!subscriptionIsActive(currentSeller)) {
+      showMessage("Your seller subscription is not active.", "error");
+      return;
+    }
+
     if (!window.confirm("Are you sure you want to delete this product?")) {
       return;
     }
@@ -1472,6 +1566,11 @@
   }
 
   async function editSellerProduct(productId) {
+    if (!subscriptionIsActive(currentSeller)) {
+      showMessage("Your seller subscription is not active.", "error");
+      return;
+    }
+
     const { data: product, error } = await supabase
       .from("products")
       .select("*")
@@ -1505,8 +1604,13 @@
     const price = Number(newPrice);
     const stock = Number(newStock);
 
-    if (!newName.trim() || !Number.isFinite(price) ||
-        price <= 0 || !Number.isInteger(stock) || stock < 0) {
+    if (
+      !newName.trim() ||
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      !Number.isInteger(stock) ||
+      stock < 0
+    ) {
       showMessage("Invalid product information.", "error");
       return;
     }
@@ -1531,7 +1635,7 @@
     await loadSellerProducts();
   }
 
-  // PART 2 ENDS HERE
+  // END OF PART 2
    // ADMIN DASHBOARD
 
   async function adminScreen() {
@@ -1709,7 +1813,8 @@
     const { error } = await supabase
       .from("orders")
       .update({ status: select.value })
-      .eq("id", orderId);
+      .eq("id", orderId)
+      .neq("status", "cancelled");
 
     if (error) {
       showMessage("Could not update order: " + error.message, "error");
@@ -1956,6 +2061,7 @@
     showMessage("Product approved successfully.", "success");
 
     await loadAdminProducts();
+    await loadPublicProducts();
   }
 
   // ADMIN PRODUCT DELETE
@@ -2006,6 +2112,9 @@
 
     const fullName =
       user.user_metadata?.full_name || "";
+
+    // Browser code must never assign the admin role.
+    // The database default role is buyer.
 
     const { data: newProfile, error: insertError } = await supabase
       .from("profiles")
@@ -2225,7 +2334,10 @@
     currentUser = null;
     currentProfile = null;
     currentSeller = null;
+    publicProducts = [];
+    cart = {};
 
+    saveCart();
     authScreen();
   }
 
@@ -2378,10 +2490,12 @@
 
   // CLICK HANDLER
 
-  document.addEventListener("click", async event => {
+  app.addEventListener("click", async event => {
     const button = event.target.closest("[data-action]");
 
-    if (!button) return;
+    if (!button || !app.contains(button)) return;
+
+    if (button.disabled) return;
 
     try {
       await handleAction(button);
@@ -2423,22 +2537,19 @@
 
   // AUTH STATE LISTENER
 
+  // SIGNED_IN is handled by signIn/register and initial session loading.
+  // Avoid loading the dashboard twice for the same login event.
+
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT") {
       currentUser = null;
       currentProfile = null;
       currentSeller = null;
+      publicProducts = [];
+      cart = {};
 
+      saveCart();
       authScreen();
-      return;
-    }
-
-    if (event === "SIGNED_IN" && session?.user) {
-      currentUser = session.user;
-
-      setTimeout(() => {
-        loadDashboard();
-      }, 0);
     }
   });
 
