@@ -54,6 +54,7 @@
       const value = JSON.parse(
         localStorage.getItem(CART_KEY) || "{}"
       );
+
       return value && typeof value === "object" ? value : {};
     } catch {
       return {};
@@ -74,12 +75,15 @@
 
   function getProductImage(product) {
     const url = product.image_url || "";
+
     if (!/^https?:\/\//i.test(url)) return "";
+
     return url;
   }
 
   function formatDate(value) {
     if (!value) return "Not available";
+
     return new Date(value).toLocaleString();
   }
 
@@ -387,6 +391,8 @@
     `;
   }
 
+  // BUYER DASHBOARD
+
   function buyerScreen() {
     app.innerHTML = `
       ${header("GLOBAL MARKET")}
@@ -415,6 +421,26 @@
         </div>
       </section>
 
+      <section class="gm-panel">
+        <h2>Explore Marketplace</h2>
+
+        <label for="gm-search">Search products</label>
+        <input
+          id="gm-search"
+          type="search"
+          placeholder="Search by product name or description..."
+        >
+
+        <label for="gm-category-filter">Filter by category</label>
+        <select id="gm-category-filter">
+          <option value="">All Categories</option>
+        </select>
+
+        <div id="gm-public-products" class="gm-grid">
+          Loading products...
+        </div>
+      </section>
+
       <section class="gm-panel" id="gm-cart-panel">
         <h2>Shopping Cart</h2>
 
@@ -435,8 +461,10 @@
       </section>
     `;
 
+    attachBuyerSearch();
     renderCart();
     loadMyOrders();
+    loadPublicProducts();
   }
 
   // PUBLIC MARKETPLACE SEARCH
@@ -505,6 +533,7 @@
 
     } catch (error) {
       console.error("GLOBAL MARKET public products error:", error);
+
       container.textContent =
         "Could not load products. Please refresh the page.";
     }
@@ -592,7 +621,7 @@
     }).join("");
   }
 
-  // PART 2 CONTINUES HERE
+  // PART 1 ENDS HERE
    // SHOPPING CART
 
   function addToCart(productId) {
@@ -1423,7 +1452,7 @@
   }
 
   async function deleteSellerProduct(productId) {
-    if (!confirm("Are you sure you want to delete this product?")) {
+    if (!window.confirm("Are you sure you want to delete this product?")) {
       return;
     }
 
@@ -1456,18 +1485,21 @@
     }
 
     const newName = prompt("Product name:", product.name || "");
+
     if (newName === null) return;
 
     const newPrice = prompt(
       "Price in EUR:",
       String(getPrice(product))
     );
+
     if (newPrice === null) return;
 
     const newStock = prompt(
       "Stock quantity:",
       String(product.stock || 0)
     );
+
     if (newStock === null) return;
 
     const price = Number(newPrice);
@@ -1499,7 +1531,7 @@
     await loadSellerProducts();
   }
 
-  // PART 3 CONTINUES HERE
+  // PART 2 ENDS HERE
    // ADMIN DASHBOARD
 
   async function adminScreen() {
@@ -1509,6 +1541,7 @@
       <section class="gm-panel">
         <div class="gm-row">
           <h2>Administration</h2>
+
           <button data-action="logout"
                   class="gm-button secondary">
             Sign Out
@@ -1526,8 +1559,11 @@
     `;
   }
 
+  // ADMIN ORDERS
+
   async function loadAdminOrders() {
     const container = document.getElementById("gm-admin-content");
+
     if (!container) return;
 
     container.textContent = "Loading orders...";
@@ -1685,7 +1721,7 @@
   }
 
   async function cancelOrder(orderId) {
-    if (!confirm(
+    if (!window.confirm(
       "Are you sure you want to cancel this order? Inventory will be restored."
     )) {
       return;
@@ -1711,6 +1747,7 @@
 
   async function loadAdminSellers() {
     const container = document.getElementById("gm-admin-content");
+
     if (!container) return;
 
     container.textContent = "Loading sellers...";
@@ -1813,7 +1850,9 @@
   }
 
   async function suspendSeller(sellerId) {
-    if (!confirm("Suspend this seller subscription?")) return;
+    if (!window.confirm("Suspend this seller subscription?")) {
+      return;
+    }
 
     const { error } = await supabase.rpc(
       "gm_admin_suspend_seller_subscription",
@@ -1835,6 +1874,7 @@
 
   async function loadAdminProducts() {
     const container = document.getElementById("gm-admin-content");
+
     if (!container) return;
 
     container.textContent = "Loading products...";
@@ -1884,27 +1924,66 @@
               `
               : ""
           }
+
+          <button
+            type="button"
+            class="gm-button danger"
+            data-action="admin-delete-product"
+            data-id="${escapeHTML(product.id)}">
+            Delete Product
+          </button>
         </article>
       `).join("")}
     `;
   }
 
+  // SECURE ADMIN PRODUCT APPROVAL
+
   async function approveProduct(productId) {
-    const { error } = await supabase
-      .from("products")
-      .update({
-        approval_status: "approved",
-        is_active: true
-      })
-      .eq("id", productId);
+    const { error } = await supabase.rpc(
+      "gm_admin_set_product_approval",
+      {
+        p_product_id: productId,
+        p_status: "approved"
+      }
+    );
 
     if (error) {
-      showMessage(error.message, "error");
+      showMessage("Product approval failed: " + error.message, "error");
       return;
     }
 
-    showMessage("Product approved.", "success");
+    showMessage("Product approved successfully.", "success");
+
     await loadAdminProducts();
+  }
+
+  // ADMIN PRODUCT DELETE
+
+  async function deleteAdminProduct(productId) {
+    if (!window.confirm(
+      "Are you sure you want to delete this product? This action cannot be undone."
+    )) {
+      return;
+    }
+
+    const { error } = await supabase
+      .from("products")
+      .delete()
+      .eq("id", productId);
+
+    if (error) {
+      showMessage(
+        "Product could not be deleted: " + error.message,
+        "error"
+      );
+      return;
+    }
+
+    showMessage("Product deleted successfully.", "success");
+
+    await loadAdminProducts();
+    await loadPublicProducts();
   }
 
   // PROFILE AND AUTHENTICATION
@@ -1958,8 +2037,10 @@
 
       if (profile.role === "admin") {
         currentSeller = null;
+
         await adminScreen();
         await loadAdminOrders();
+
         return;
       }
 
@@ -1984,15 +2065,24 @@
 
     } catch (error) {
       console.error("Dashboard error:", error);
-      showMessage(error.message || "Could not load dashboard.", "error");
+
+      showMessage(
+        error.message || "Could not load dashboard.",
+        "error"
+      );
     }
   }
 
   async function signIn(form) {
     const formData = new FormData(form);
 
-    const email = String(formData.get("email") || "").trim();
-    const password = String(formData.get("password") || "");
+    const email = String(
+      formData.get("email") || ""
+    ).trim();
+
+    const password = String(
+      formData.get("password") || ""
+    );
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -2005,6 +2095,7 @@
     }
 
     currentUser = data.user;
+
     await loadDashboard();
   }
 
@@ -2024,7 +2115,10 @@
     );
 
     if (password.length < 8) {
-      showMessage("Password must contain at least 8 characters.", "error");
+      showMessage(
+        "Password must contain at least 8 characters.",
+        "error"
+      );
       return;
     }
 
@@ -2088,7 +2182,10 @@
     );
 
     if (password.length < 8) {
-      showMessage("Password must contain at least 8 characters.", "error");
+      showMessage(
+        "Password must contain at least 8 characters.",
+        "error"
+      );
       return;
     }
 
@@ -2111,6 +2208,7 @@
     window.history.replaceState({}, document.title, "/");
 
     const { data } = await supabase.auth.getUser();
+
     currentUser = data.user;
 
     await loadDashboard();
@@ -2127,6 +2225,7 @@
     currentUser = null;
     currentProfile = null;
     currentSeller = null;
+
     authScreen();
   }
 
@@ -2219,6 +2318,10 @@
       case "product-approve":
         await approveProduct(id);
         break;
+
+      case "admin-delete-product":
+        await deleteAdminProduct(id);
+        break;
     }
   }
 
@@ -2265,12 +2368,15 @@
       }
     } catch (error) {
       console.error("GLOBAL MARKET form error:", error);
-      showMessage(error.message || "An unexpected error occurred.", "error");
+
+      showMessage(
+        error.message || "An unexpected error occurred.",
+        "error"
+      );
     }
   });
 
   // CLICK HANDLER
-  // Handles both dashboard buttons and public marketplace buttons.
 
   document.addEventListener("click", async event => {
     const button = event.target.closest("[data-action]");
@@ -2281,7 +2387,11 @@
       await handleAction(button);
     } catch (error) {
       console.error("GLOBAL MARKET action error:", error);
-      showMessage(error.message || "An unexpected error occurred.", "error");
+
+      showMessage(
+        error.message || "An unexpected error occurred.",
+        "error"
+      );
     }
   });
 
@@ -2289,13 +2399,6 @@
 
   async function startGlobalMarket() {
     pageStyles();
-
-    // Load public products for visitors, including users who are not signed in.
-    attachBuyerSearch();
-
-    loadPublicProducts().catch(error => {
-      console.error("GLOBAL MARKET public products startup error:", error);
-    });
 
     const isRecovery =
       new URLSearchParams(window.location.search).get("type") === "recovery";
@@ -2325,6 +2428,7 @@
       currentUser = null;
       currentProfile = null;
       currentSeller = null;
+
       authScreen();
       return;
     }
@@ -2346,7 +2450,9 @@
     app.innerHTML = `
       <section class="gm-panel">
         <h2>Application Error</h2>
-        <p>${escapeHTML(error.message || "Could not start application.")}</p>
+        <p>${escapeHTML(
+          error.message || "Could not start application."
+        )}</p>
       </section>
     `;
   });
