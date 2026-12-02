@@ -3,23 +3,18 @@
 
   // ==========================================
   // GLOBAL MARKET - COMPLETE APPLICATION
-  // CORRECTED VERSION - PART 1 OF 4
+  // PART 1 OF 2
   // ==========================================
 
   const supabase = window.supabaseClient;
   const app = document.getElementById("global-market-app");
 
   if (!supabase || !app) {
-    console.error("GLOBAL MARKET: Supabase or app container missing.");
+    console.error(
+      "GLOBAL MARKET: Supabase or app container missing."
+    );
     return;
   }
-
-  // Prevent accidental duplicate initialization.
-  if (window.__GLOBAL_MARKET_INITIALIZED__) {
-    console.warn("GLOBAL MARKET is already initialized.");
-    return;
-  }
-  window.__GLOBAL_MARKET_INITIALIZED__ = true;
 
   const CART_KEY = "global_market_cart";
 
@@ -130,7 +125,9 @@
     if (!seller) return false;
 
     const expiry = seller.subscription_expires_at
-      ? new Date(seller.subscription_expires_at).getTime()
+      ? new Date(
+          seller.subscription_expires_at
+        ).getTime()
       : 0;
 
     return (
@@ -170,17 +167,19 @@
 
       const cleanCart = {};
 
-      Object.entries(value).forEach(([id, quantity]) => {
-        const amount = Number(quantity);
+      Object.entries(value).forEach(
+        ([id, quantity]) => {
+          const amount = Number(quantity);
 
-        if (
-          id &&
-          Number.isSafeInteger(amount) &&
-          amount > 0
-        ) {
-          cleanCart[String(id)] = amount;
+          if (
+            id &&
+            Number.isSafeInteger(amount) &&
+            amount > 0
+          ) {
+            cleanCart[String(id)] = amount;
+          }
         }
-      });
+      );
 
       return cleanCart;
 
@@ -238,21 +237,15 @@
   // DYNAMIC PAGE STYLES
   // ==========================================
 
-  function header(title = "GLOBAL MARKET") {
-    return `
-      <header class="gm-header">
-        <h1>${escapeHTML(title)}</h1>
-        <p>Smart Global Marketplace</p>
-      </header>
-    `;
-  }
-
   function pageStyles() {
-    if (document.getElementById("gm-dynamic-styles")) {
+    if (
+      document.getElementById("gm-dynamic-styles")
+    ) {
       return;
     }
 
     const style = document.createElement("style");
+
     style.id = "gm-dynamic-styles";
 
     style.textContent = `
@@ -338,17 +331,26 @@
         margin:4px 3px 4px 0;
       }
 
+      /* FORCE GLOBAL MARKET BUTTON COLORS */
+
+      #global-market-app button:not(.secondary):not(.danger) {
+        background-color:#147d62 !important;
+        color:#ffffff !important;
+      }
+
+      #global-market-app button.secondary {
+        background-color:#64748b !important;
+        color:#ffffff !important;
+      }
+
+      #global-market-app button.danger {
+        background-color:#b91c1c !important;
+        color:#ffffff !important;
+      }
+
       #global-market-app button:disabled {
         opacity:.5;
         cursor:not-allowed;
-      }
-
-      .gm-button.secondary {
-        background:#64748b;
-      }
-
-      .gm-button.danger {
-        background:#b91c1c;
       }
 
       #global-market-app input,
@@ -461,6 +463,15 @@
     document.head.appendChild(style);
   }
 
+  function header(title = "GLOBAL MARKET") {
+    return `
+      <header class="gm-header">
+        <h1>${escapeHTML(title)}</h1>
+        <p>Smart Global Marketplace</p>
+      </header>
+    `;
+  }
+
   // ==========================================
   // AUTHENTICATION SCREENS
   // ==========================================
@@ -472,8 +483,12 @@
       <section class="gm-panel gm-form">
         <h2>Sign in</h2>
 
-        <form id="gm-login-form" data-form="login">
+        <form
+          id="gm-login-form"
+          data-form="login"
+        >
           <label>Email</label>
+
           <input
             type="email"
             name="email"
@@ -482,6 +497,7 @@
           >
 
           <label>Password</label>
+
           <input
             type="password"
             name="password"
@@ -489,15 +505,21 @@
             autocomplete="current-password"
           >
 
-          <button type="submit">Sign In</button>
+          <button type="submit">
+            Sign In
+          </button>
         </form>
 
         <hr>
 
         <h2>Create an account</h2>
 
-        <form id="gm-register-form" data-form="register">
+        <form
+          id="gm-register-form"
+          data-form="register"
+        >
           <label>Full name</label>
+
           <input
             name="full_name"
             required
@@ -505,6 +527,7 @@
           >
 
           <label>Email</label>
+
           <input
             type="email"
             name="email"
@@ -513,6 +536,7 @@
           >
 
           <label>Password (minimum 8 characters)</label>
+
           <input
             type="password"
             name="password"
@@ -521,14 +545,19 @@
             autocomplete="new-password"
           >
 
-          <button type="submit">Register</button>
+          <button type="submit">
+            Register
+          </button>
         </form>
 
         <hr>
 
         <h3>Forgot password?</h3>
 
-        <form id="gm-reset-form" data-form="password-reset">
+        <form
+          id="gm-reset-form"
+          data-form="password-reset"
+        >
           <input
             type="email"
             name="email"
@@ -551,8 +580,12 @@
       <section class="gm-panel gm-form">
         <h2>Set a new password</h2>
 
-        <form id="gm-recovery-form" data-form="recovery">
+        <form
+          id="gm-recovery-form"
+          data-form="recovery"
+        >
           <label>New password</label>
+
           <input
             type="password"
             name="password"
@@ -562,6 +595,7 @@
           >
 
           <label>Confirm new password</label>
+
           <input
             type="password"
             name="confirm_password"
@@ -570,7 +604,9 @@
             autocomplete="new-password"
           >
 
-          <button type="submit">Update Password</button>
+          <button type="submit">
+            Update Password
+          </button>
         </form>
       </section>
     `;
@@ -588,6 +624,7 @@
         <div class="gm-row">
           <div>
             <h2>Welcome to GLOBAL MARKET</h2>
+
             <p class="gm-muted">
               Discover products from independent sellers
               around the world.
@@ -613,7 +650,10 @@
       <section class="gm-panel">
         <h2>Explore Marketplace</h2>
 
-        <label for="gm-search">Search products</label>
+        <label for="gm-search">
+          Search products
+        </label>
+
         <input
           id="gm-search"
           type="search"
@@ -628,23 +668,34 @@
           <option value="">All Categories</option>
         </select>
 
-        <div id="gm-public-products" class="gm-grid">
+        <div
+          id="gm-public-products"
+          class="gm-grid"
+        >
           Loading products...
         </div>
       </section>
 
-      <section class="gm-panel" id="gm-cart-panel">
+      <section
+        class="gm-panel"
+        id="gm-cart-panel"
+      >
         <div class="gm-row">
           <h2>
             Shopping Cart
-            <span id="gm-cart-count" class="gm-cart-count">0</span>
+            <span
+              id="gm-cart-count"
+              class="gm-cart-count"
+            >0</span>
           </h2>
         </div>
 
         <div id="gm-cart-items"></div>
 
         <div class="gm-row">
-          <strong id="gm-cart-total">Total: €0.00</strong>
+          <strong id="gm-cart-total">
+            Total: €0.00
+          </strong>
 
           <button
             type="button"
@@ -657,7 +708,10 @@
 
       <section class="gm-panel">
         <h2>My Orders</h2>
-        <div id="gm-my-orders">Loading orders...</div>
+
+        <div id="gm-my-orders">
+          Loading orders...
+        </div>
       </section>
     `;
 
@@ -672,15 +726,24 @@
   // ==========================================
 
   function attachBuyerSearch() {
-    const search = document.getElementById("gm-search");
-    const category = document.getElementById("gm-category-filter");
+    const search =
+      document.getElementById("gm-search");
+
+    const category =
+      document.getElementById("gm-category-filter");
 
     if (search) {
-      search.addEventListener("input", renderPublicProducts);
+      search.addEventListener(
+        "input",
+        renderPublicProducts
+      );
     }
 
     if (category) {
-      category.addEventListener("change", renderPublicProducts);
+      category.addEventListener(
+        "change",
+        renderPublicProducts
+      );
     }
   }
 
@@ -689,7 +752,8 @@
   // ==========================================
 
   async function loadPublicProducts() {
-    const container = document.getElementById("gm-public-products");
+    const container =
+      document.getElementById("gm-public-products");
 
     if (!container) return;
 
@@ -701,14 +765,20 @@
         .select("*")
         .eq("is_active", true)
         .eq("approval_status", "approved")
-        .order("created_at", { ascending: false });
+        .order("created_at", {
+          ascending: false
+        });
 
       if (error) throw error;
 
-      publicProducts = Array.isArray(data) ? data : [];
+      publicProducts = Array.isArray(data)
+        ? data
+        : [];
 
       const categorySelect =
-        document.getElementById("gm-category-filter");
+        document.getElementById(
+          "gm-category-filter"
+        );
 
       if (categorySelect) {
         const previous = categorySelect.value;
@@ -730,7 +800,9 @@
           `).join("");
 
         categorySelect.value =
-          categories.includes(previous) ? previous : "";
+          categories.includes(previous)
+            ? previous
+            : "";
       }
 
       renderPublicProducts();
@@ -768,103 +840,117 @@
     ).trim().toLowerCase();
 
     const category =
-      document.getElementById("gm-category-filter")?.value || "";
+      document.getElementById(
+        "gm-category-filter"
+      )?.value || "";
 
-    const filtered = publicProducts.filter(product => {
-      const name = String(getProductName(product)).toLowerCase();
+    const filtered = publicProducts.filter(
+      product => {
+        const name = String(
+          getProductName(product)
+        ).toLowerCase();
 
-      const description = String(
-        product.description_en ||
-        product.description ||
-        ""
-      ).toLowerCase();
+        const description = String(
+          product.description_en ||
+          product.description ||
+          ""
+        ).toLowerCase();
 
-      const matchesSearch =
-        !search ||
-        name.includes(search) ||
-        description.includes(search);
+        const matchesSearch =
+          !search ||
+          name.includes(search) ||
+          description.includes(search);
 
-      const matchesCategory =
-        !category ||
-        product.category === category;
+        const matchesCategory =
+          !category ||
+          product.category === category;
 
-      return matchesSearch && matchesCategory;
-    });
+        return (
+          matchesSearch &&
+          matchesCategory
+        );
+      }
+    );
 
     if (!filtered.length) {
-      container.innerHTML = "<p>No products found.</p>";
+      container.innerHTML =
+        "<p>No products found.</p>";
       return;
     }
 
-    container.innerHTML = filtered.map(product => {
-      const image = getProductImage(product);
-      const stock = Number(product.stock || 0);
+    container.innerHTML = filtered.map(
+      product => {
+        const image = getProductImage(product);
+        const stock = Number(product.stock || 0);
 
-      const validStock =
-        Number.isInteger(stock) && stock > 0;
+        const validStock =
+          Number.isInteger(stock) && stock > 0;
 
-      return `
-        <article class="gm-card">
-          ${
-            image
-              ? `
-                <img
-                  src="${escapeHTML(image)}"
-                  alt="${escapeHTML(getProductName(product))}"
-                  loading="lazy"
-                >
-              `
-              : `
-                <div style="
-                  height:160px;
-                  background:#f1f5f3;
-                  display:grid;
-                  place-items:center;
-                ">
-                  No image
-                </div>
-              `
-          }
+        return `
+          <article class="gm-card">
 
-          <h3>${escapeHTML(getProductName(product))}</h3>
+            ${
+              image
+                ? `
+                  <img
+                    src="${escapeHTML(image)}"
+                    alt="${escapeHTML(getProductName(product))}"
+                    loading="lazy"
+                  >
+                `
+                : `
+                  <div style="
+                    height:160px;
+                    background:#f1f5f3;
+                    display:grid;
+                    place-items:center;
+                  ">
+                    No image
+                  </div>
+                `
+            }
 
-          <p>
-            ${escapeHTML(
-              product.description_en ||
-              product.description ||
-              ""
-            )}
-          </p>
+            <h3>
+              ${escapeHTML(getProductName(product))}
+            </h3>
 
-          <p class="gm-muted">
-            Category:
-            ${escapeHTML(product.category || "General")}
-          </p>
+            <p>
+              ${escapeHTML(
+                product.description_en ||
+                product.description ||
+                ""
+              )}
+            </p>
 
-          <p class="gm-price">
-            ${money(getPrice(product))}
-          </p>
+            <p class="gm-muted">
+              Category:
+              ${escapeHTML(product.category || "General")}
+            </p>
 
-          <p class="gm-muted">Stock: ${stock}</p>
+            <p class="gm-price">
+              ${money(getPrice(product))}
+            </p>
 
-          <button
-            type="button"
-            data-action="add-cart"
-            data-id="${escapeHTML(product.id)}"
-            ${validStock ? "" : "disabled"}
-          >
-            Add to Cart
-          </button>
-        </article>
-      `;
-    }).join("");
+            <p class="gm-muted">
+              Stock: ${stock}
+            </p>
+
+            <button
+              type="button"
+              data-action="add-cart"
+              data-id="${escapeHTML(product.id)}"
+              ${validStock ? "" : "disabled"}
+            >
+              Add to Cart
+            </button>
+
+          </article>
+        `;
+      }
+    ).join("");
   }
 
   // ==========================================
-  // END OF PART 1
-  // CONTINUE DIRECTLY WITH PART 2
-  // ==========================================
-   // ==========================================
   // SHOPPING CART
   // ==========================================
 
@@ -928,8 +1014,10 @@
 
   function calculateCartTotal() {
     return getCartItems().reduce(
-      (total, item) =>
-        total + item.price_eur * item.quantity,
+      (total, item) => {
+        return total +
+          item.price_eur * item.quantity;
+      },
       0
     );
   }
@@ -986,7 +1074,10 @@
 
     const stock = Number(product.stock || 0);
 
-    if (!Number.isSafeInteger(stock) || stock <= 0) {
+    if (
+      !Number.isSafeInteger(stock) ||
+      stock <= 0
+    ) {
       showMessage(
         "This product is out of stock.",
         "error"
@@ -1017,21 +1108,24 @@
       return;
     }
 
-    const previousCart = { ...cart };
-
-    cart[String(productId)] = safeCurrentQuantity + 1;
-
-    if (!saveCart()) {
-      cart = previousCart;
-      return;
-    }
+    cart[String(productId)] =
+      safeCurrentQuantity + 1;
 
     cartRevision++;
+
+    if (!saveCart()) return;
+
     renderCart();
 
     showMessage(
       getProductName(product) + " added to cart.",
       "success"
+    );
+
+    console.log(
+      "GLOBAL MARKET: Product added to cart:",
+      productId,
+      cart[String(productId)]
     );
   }
 
@@ -1068,28 +1162,21 @@
       return;
     }
 
-    if (newQuantity > stock) {
+    if (newQuantity <= 0) {
+      delete cart[String(productId)];
+    } else if (newQuantity > stock) {
       showMessage(
         "Not enough stock available.",
         "error"
       );
       return;
-    }
-
-    const previousCart = { ...cart };
-
-    if (newQuantity <= 0) {
-      delete cart[String(productId)];
     } else {
       cart[String(productId)] = newQuantity;
     }
 
-    if (!saveCart()) {
-      cart = previousCart;
-      return;
-    }
-
     cartRevision++;
+
+    saveCart();
     renderCart();
   }
 
@@ -1098,24 +1185,20 @@
   // ==========================================
 
   function removeFromCart(productId) {
-    const key = String(productId);
-
     if (
-      !Object.prototype.hasOwnProperty.call(cart, key)
+      !Object.prototype.hasOwnProperty.call(
+        cart,
+        String(productId)
+      )
     ) {
       return;
     }
 
-    const previousCart = { ...cart };
-
-    delete cart[key];
-
-    if (!saveCart()) {
-      cart = previousCart;
-      return;
-    }
+    delete cart[String(productId)];
 
     cartRevision++;
+
+    saveCart();
     renderCart();
 
     showMessage(
@@ -1152,7 +1235,9 @@
       container.innerHTML =
         "<p>Your shopping cart is empty.</p>";
 
-      totalElement.textContent = "Total: €0.00";
+      totalElement.textContent =
+        "Total: €0.00";
+
       return;
     }
 
@@ -1164,6 +1249,7 @@
 
       return `
         <div class="gm-cart-line">
+
           <div>
             <strong>
               ${escapeHTML(getProductName(product))}
@@ -1173,12 +1259,16 @@
               ${money(item.price_eur)} each
             </p>
 
-            <p>Quantity: ${item.quantity}</p>
+            <p>
+              Quantity: ${item.quantity}
+            </p>
 
             <p>
               Subtotal:
               <strong>
-                ${money(item.price_eur * item.quantity)}
+                ${money(
+                  item.price_eur * item.quantity
+                )}
               </strong>
             </p>
           </div>
@@ -1188,13 +1278,17 @@
               type="button"
               data-action="cart-minus"
               data-id="${productId}"
-            >−</button>
+            >
+              −
+            </button>
 
             <button
               type="button"
               data-action="cart-plus"
               data-id="${productId}"
-            >+</button>
+            >
+              +
+            </button>
 
             <button
               type="button"
@@ -1205,12 +1299,14 @@
               Remove
             </button>
           </div>
+
         </div>
       `;
     }).join("");
 
     html += unavailable.map(item => `
       <div class="gm-cart-line">
+
         <div>
           <strong>Unavailable product</strong>
 
@@ -1220,7 +1316,8 @@
           </p>
 
           <p class="gm-muted">
-            Saved quantity: ${Number(item.quantity)}
+            Saved quantity:
+            ${Number(item.quantity)}
           </p>
         </div>
 
@@ -1232,6 +1329,7 @@
         >
           Remove
         </button>
+
       </div>
     `).join("");
 
@@ -1305,7 +1403,11 @@
     panel.insertAdjacentHTML(
       "beforeend",
       `
-        <div class="gm-panel" id="gm-checkout-section">
+        <div
+          class="gm-panel"
+          id="gm-checkout-section"
+        >
+
           <h3>Delivery Information</h3>
 
           <form
@@ -1313,7 +1415,9 @@
             data-form="checkout"
             data-cart-revision="${revisionAtCheckout}"
           >
+
             <label>Recipient Name</label>
+
             <input
               name="recipient_name"
               required
@@ -1325,6 +1429,7 @@
             >
 
             <label>Phone Number</label>
+
             <input
               name="phone"
               type="tel"
@@ -1334,6 +1439,7 @@
             >
 
             <label>Address Line 1</label>
+
             <input
               name="address_line1"
               required
@@ -1342,6 +1448,7 @@
             >
 
             <label>Address Line 2 (Optional)</label>
+
             <input
               name="address_line2"
               maxlength="200"
@@ -1349,6 +1456,7 @@
             >
 
             <label>City</label>
+
             <input
               name="city"
               required
@@ -1357,6 +1465,7 @@
             >
 
             <label>Postal Code</label>
+
             <input
               name="postal_code"
               required
@@ -1365,6 +1474,7 @@
             >
 
             <label>Country</label>
+
             <input
               name="country"
               required
@@ -1374,6 +1484,7 @@
             >
 
             <label>Delivery Notes (Optional)</label>
+
             <textarea
               name="delivery_notes"
               rows="3"
@@ -1382,7 +1493,8 @@
 
             <p>
               <strong>
-                Order Total: ${money(calculateCartTotal())}
+                Order Total:
+                ${money(calculateCartTotal())}
               </strong>
             </p>
 
@@ -1397,6 +1509,7 @@
             >
               Cancel
             </button>
+
           </form>
         </div>
       `
@@ -1505,17 +1618,19 @@
       return;
     }
 
-    const calculatedTotal = items.reduce(
-      (sum, item) =>
-        sum + item.price_eur * item.quantity,
-      0
-    );
-
     if (
-      !Number.isFinite(calculatedTotal) ||
-      calculatedTotal <= 0
+      !Number.isFinite(
+        items.reduce(
+          (sum, item) =>
+            sum + item.price_eur * item.quantity,
+          0
+        )
+      )
     ) {
-      showMessage("Invalid order total.", "error");
+      showMessage(
+        "Invalid order total.",
+        "error"
+      );
       return;
     }
 
@@ -1551,9 +1666,6 @@
         );
       }
 
-      // Database validates prices and stock.
-      // Prices are never trusted from the browser.
-
       const { data, error } = await supabase.rpc(
         "gm_create_order",
         {
@@ -1569,10 +1681,10 @@
         );
 
         showMessage(
-          "Order could not be placed: " + error.message,
+          "Order could not be placed: " +
+          error.message,
           "error"
         );
-
         return;
       }
 
@@ -1615,7 +1727,10 @@
     } finally {
       checkoutInProgress = false;
 
-      if (submitButton && submitButton.isConnected) {
+      if (
+        submitButton &&
+        submitButton.isConnected
+      ) {
         submitButton.disabled = false;
         submitButton.textContent =
           "Confirm and Place Order";
@@ -1645,7 +1760,9 @@
       .from("orders")
       .select("*")
       .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: false });
+      .order("created_at", {
+        ascending: false
+      });
 
     if (error) {
       console.error(
@@ -1655,7 +1772,6 @@
 
       container.textContent =
         "Could not load orders: " + error.message;
-
       return;
     }
 
@@ -1722,7 +1838,8 @@
       const itemRows = items.map(item => `
         <li>
           ${escapeHTML(
-            productNames[String(item.product_id)] || "Product"
+            productNames[String(item.product_id)] ||
+            "Product"
           )}
           × ${Number(item.quantity || 0)}
           — ${money(item.price_eur)}
@@ -1731,6 +1848,7 @@
 
       return `
         <article class="gm-card">
+
           <div class="gm-row">
             <strong>
               Order #${escapeHTML(
@@ -1744,7 +1862,8 @@
           </div>
 
           <p class="gm-muted">
-            Date: ${escapeHTML(formatDate(order.created_at))}
+            Date:
+            ${escapeHTML(formatDate(order.created_at))}
           </p>
 
           <p>
@@ -1752,6 +1871,7 @@
           </p>
 
           <h4>Items</h4>
+
           <ul>
             ${itemRows || "<li>Order items unavailable</li>"}
           </ul>
@@ -1769,15 +1889,25 @@
 
           ${
             order.phone
-              ? `<p>Phone: ${escapeHTML(order.phone)}</p>`
+              ? `
+                <p>
+                  Phone: ${escapeHTML(order.phone)}
+                </p>
+              `
               : ""
           }
 
           ${
             order.delivery_notes
-              ? `<p>Delivery Notes: ${escapeHTML(order.delivery_notes)}</p>`
+              ? `
+                <p>
+                  Delivery Notes:
+                  ${escapeHTML(order.delivery_notes)}
+                </p>
+              `
               : ""
           }
+
         </article>
       `;
     }).join("");
@@ -1792,12 +1922,14 @@
       ${header("Become a Seller")}
 
       <section class="gm-panel gm-form">
+
         <h2>Create Your Seller Account</h2>
 
         <form
           id="gm-seller-registration-form"
           data-form="seller-registration"
         >
+
           <label>Store Name</label>
           <input
             name="store_name"
@@ -1813,6 +1945,7 @@
           >
 
           <label>Store Description</label>
+
           <textarea
             name="description"
             rows="4"
@@ -1831,6 +1964,7 @@
           >
             Back
           </button>
+
         </form>
       </section>
     `;
@@ -1945,16 +2079,24 @@
   }
 
   function sellerScreen() {
-    const active = subscriptionIsActive(currentSeller);
+    const active =
+      subscriptionIsActive(currentSeller);
 
     app.innerHTML = `
       ${header("Seller Dashboard")}
 
       <section class="gm-panel">
+
         <div class="gm-row">
+
           <div>
-            <h2>${escapeHTML(currentSeller.store_name)}</h2>
-            <p>${escapeHTML(currentSeller.country || "")}</p>
+            <h2>
+              ${escapeHTML(currentSeller.store_name)}
+            </h2>
+
+            <p>
+              ${escapeHTML(currentSeller.country || "")}
+            </p>
           </div>
 
           <button
@@ -1964,12 +2106,15 @@
           >
             Sign Out
           </button>
+
         </div>
 
         <p>
           Approval:
           <strong>
-            ${currentSeller.is_approved ? "Approved" : "Pending"}
+            ${currentSeller.is_approved
+              ? "Approved"
+              : "Pending"}
           </strong>
         </p>
 
@@ -2006,17 +2151,31 @@
               </p>
             `
         }
+
       </section>
 
       <section class="gm-panel">
+
         <h2>Add Product</h2>
 
-        <form id="gm-add-product-form" data-form="add-product">
+        <form
+          id="gm-add-product-form"
+          data-form="add-product"
+        >
+
           <label>Product Name</label>
-          <input name="name" required maxlength="200">
+          <input
+            name="name"
+            required
+            maxlength="200"
+          >
 
           <label>Description</label>
-          <textarea name="description" rows="3" maxlength="3000"></textarea>
+          <textarea
+            name="description"
+            rows="3"
+            maxlength="3000"
+          ></textarea>
 
           <label>Price (EUR)</label>
           <input
@@ -2037,7 +2196,11 @@
           >
 
           <label>Category</label>
-          <input name="category" required maxlength="100">
+          <input
+            name="category"
+            required
+            maxlength="100"
+          >
 
           <label>Image URL</label>
           <input
@@ -2046,15 +2209,25 @@
             placeholder="https://..."
           >
 
-          <button type="submit" ${active ? "" : "disabled"}>
+          <button
+            type="submit"
+            ${active ? "" : "disabled"}
+          >
             Add Product
           </button>
+
         </form>
+
       </section>
 
       <section class="gm-panel">
+
         <h2>My Products</h2>
-        <div id="gm-seller-products">Loading products...</div>
+
+        <div id="gm-seller-products">
+          Loading products...
+        </div>
+
       </section>
     `;
 
@@ -2075,7 +2248,9 @@
       .from("products")
       .select("*")
       .eq("seller_id", currentSeller.id)
-      .order("created_at", { ascending: false });
+      .order("created_at", {
+        ascending: false
+      });
 
     if (error) {
       container.textContent = error.message;
@@ -2093,7 +2268,10 @@
 
     container.innerHTML = data.map(product => `
       <article class="gm-card">
-        <h3>${escapeHTML(getProductName(product))}</h3>
+
+        <h3>
+          ${escapeHTML(getProductName(product))}
+        </h3>
 
         <p>${money(getPrice(product))}</p>
 
@@ -2122,6 +2300,7 @@
         >
           Delete
         </button>
+
       </article>
     `).join("");
   }
@@ -2149,8 +2328,13 @@
       formData.get("description") || ""
     ).trim();
 
-    const price = Number(formData.get("price_eur"));
-    const stock = Number(formData.get("stock"));
+    const price = Number(
+      formData.get("price_eur")
+    );
+
+    const stock = Number(
+      formData.get("stock")
+    );
 
     const category = String(
       formData.get("category") || ""
@@ -2341,8 +2525,8 @@
   }
 
   // ==========================================
-  // END OF PART 2
-  // CONTINUE DIRECTLY WITH PART 3
+  // PART 1 END
+  // PART 2 CONTINUES FROM ADMIN DASHBOARD
   // ==========================================
    // ==========================================
   // ADMIN DASHBOARD
@@ -2353,6 +2537,7 @@
       ${header("Admin Dashboard")}
 
       <section class="gm-panel">
+
         <div class="gm-row">
           <h2>Administration</h2>
 
@@ -2376,9 +2561,13 @@
         <button type="button" data-action="admin-products">
           Products
         </button>
+
       </section>
 
-      <section class="gm-panel" id="gm-admin-content">
+      <section
+        class="gm-panel"
+        id="gm-admin-content"
+      >
         Select an administration section.
       </section>
     `;
@@ -2399,7 +2588,9 @@
     const { data: orders, error } = await supabase
       .from("orders")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", {
+        ascending: false
+      });
 
     if (error) {
       container.textContent = error.message;
@@ -2424,6 +2615,7 @@
 
       <div class="gm-table-wrap">
         <table class="gm-table">
+
           <thead>
             <tr>
               <th>Order</th>
@@ -2444,6 +2636,7 @@
 
               return `
                 <tr>
+
                   <td>
                     ${escapeHTML(
                       String(order.id).slice(0, 8)
@@ -2517,10 +2710,12 @@
                         : ""
                     }
                   </td>
+
                 </tr>
               `;
             }).join("")}
           </tbody>
+
         </table>
       </div>
     `;
@@ -2552,7 +2747,9 @@
 
     const { error } = await supabase
       .from("orders")
-      .update({ status: select.value })
+      .update({
+        status: select.value
+      })
       .eq("id", orderId)
       .neq("status", "cancelled");
 
@@ -2617,7 +2814,9 @@
     const { data, error } = await supabase
       .from("sellers")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", {
+        ascending: false
+      });
 
     if (error) {
       container.textContent = error.message;
@@ -2634,12 +2833,16 @@
 
       ${data.map(seller => `
         <article class="gm-card">
+
           <h3>
-            ${escapeHTML(seller.store_name || "Unnamed Store")}
+            ${escapeHTML(
+              seller.store_name || "Unnamed Store"
+            )}
           </h3>
 
           <p>
-            Country: ${escapeHTML(seller.country || "")}
+            Country:
+            ${escapeHTML(seller.country || "")}
           </p>
 
           <p>
@@ -2692,6 +2895,7 @@
           >
             Suspend Subscription
           </button>
+
         </article>
       `).join("")}
     `;
@@ -2778,7 +2982,9 @@
     const { data, error } = await supabase
       .from("products")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", {
+        ascending: false
+      });
 
     if (error) {
       container.textContent = error.message;
@@ -2795,17 +3001,23 @@
 
       ${data.map(product => `
         <article class="gm-card">
-          <h3>${escapeHTML(getProductName(product))}</h3>
+
+          <h3>
+            ${escapeHTML(getProductName(product))}
+          </h3>
 
           <p>${money(getPrice(product))}</p>
 
           <p>
             Approval:
-            ${escapeHTML(product.approval_status || "pending")}
+            ${escapeHTML(
+              product.approval_status || "pending"
+            )}
           </p>
 
           <p>
-            Active: ${product.is_active ? "Yes" : "No"}
+            Active:
+            ${product.is_active ? "Yes" : "No"}
           </p>
 
           ${
@@ -2830,6 +3042,7 @@
           >
             Delete Product
           </button>
+
         </article>
       `).join("")}
     `;
@@ -2919,19 +3132,20 @@
     const fullName =
       user.user_metadata?.full_name || "";
 
-    // IMPORTANT:
     // Never assign admin role from browser code.
     // Database default role must remain buyer.
 
-    const { data: newProfile, error: insertError } =
-      await supabase
-        .from("profiles")
-        .insert({
-          id: user.id,
-          full_name: fullName
-        })
-        .select()
-        .single();
+    const {
+      data: newProfile,
+      error: insertError
+    } = await supabase
+      .from("profiles")
+      .insert({
+        id: user.id,
+        full_name: fullName
+      })
+      .select()
+      .single();
 
     if (insertError) throw insertError;
 
@@ -3007,11 +3221,13 @@
       formData.get("password") || ""
     );
 
-    const { data, error } =
-      await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
+    const {
+      data,
+      error
+    } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
 
     if (error) {
       showMessage(error.message, "error");
@@ -3057,7 +3273,10 @@
       return;
     }
 
-    const { data, error } = await supabase.auth.signUp({
+    const {
+      data,
+      error
+    } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -3175,7 +3394,8 @@
   // ==========================================
 
   async function signOut() {
-    const { error } = await supabase.auth.signOut();
+    const { error } =
+      await supabase.auth.signOut();
 
     if (error) {
       showMessage(error.message, "error");
@@ -3199,7 +3419,14 @@
     const action = button.dataset.action;
     const id = button.dataset.id;
 
+    console.log(
+      "GLOBAL MARKET: Button clicked:",
+      action,
+      id
+    );
+
     switch (action) {
+
       case "add-cart":
         addToCart(id);
         break;
@@ -3296,126 +3523,140 @@
   }
 
   // ==========================================
-  // END OF PART 3
-  // CONTINUE DIRECTLY WITH PART 4
-  // ==========================================
-   // ==========================================
   // FORM EVENT HANDLER
   // ==========================================
 
-  document.addEventListener("submit", async event => {
-    const form = event.target;
+  app.addEventListener(
+    "submit",
+    async event => {
+      const form = event.target;
 
-    if (
-      !(form instanceof HTMLFormElement) ||
-      !form.matches("#global-market-app form[data-form]")
-    ) {
-      return;
-    }
-
-    event.preventDefault();
-
-    if (!form.reportValidity()) return;
-
-    const formType = form.dataset.form;
-
-    try {
-      switch (formType) {
-        case "login":
-          await signIn(form);
-          break;
-
-        case "register":
-          await registerAccount(form);
-          break;
-
-        case "password-reset":
-          await sendPasswordReset(form);
-          break;
-
-        case "recovery":
-          await updateRecoveredPassword(form);
-          break;
-
-        case "checkout":
-          await submitCheckout(form);
-          break;
-
-        case "seller-registration":
-          await submitSellerRegistration(form);
-          break;
-
-        case "add-product":
-          await addSellerProduct(form);
-          break;
-
-        default:
-          console.warn("Unknown form:", formType);
+      if (
+        !(form instanceof HTMLFormElement) ||
+        !form.matches("form[data-form]")
+      ) {
+        return;
       }
-    } catch (error) {
-      console.error(
-        "GLOBAL MARKET form error:",
-        error
-      );
 
-      showMessage(
-        error.message || "An unexpected error occurred.",
-        "error"
-      );
+      event.preventDefault();
+
+      if (!form.reportValidity()) return;
+
+      const formType = form.dataset.form;
+
+      try {
+        switch (formType) {
+
+          case "login":
+            await signIn(form);
+            break;
+
+          case "register":
+            await registerAccount(form);
+            break;
+
+          case "password-reset":
+            await sendPasswordReset(form);
+            break;
+
+          case "recovery":
+            await updateRecoveredPassword(form);
+            break;
+
+          case "checkout":
+            await submitCheckout(form);
+            break;
+
+          case "seller-registration":
+            await submitSellerRegistration(form);
+            break;
+
+          case "add-product":
+            await addSellerProduct(form);
+            break;
+
+          default:
+            console.warn(
+              "Unknown form:",
+              formType
+            );
+        }
+
+      } catch (error) {
+        console.error(
+          "GLOBAL MARKET form error:",
+          error
+        );
+
+        showMessage(
+          error.message ||
+          "An unexpected error occurred.",
+          "error"
+        );
+      }
     }
-  }, true);
+  );
 
   // ==========================================
   // GLOBAL CLICK EVENT HANDLER
-  // CAPTURE MODE
   // ==========================================
 
-  document.addEventListener("click", async event => {
-    const target = event.target instanceof Element
-      ? event.target
-      : event.target?.parentElement;
+  // Capture clicks at document level so that
+  // dynamically rendered buttons are detected.
 
-    if (!target) return;
+  document.addEventListener(
+    "click",
+    async event => {
+      const target = event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
 
-    const button = target.closest(
-      "#global-market-app button[data-action]"
-    );
+      if (!target) return;
 
-    if (!button) return;
-    if (button.disabled) return;
-
-    event.preventDefault();
-
-    try {
-      await handleAction(button);
-    } catch (error) {
-      console.error(
-        "GLOBAL MARKET action error:",
-        error
+      const button = target.closest(
+        "#global-market-app button[data-action]"
       );
 
-      showMessage(
-        error.message || "An unexpected action error occurred.",
-        "error"
-      );
-    }
-  }, true);
+      if (!button || button.disabled) return;
+
+      event.preventDefault();
+
+      try {
+        await handleAction(button);
+
+      } catch (error) {
+        console.error(
+          "GLOBAL MARKET action error:",
+          error
+        );
+
+        showMessage(
+          error.message ||
+          "An unexpected action error occurred.",
+          "error"
+        );
+      }
+    },
+    true
+  );
 
   // ==========================================
   // AUTH STATE LISTENER
   // ==========================================
 
-  supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT") {
-      currentUser = null;
-      currentProfile = null;
-      currentSeller = null;
-      publicProducts = [];
+  supabase.auth.onAuthStateChange(
+    (event, session) => {
+      if (event === "SIGNED_OUT") {
+        currentUser = null;
+        currentProfile = null;
+        currentSeller = null;
+        publicProducts = [];
 
-      clearCart();
-      authScreen();
+        clearCart();
+        authScreen();
+      }
     }
-  });
+  );
 
   // ==========================================
   // APPLICATION STARTUP
@@ -3424,9 +3665,10 @@
   async function startGlobalMarket() {
     pageStyles();
 
-    const urlParams = new URLSearchParams(
-      window.location.search
-    );
+    const urlParams =
+      new URLSearchParams(
+        window.location.search
+      );
 
     const isRecovery =
       urlParams.get("type") === "recovery";
@@ -3436,8 +3678,10 @@
       return;
     }
 
-    const { data, error } =
-      await supabase.auth.getSession();
+    const {
+      data,
+      error
+    } = await supabase.auth.getSession();
 
     if (error) {
       console.error(
@@ -3449,7 +3693,8 @@
       return;
     }
 
-    currentUser = data.session?.user || null;
+    currentUser =
+      data.session?.user || null;
 
     await loadDashboard();
   }
@@ -3466,6 +3711,7 @@
 
     app.innerHTML = `
       <section class="gm-panel">
+
         <h2>Application Error</h2>
 
         <p>
@@ -3477,10 +3723,11 @@
 
         <button
           type="button"
-          data-action="refresh-page"
+          onclick="window.location.reload()"
         >
           Refresh Page
         </button>
+
       </section>
     `;
   });
