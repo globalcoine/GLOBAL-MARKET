@@ -1,10 +1,9 @@
-
 (() => {
   "use strict";
 
   // ==========================================
   // GLOBAL MARKET - COMPLETE APPLICATION
-  // PART 1 OF 3
+  // CORRECTED VERSION - PART 1 OF 4
   // ==========================================
 
   const supabase = window.supabaseClient;
@@ -14,6 +13,13 @@
     console.error("GLOBAL MARKET: Supabase or app container missing.");
     return;
   }
+
+  // Prevent accidental duplicate initialization.
+  if (window.__GLOBAL_MARKET_INITIALIZED__) {
+    console.warn("GLOBAL MARKET is already initialized.");
+    return;
+  }
+  window.__GLOBAL_MARKET_INITIALIZED__ = true;
 
   const CART_KEY = "global_market_cart";
 
@@ -856,10 +862,9 @@
 
   // ==========================================
   // END OF PART 1
-  // PART 2 CONTINUES
+  // CONTINUE DIRECTLY WITH PART 2
   // ==========================================
-
-  // ==========================================
+   // ==========================================
   // SHOPPING CART
   // ==========================================
 
@@ -2337,10 +2342,9 @@
 
   // ==========================================
   // END OF PART 2
-  // PART 3 CONTINUES
+  // CONTINUE DIRECTLY WITH PART 3
   // ==========================================
-
-  // ==========================================
+   // ==========================================
   // ADMIN DASHBOARD
   // ==========================================
 
@@ -3292,15 +3296,19 @@
   }
 
   // ==========================================
+  // END OF PART 3
+  // CONTINUE DIRECTLY WITH PART 4
+  // ==========================================
+   // ==========================================
   // FORM EVENT HANDLER
   // ==========================================
 
-  app.addEventListener("submit", async event => {
+  document.addEventListener("submit", async event => {
     const form = event.target;
 
     if (
       !(form instanceof HTMLFormElement) ||
-      !form.matches("form[data-form]")
+      !form.matches("#global-market-app form[data-form]")
     ) {
       return;
     }
@@ -3355,22 +3363,25 @@
         "error"
       );
     }
-  });
+  }, true);
 
   // ==========================================
-  // CLICK EVENT HANDLER
+  // GLOBAL CLICK EVENT HANDLER
+  // CAPTURE MODE
   // ==========================================
 
-  app.addEventListener("click", async event => {
-    const target = event.target;
+  document.addEventListener("click", async event => {
+    const target = event.target instanceof Element
+      ? event.target
+      : event.target?.parentElement;
 
-    if (!(target instanceof Element)) return;
+    if (!target) return;
 
     const button = target.closest(
-      "button[data-action]"
+      "#global-market-app button[data-action]"
     );
 
-    if (!button || !app.contains(button)) return;
+    if (!button) return;
     if (button.disabled) return;
 
     event.preventDefault();
@@ -3388,7 +3399,7 @@
         "error"
       );
     }
-  });
+  }, true);
 
   // ==========================================
   // AUTH STATE LISTENER
@@ -3466,7 +3477,7 @@
 
         <button
           type="button"
-          onclick="window.location.reload()"
+          data-action="refresh-page"
         >
           Refresh Page
         </button>
