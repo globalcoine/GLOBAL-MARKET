@@ -1385,6 +1385,8 @@
     loadSellerProducts();
   }
 
+  // SELLER PRODUCT LIST
+
   async function loadSellerProducts() {
     const container = document.getElementById("gm-seller-products");
 
@@ -1406,33 +1408,69 @@
       return;
     }
 
-    container.innerHTML = data.map(product => `
-      <article class="gm-card">
-        <h3>${escapeHTML(getProductName(product))}</h3>
+    container.innerHTML = data.map(product => {
+      const active = product.is_active === true;
+      const stock = Number(product.stock || 0);
+      const soldOut = stock <= 0;
 
-        <p>${money(getPrice(product))}</p>
+      return `
+        <article class="gm-card">
+          <h3>${escapeHTML(getProductName(product))}</h3>
 
-        <p>Stock: ${Number(product.stock || 0)}</p>
+          <p>${money(getPrice(product))}</p>
 
-        <p>
-          Status:
-          ${escapeHTML(product.approval_status || "pending")}
-        </p>
+          <p>Stock: ${stock}</p>
 
-        <button
-          data-action="edit-product"
-          data-id="${escapeHTML(product.id)}">
-          Edit
-        </button>
+          <p>
+            Approval:
+            ${escapeHTML(product.approval_status || "pending")}
+          </p>
 
-        <button
-          class="gm-button danger"
-          data-action="delete-product"
-          data-id="${escapeHTML(product.id)}">
-          Delete
-        </button>
-      </article>
-    `).join("");
+          <p>
+            Status:
+            ${!active
+              ? "Deactivated"
+              : soldOut
+                ? "Sold Out"
+                : "Active"}
+          </p>
+
+          <button
+            data-action="edit-product"
+            data-id="${escapeHTML(product.id)}">
+            Edit
+          </button>
+
+          <button
+            class="gm-button secondary"
+            data-action="toggle-product"
+            data-id="${escapeHTML(product.id)}"
+            data-value="${active ? "false" : "true"}">
+            ${active ? "Deactivate" : "Activate"}
+          </button>
+
+          ${
+            !soldOut
+              ? `
+                <button
+                  class="gm-button secondary"
+                  data-action="sold-out-product"
+                  data-id="${escapeHTML(product.id)}">
+                  Mark as Sold Out
+                </button>
+              `
+              : ""
+          }
+
+          <button
+            class="gm-button danger"
+            data-action="delete-product"
+            data-id="${escapeHTML(product.id)}">
+            Delete
+          </button>
+        </article>
+      `;
+    }).join("");
   }
 
   async function addSellerProduct(form) {
@@ -1471,18 +1509,18 @@
     }
 
     const product = {
-  seller_id: currentSeller.id,
-  name,
-  name_en: name,
-  description,
-  description_en: description,
-  price: price,
-  price_eur: price,
-  stock,
-  category,
-  image_url: imageUrl || null,
-  weight_kg: 0.5
-};
+      seller_id: currentSeller.id,
+      name,
+      name_en: name,
+      description,
+      description_en: description,
+      price: price,
+      price_eur: price,
+      stock,
+      category,
+      image_url: imageUrl || null,
+      weight_kg: 0.5
+    };
 
     const { error } = await supabase
       .from("products")
@@ -1502,8 +1540,17 @@
     await loadSellerProducts();
   }
 
+  // SELLER PRODUCT DELETE
+
   async function deleteSellerProduct(productId) {
-    if (!window.confirm("Are you sure you want to delete this product?")) {
+    if (!currentSeller) {
+      showMessage("Seller account not found.", "error");
+      return;
+    }
+
+    if (!window.confirm(
+      "Delete this product permanently? Products with previous orders cannot be deleted."
+    )) {
       return;
     }
 
@@ -1514,11 +1561,88 @@
       .eq("seller_id", currentSeller.id);
 
     if (error) {
-      showMessage(error.message, "error");
+      if (
+        error.code === "23503" ||
+        error.message?.includes("order_items_product_id_fkey")
+      ) {
+        showMessage(
+          "This product has previous orders and cannot be permanently deleted. Please deactivate it instead.",
+          "error"
+        );
+      } else {
+        showMessage(
+          "Product could not be deleted: " + error.message,
+          "error"
+        );
+      }
       return;
     }
 
-    showMessage("Product deleted.", "success");
+    showMessage("Product deleted successfully.", "success");
+    await loadSellerProducts();
+  }
+
+  // SELLER PRODUCT ACTIVATE / DEACTIVATE
+
+  async function setSellerProductActive(productId, active) {
+    if (!currentSeller) {
+      showMessage("Seller account not found.", "error");
+      return;
+    }
+
+    const { error } = await supabase
+      .from("products")
+      .update({ is_active: active })
+      .eq("id", productId)
+      .eq("seller_id", currentSeller.id);
+
+    if (error) {
+      showMessage(
+        "Product status could not be changed: " + error.message,
+        "error"
+      );
+      return;
+    }
+
+    showMessage(
+      active
+        ? "Product activated successfully."
+        : "Product deactivated successfully.",
+      "success"
+    );
+
+    await loadSellerProducts();
+  }
+
+  // SELLER PRODUCT SOLD OUT
+
+  async function markSellerProductSoldOut(productId) {
+    if (!currentSeller) {
+      showMessage("Seller account not found.", "error");
+      return;
+    }
+
+    if (!window.confirm(
+      "Mark this product as sold out? Its stock will become zero."
+    )) {
+      return;
+    }
+
+    const { error } = await supabase
+      .from("products")
+      .update({ stock: 0 })
+      .eq("id", productId)
+      .eq("seller_id", currentSeller.id);
+
+    if (error) {
+      showMessage(
+        "Could not update product stock: " + error.message,
+        "error"
+      );
+      return;
+    }
+
+    showMessage("Product marked as sold out.", "success");
     await loadSellerProducts();
   }
 
@@ -2336,6 +2460,17 @@
 
       case "delete-product":
         await deleteSellerProduct(id);
+        break;
+
+      case "toggle-product":
+        await setSellerProductActive(
+          id,
+          button.dataset.value === "true"
+        );
+        break;
+
+      case "sold-out-product":
+        await markSellerProductSoldOut(id);
         break;
 
       case "admin-orders":
