@@ -1471,17 +1471,18 @@
     }
 
     const product = {
-      seller_id: currentSeller.id,
-      name,
-      name_en: name,
-      description,
-      description_en: description,
-      price_eur: price,
-      stock,
-      category,
-      image_url: imageUrl || null,
-      weight_kg: 0.5
-    };
+  seller_id: currentSeller.id,
+  name,
+  name_en: name,
+  description,
+  description_en: description,
+  price: price,
+  price_eur: price,
+  stock,
+  category,
+  image_url: imageUrl || null,
+  weight_kg: 0.5
+};
 
     const { error } = await supabase
       .from("products")
