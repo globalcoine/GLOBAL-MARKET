@@ -2387,6 +2387,116 @@ async function submitCheckout(form) {
     }
   });
 
+  // STRIPE PAYMENT RETURN
+  async function handleStripeReturn() {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get("payment");
+
+    if (payment !== "success" && payment !== "cancelled") {
+      return;
+    }
+
+    if (!currentUser) {
+      showMessage("Please sign in to view your order.", "error");
+      return;
+    }
+
+    const PENDING_ORDER_KEY = "global_market_pending_order";
+
+    function cleanPaymentUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("payment");
+      url.searchParams.delete("session_id");
+      url.searchParams.delete("order_id");
+
+      window.history.replaceState(
+        {},
+        document.title,
+        url.pathname + url.search + url.hash
+      );
+    }
+
+    if (payment === "cancelled") {
+      showMessage(
+        "Payment was cancelled. Your order is still pending. You can try again.",
+        "info"
+      );
+
+      cleanPaymentUrl();
+      await loadMyOrders();
+      return;
+    }
+
+    const sessionId = params.get("session_id");
+
+    if (!sessionId) {
+      showMessage("Stripe session information is missing.", "error");
+      return;
+    }
+
+    let pendingOrder;
+
+    try {
+      pendingOrder = JSON.parse(
+        localStorage.getItem(PENDING_ORDER_KEY) || "null"
+      );
+    } catch {
+      pendingOrder = null;
+    }
+
+    if (
+      !pendingOrder ||
+      pendingOrder.user_id !== currentUser.id ||
+      !pendingOrder.order_id
+    ) {
+      showMessage(
+        "Payment returned, but the pending order could not be identified.",
+        "error"
+      );
+      return;
+    }
+
+    // Wait for the Stripe webhook to confirm payment.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const { data: order, error } = await supabase
+        .from("orders")
+        .select("id,status")
+        .eq("id", pendingOrder.order_id)
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Payment status check error:", error);
+        break;
+      }
+
+      if (order?.status === "paid") {
+        cart = {};
+        saveCart();
+
+        localStorage.removeItem(PENDING_ORDER_KEY);
+
+        cleanPaymentUrl();
+
+        renderCart();
+        await loadMyOrders();
+
+        showMessage(
+          "Payment successful! Your order has been confirmed.",
+          "success"
+        );
+        return;
+      }
+
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+
+    showMessage(
+      "Your payment is being confirmed. Your cart has been kept. Please refresh My Orders shortly.",
+      "info"
+    );
+  }
+
   // APPLICATION STARTUP
 
   async function startGlobalMarket() {
@@ -2418,8 +2528,9 @@ async function submitCheckout(form) {
 
     // Then load the correct buyer, seller, admin, or sign-in screen.
     await loadDashboard();
+    await handleStripeReturn();
   }
-
+  
   // AUTH STATE LISTENER
 
   supabase.auth.onAuthStateChange((event, session) => {
