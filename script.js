@@ -762,94 +762,125 @@
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  async function submitCheckout(form) {
-    if (!currentUser) {
-      showMessage("Please sign in before placing an order.", "error");
-      return;
+  
+async function submitCheckout(form) {
+  if (!currentUser) {
+    showMessage("Please sign in before placing an order.", "error");
+    return;
+  }
+
+  const items = getCartItems();
+
+  if (!items.length) {
+    showMessage("Your shopping cart is empty.", "error");
+    return;
+  }
+
+  const formData = new FormData(form);
+
+  const delivery = {
+    recipient_name: String(formData.get("recipient_name") || "").trim(),
+    phone: String(formData.get("phone") || "").trim(),
+    address_line1: String(formData.get("address_line1") || "").trim(),
+    address_line2: String(formData.get("address_line2") || "").trim(),
+    city: String(formData.get("city") || "").trim(),
+    postal_code: String(formData.get("postal_code") || "").trim(),
+    country: String(formData.get("country") || "").trim(),
+    delivery_notes: String(formData.get("delivery_notes") || "").trim()
+  };
+
+  const requiredFields = [
+    delivery.recipient_name,
+    delivery.phone,
+    delivery.address_line1,
+    delivery.city,
+    delivery.postal_code,
+    delivery.country
+  ];
+
+  if (requiredFields.some(value => !value)) {
+    showMessage("Please complete all required delivery fields.", "error");
+    return;
+  }
+
+  const orderItems = items.map(item => ({
+    product_id: item.product_id,
+    quantity: item.quantity
+  }));
+
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "Processing...";
+  }
+
+  try {
+    const PENDING_ORDER_KEY = "global_market_pending_order";
+    let orderId = null;
+
+    const savedOrder = localStorage.getItem(PENDING_ORDER_KEY);
+
+    if (savedOrder) {
+      try {
+        const parsed = JSON.parse(savedOrder);
+
+        if (parsed.user_id === currentUser.id && parsed.order_id) {
+          orderId = parsed.order_id;
+        }
+      } catch {
+        localStorage.removeItem(PENDING_ORDER_KEY);
+      }
     }
 
-    const items = getCartItems();
-
-    if (!items.length) {
-      showMessage("Your shopping cart is empty.", "error");
-      return;
-    }
-
-    const formData = new FormData(form);
-
-    const delivery = {
-      recipient_name: String(formData.get("recipient_name") || "").trim(),
-      phone: String(formData.get("phone") || "").trim(),
-      address_line1: String(formData.get("address_line1") || "").trim(),
-      address_line2: String(formData.get("address_line2") || "").trim(),
-      city: String(formData.get("city") || "").trim(),
-      postal_code: String(formData.get("postal_code") || "").trim(),
-      country: String(formData.get("country") || "").trim(),
-      delivery_notes: String(formData.get("delivery_notes") || "").trim()
-    };
-
-    const requiredFields = [
-      delivery.recipient_name,
-      delivery.phone,
-      delivery.address_line1,
-      delivery.city,
-      delivery.postal_code,
-      delivery.country
-    ];
-
-    if (requiredFields.some(value => !value)) {
-      showMessage("Please complete all required delivery fields.", "error");
-      return;
-    }
-
-    const orderItems = items.map(item => ({
-      product_id: item.product_id,
-      quantity: item.quantity
-    }));
-
-    const submitButton = form.querySelector('button[type="submit"]');
-
-    if (submitButton) {
-      submitButton.disabled = true;
-      submitButton.textContent = "Processing...";
-    }
-
-    try {
+    if (!orderId) {
       const { data, error } = await supabase.rpc("gm_create_order", {
         p_items: orderItems,
         p_delivery: delivery
       });
 
-      if (error) {
-        console.error("GLOBAL MARKET checkout error:", error);
-        showMessage("Order could not be placed: " + error.message, "error");
-        return;
+      if (error) throw error;
+
+      orderId = data;
+
+      if (!orderId) {
+        throw new Error("Order ID was not returned.");
       }
 
-      cart = {};
-      saveCart();
-      renderCart();
+      localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
+        order_id: orderId,
+        user_id: currentUser.id
+      }));
+    }
 
-      document.getElementById("gm-checkout-section")?.remove();
+    const { data: checkoutData, error: checkoutError } =
+      await supabase.functions.invoke("create-checkout-session", {
+        body: { order_id: orderId }
+      });
 
-      showMessage("Your order has been placed successfully.", "success");
+    if (checkoutError) throw checkoutError;
 
-      await loadMyOrders();
-      await loadPublicProducts();
+    if (!checkoutData?.url) {
+      throw new Error("Stripe Checkout URL was not returned.");
+    }
 
-      console.log("GLOBAL MARKET order created:", data);
+    window.location.assign(checkoutData.url);
 
-    } catch (error) {
-      console.error("GLOBAL MARKET checkout error:", error);
-      showMessage(error.message || "Order could not be placed.", "error");
+  } catch (error) {
+    console.error("GLOBAL MARKET Stripe checkout error:", error);
 
-    } finally {
-      if (submitButton && submitButton.isConnected) {
-        submitButton.disabled = false;
-        submitButton.textContent = "Confirm and Place Order";
-      }
+    showMessage(
+      "Payment could not be started: " + (error.message || "Unknown error"),
+      "error"
+    );
+
+  } finally {
+    if (submitButton && submitButton.isConnected) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Confirm and Place Order";
     }
   }
+}
 
   function cancelCheckout() {
     document.getElementById("gm-checkout-section")?.remove();
