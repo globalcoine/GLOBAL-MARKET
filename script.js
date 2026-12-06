@@ -1147,10 +1147,12 @@ const { error } = await supabase
           ${escapeHTML(formatDate(currentSeller.subscription_expires_at))}
         </p>
 
-        ${
+              ${
           active
             ? '<p class="gm-price">Your seller account is active.</p>'
-            : '<p class="gm-muted">Your seller account is awaiting approval or an active subscription.</p>'
+            : currentSeller.is_approved
+              ? '<button data-action="seller-subscription-payment" class="gm-button">Pay €10 Monthly Subscription with Stripe</button>'
+              : '<p class="gm-muted">Your seller account is awaiting admin approval.</p>'
         }
       </section>
 
