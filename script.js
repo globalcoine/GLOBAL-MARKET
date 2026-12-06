@@ -1062,16 +1062,15 @@ async function submitCheckout(form) {
       return;
     }
 
-    const { error } = await supabase
-      .from("sellers")
-      .insert({
-        user_id: currentUser.id,
-        store_name: storeName,
-        country,
-        description,
-        is_approved: false,
-        subscription_status: "pending"
-      });
+    
+const { error } = await supabase
+  .from("sellers")
+  .insert({
+    user_id: currentUser.id,
+    store_name: storeName,
+    country,
+    description
+  });
 
     if (error) {
       showMessage("Registration failed: " + error.message, "error");
