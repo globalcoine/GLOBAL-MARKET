@@ -2242,7 +2242,9 @@ const { error } = await supabase
       case "logout":
         await signOut();
         break;
-
+      case "seller-subscription-payment":
+        await startSellerSubscriptionCheckout();
+        break;
       case "seller-registration":
         await loadSellerDashboard();
         break;
