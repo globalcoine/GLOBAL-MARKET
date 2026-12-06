@@ -2386,11 +2386,62 @@ const { error } = await supabase
     }
   });
 
-  // STRIPE PAYMENT RETURN
+    // STRIPE PAYMENT RETURN
   async function handleStripeReturn() {
     const params = new URLSearchParams(window.location.search);
+
+    const sellerSubscription = params.get("seller_subscription");
     const payment = params.get("payment");
 
+    function cleanPaymentUrl() {
+      const url = new URL(window.location.href);
+
+      url.searchParams.delete("payment");
+      url.searchParams.delete("session_id");
+      url.searchParams.delete("order_id");
+      url.searchParams.delete("seller_subscription");
+
+      window.history.replaceState(
+        {},
+        document.title,
+        url.pathname + url.search + url.hash
+      );
+    }
+
+    // SELLER SUBSCRIPTION RETURN
+    if (
+      sellerSubscription === "success" ||
+      sellerSubscription === "cancelled"
+    ) {
+      if (!currentUser) {
+        showMessage("Please sign in to check your subscription.", "error");
+        return;
+      }
+
+      if (sellerSubscription === "cancelled") {
+        cleanPaymentUrl();
+
+        showMessage(
+          "Subscription payment was cancelled. Your seller subscription is still pending.",
+          "info"
+        );
+
+        await loadSellerDashboard();
+        return;
+      }
+
+      cleanPaymentUrl();
+
+      showMessage(
+        "Payment received by Stripe. We are waiting for subscription confirmation.",
+        "info"
+      );
+
+      await loadSellerDashboard();
+      return;
+    }
+
+    // BUYER ORDER PAYMENT RETURN
     if (payment !== "success" && payment !== "cancelled") {
       return;
     }
@@ -2401,19 +2452,6 @@ const { error } = await supabase
     }
 
     const PENDING_ORDER_KEY = "global_market_pending_order";
-
-    function cleanPaymentUrl() {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("payment");
-      url.searchParams.delete("session_id");
-      url.searchParams.delete("order_id");
-
-      window.history.replaceState(
-        {},
-        document.title,
-        url.pathname + url.search + url.hash
-      );
-    }
 
     if (payment === "cancelled") {
       showMessage(
@@ -2495,7 +2533,6 @@ const { error } = await supabase
       "info"
     );
   }
-
   // APPLICATION STARTUP
 
   async function startGlobalMarket() {
