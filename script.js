@@ -2207,7 +2207,61 @@ const { error } = await supabase
 
     authScreen();
   }
+  // SELLER SUBSCRIPTION STRIPE CHECKOUT
 
+  async function startSellerSubscriptionCheckout() {
+    if (!currentUser || !currentSeller) {
+      showMessage("Please sign in to continue.", "error");
+      return;
+    }
+
+    if (currentSeller.is_approved !== true) {
+      showMessage("Your seller account must be approved before payment.", "error");
+      return;
+    }
+
+    if (subscriptionIsActive(currentSeller)) {
+      showMessage("Your seller subscription is already active.", "info");
+      return;
+    }
+
+    const button = document.querySelector(
+      '[data-action="seller-subscription-payment"]'
+    );
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Connecting to Stripe...";
+    }
+
+    try {
+      const { data, error } = await supabase.functions.invoke(
+        "stripe-create-seller-subscription",
+        { body: {} }
+      );
+
+      if (error) throw error;
+
+      if (!data?.checkout_url) {
+        throw new Error("Stripe Checkout URL was not returned.");
+      }
+
+      window.location.assign(data.checkout_url);
+    } catch (error) {
+      console.error("Seller subscription checkout error:", error);
+
+      showMessage(
+        "Could not start subscription payment: " +
+          (error.message || "Unknown error"),
+        "error"
+      );
+
+      if (button && button.isConnected) {
+        button.disabled = false;
+        button.textContent = "Pay €10 Monthly Subscription with Stripe";
+      }
+    }
+  }
   // ACTION HANDLER
 
   async function handleAction(button) {
