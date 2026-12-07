@@ -1155,7 +1155,20 @@ const { error } = await supabase
               : '<p class="gm-muted">Your seller account is awaiting admin approval.</p>'
         }
       </section>
+      <section class="gm-panel" id="gm-cart-panel">
+        <h2>Shopping Cart</h2>
+        <div id="gm-cart-items"></div>
 
+        <div class="gm-row">
+          <strong id="gm-cart-total">Total: €0.00</strong>
+          <button data-action="checkout">Place Order</button>
+        </div>
+      </section>
+
+      <section class="gm-panel">
+        <h2>My Orders</h2>
+        <div id="gm-my-orders">Loading orders...</div>
+      </section>
       <section class="gm-panel">
         <h2>Add Product</h2>
 
