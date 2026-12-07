@@ -763,6 +763,7 @@
   }
 
   
+
 async function submitCheckout(form) {
   if (!currentUser) {
     showMessage("Please sign in before placing an order.", "error");
@@ -815,8 +816,9 @@ async function submitCheckout(form) {
     submitButton.textContent = "Processing...";
   }
 
+  const PENDING_ORDER_KEY = "global_market_pending_order";
+
   try {
-    const PENDING_ORDER_KEY = "global_market_pending_order";
     let orderId = null;
 
     const savedOrder = localStorage.getItem(PENDING_ORDER_KEY);
@@ -825,11 +827,50 @@ async function submitCheckout(form) {
       try {
         const parsed = JSON.parse(savedOrder);
 
-        if (parsed.user_id === currentUser.id && parsed.order_id) {
-          orderId = parsed.order_id;
+        if (
+          parsed.user_id === currentUser.id &&
+          parsed.order_id
+        ) {
+          const { data: existingOrder, error: orderCheckError } =
+            await supabase
+              .from("orders")
+              .select("id, status, expires_at, paid_at")
+              .eq("id", parsed.order_id)
+              .eq("user_id", currentUser.id)
+              .maybeSingle();
+
+          if (orderCheckError) throw orderCheckError;
+
+          const expiryTime = existingOrder?.expires_at
+            ? new Date(existingOrder.expires_at).getTime()
+            : null;
+
+          const hasEnoughTime =
+            expiryTime === null ||
+            (
+              Number.isFinite(expiryTime) &&
+              expiryTime > Date.now() + 30 * 60 * 1000
+            );
+
+          if (
+            existingOrder &&
+            existingOrder.status === "pending" &&
+            existingOrder.paid_at === null &&
+            hasEnoughTime
+          ) {
+            orderId = existingOrder.id;
+          } else {
+            localStorage.removeItem(PENDING_ORDER_KEY);
+          }
+        } else {
+          localStorage.removeItem(PENDING_ORDER_KEY);
         }
-      } catch {
+      } catch (error) {
         localStorage.removeItem(PENDING_ORDER_KEY);
+
+        if (error?.code && error.code !== "PGRST116") {
+          throw error;
+        }
       }
     }
 
@@ -847,10 +888,13 @@ async function submitCheckout(form) {
         throw new Error("Order ID was not returned.");
       }
 
-      localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify({
-        order_id: orderId,
-        user_id: currentUser.id
-      }));
+      localStorage.setItem(
+        PENDING_ORDER_KEY,
+        JSON.stringify({
+          order_id: orderId,
+          user_id: currentUser.id
+        })
+      );
     }
 
     const { data: checkoutData, error: checkoutError } =
@@ -870,7 +914,8 @@ async function submitCheckout(form) {
     console.error("GLOBAL MARKET Stripe checkout error:", error);
 
     showMessage(
-      "Payment could not be started: " + (error.message || "Unknown error"),
+      "Payment could not be started: " +
+        (error.message || "Unknown error"),
       "error"
     );
 
