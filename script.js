@@ -1520,6 +1520,78 @@
         <div id="gm-seller-products">Loading products...</div>
       </section>
 
+      <section class="gm-panel" id="gm-shipping-panel">
+        <h2>Shipping Settings</h2>
+
+        <p class="gm-muted">
+          Set your shipping destinations, weight ranges,
+          shipping fees and estimated delivery times.
+        </p>
+
+        <form data-form="shipping-rate">
+          <label>Destination Country</label>
+          <select name="country_code" required>
+            <option value="">Select country</option>
+            <option value="HU">Hungary</option>
+            <option value="DE">Germany</option>
+            <option value="AT">Austria</option>
+            <option value="FR">France</option>
+            <option value="IT">Italy</option>
+            <option value="ES">Spain</option>
+            <option value="NL">Netherlands</option>
+            <option value="BE">Belgium</option>
+            <option value="PL">Poland</option>
+            <option value="CZ">Czechia</option>
+            <option value="SK">Slovakia</option>
+            <option value="RO">Romania</option>
+            <option value="BG">Bulgaria</option>
+            <option value="GR">Greece</option>
+            <option value="SE">Sweden</option>
+            <option value="DK">Denmark</option>
+            <option value="FI">Finland</option>
+            <option value="IE">Ireland</option>
+            <option value="PT">Portugal</option>
+            <option value="LU">Luxembourg</option>
+            <option value="HR">Croatia</option>
+            <option value="SI">Slovenia</option>
+            <option value="EE">Estonia</option>
+            <option value="LV">Latvia</option>
+            <option value="LT">Lithuania</option>
+          </select>
+
+          <label>Minimum Weight (kg)</label>
+          <input name="min_weight_kg"
+                 type="number" min="0"
+                 step="0.001" value="0" required>
+
+          <label>Maximum Weight (kg)</label>
+          <input name="max_weight_kg"
+                 type="number" min="0.001"
+                 step="0.001" required>
+
+          <label>Shipping Fee (EUR)</label>
+          <input name="shipping_fee_eur"
+                 type="number" min="0"
+                 step="0.01" required>
+
+          <label>Minimum Delivery Days</label>
+          <input name="delivery_days_min"
+                 type="number" min="1" required>
+
+          <label>Maximum Delivery Days</label>
+          <input name="delivery_days_max"
+                 type="number" min="1" required>
+
+          <button type="submit">
+            Save Shipping Rate
+          </button>
+        </form>
+
+        <div id="gm-seller-shipping-rates">
+          Loading shipping rates...
+        </div>
+      </section>
+
       <section class="gm-panel">
         <h2>Customer Reviews</h2>
         <div id="gm-seller-reviews">Loading reviews...</div>
