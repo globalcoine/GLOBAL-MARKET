@@ -1,3 +1,4 @@
+
 (() => {
   "use strict";
 
@@ -10,12 +11,14 @@
   }
 
   const CART_KEY = "global_market_cart";
+  const PENDING_ORDER_KEY = "global_market_pending_order";
   const money = value => "€" + Number(value || 0).toFixed(2);
 
   let currentUser = null;
   let currentProfile = null;
   let currentSeller = null;
   let publicProducts = [];
+  let reviewStats = {};
   let cart = readCart();
 
   function escapeHTML(value) {
@@ -117,6 +120,11 @@
       seller.subscription_status === "active" &&
       seller.subscription_expires_at &&
       new Date(seller.subscription_expires_at).getTime() > Date.now();
+  }
+
+  function renderStars(rating) {
+    const value = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    return "★".repeat(value) + "☆".repeat(5 - value);
   }
 
   function header(title = "GLOBAL MARKET") {
@@ -295,6 +303,44 @@
         justify-content:space-between;
         border-bottom:1px solid #e2e8f0;
         padding:10px 0;
+      }
+
+      .gm-rating {
+        color:#d18b00;
+        font-size:19px;
+        letter-spacing:2px;
+      }
+
+      .gm-review {
+        border:1px solid #e2e8f0;
+        border-radius:8px;
+        padding:12px;
+        margin:10px 0;
+        background:#fbfdfc;
+      }
+
+      .gm-review-pending {
+        border-left:4px solid #d97706;
+      }
+
+      .gm-review-approved {
+        border-left:4px solid #15803d;
+      }
+
+      .gm-review-rejected {
+        border-left:4px solid #b91c1c;
+      }
+
+      .gm-review-form {
+        margin-top:12px;
+        padding:12px;
+        background:#f8faf9;
+        border-radius:8px;
+      }
+
+      .gm-review-text {
+        white-space:pre-wrap;
+        overflow-wrap:anywhere;
       }
 
       @media(max-width:600px) {
@@ -476,6 +522,24 @@
       }
 
       publicProducts = data || [];
+      reviewStats = {};
+
+      const productIds = publicProducts.map(product => product.id);
+
+      if (productIds.length) {
+        const { data: stats, error: statsError } = await supabase
+          .from("gm_product_review_stats")
+          .select("product_id,average_rating,review_count")
+          .in("product_id", productIds);
+
+        if (statsError) {
+          console.error("Product review stats error:", statsError);
+        } else {
+          (stats || []).forEach(item => {
+            reviewStats[String(item.product_id)] = item;
+          });
+        }
+      }
 
       const categorySelect =
         document.getElementById("gm-category-filter");
@@ -540,6 +604,9 @@
     container.innerHTML = filtered.map(product => {
       const image = getProductImage(product);
       const stock = Number(product.stock || 0);
+      const stats = reviewStats[String(product.id)];
+      const average = stats ? Number(stats.average_rating || 0) : 0;
+      const count = stats ? Number(stats.review_count || 0) : 0;
 
       return `
         <article class="gm-card">
@@ -560,6 +627,21 @@
           <p class="gm-price">${money(getPrice(product))}</p>
           <p class="gm-muted">Stock: ${stock}</p>
 
+          <p>
+            <span class="gm-rating">${renderStars(average)}</span>
+            <br>
+            <span class="gm-muted">
+              ${count ? average.toFixed(1) + " / 5 · " + count + " reviews" : "No reviews yet"}
+            </span>
+          </p>
+
+          <button data-action="toggle-product-reviews"
+                  data-id="${escapeHTML(product.id)}">
+            View Reviews
+          </button>
+
+          <div id="gm-reviews-${escapeHTML(product.id)}" hidden></div>
+
           <button data-action="add-cart"
                   data-id="${escapeHTML(product.id)}"
                   ${stock <= 0 ? "disabled" : ""}>
@@ -568,6 +650,64 @@
         </article>
       `;
     }).join("");
+  }
+
+  async function toggleProductReviews(productId) {
+    const container = document.getElementById("gm-reviews-" + productId);
+    if (!container) return;
+
+    if (!container.hidden) {
+      container.hidden = true;
+      return;
+    }
+
+    container.hidden = false;
+
+    if (container.dataset.loaded === "true") return;
+
+    container.textContent = "Loading reviews...";
+
+    const { data, error } = await supabase
+      .from("product_reviews")
+      .select("id,buyer_name,rating,comment,created_at,seller_reply,seller_replied_at")
+      .eq("product_id", productId)
+      .eq("is_visible", true)
+      .eq("moderation_status", "approved")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.textContent = "Could not load reviews: " + error.message;
+      return;
+    }
+
+    if (!data || !data.length) {
+      container.innerHTML = "<p class='gm-muted'>No approved reviews yet.</p>";
+      container.dataset.loaded = "true";
+      return;
+    }
+
+    container.innerHTML = data.map(review => `
+      <div class="gm-review">
+        <strong>${escapeHTML(review.buyer_name || "Verified buyer")}</strong>
+        <div class="gm-rating">${renderStars(review.rating)}</div>
+        <p class="gm-review-text">${escapeHTML(review.comment)}</p>
+        <p class="gm-muted">${escapeHTML(formatDate(review.created_at))}</p>
+
+        ${
+          review.seller_reply
+            ? `
+              <div class="gm-review">
+                <strong>Seller reply</strong>
+                <p class="gm-review-text">${escapeHTML(review.seller_reply)}</p>
+                <p class="gm-muted">${escapeHTML(formatDate(review.seller_replied_at))}</p>
+              </div>
+            `
+            : ""
+        }
+      </div>
+    `).join("");
+
+    container.dataset.loaded = "true";
   }
 
   // SHOPPING CART
@@ -762,176 +902,172 @@
       ?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  
+  async function submitCheckout(form) {
+    if (!currentUser) {
+      showMessage("Please sign in before placing an order.", "error");
+      return;
+    }
 
-async function submitCheckout(form) {
-  if (!currentUser) {
-    showMessage("Please sign in before placing an order.", "error");
-    return;
-  }
+    const items = getCartItems();
 
-  const items = getCartItems();
+    if (!items.length) {
+      showMessage("Your shopping cart is empty.", "error");
+      return;
+    }
 
-  if (!items.length) {
-    showMessage("Your shopping cart is empty.", "error");
-    return;
-  }
+    const formData = new FormData(form);
 
-  const formData = new FormData(form);
+    const delivery = {
+      recipient_name: String(formData.get("recipient_name") || "").trim(),
+      phone: String(formData.get("phone") || "").trim(),
+      address_line1: String(formData.get("address_line1") || "").trim(),
+      address_line2: String(formData.get("address_line2") || "").trim(),
+      city: String(formData.get("city") || "").trim(),
+      postal_code: String(formData.get("postal_code") || "").trim(),
+      country: String(formData.get("country") || "").trim(),
+      delivery_notes: String(formData.get("delivery_notes") || "").trim()
+    };
 
-  const delivery = {
-    recipient_name: String(formData.get("recipient_name") || "").trim(),
-    phone: String(formData.get("phone") || "").trim(),
-    address_line1: String(formData.get("address_line1") || "").trim(),
-    address_line2: String(formData.get("address_line2") || "").trim(),
-    city: String(formData.get("city") || "").trim(),
-    postal_code: String(formData.get("postal_code") || "").trim(),
-    country: String(formData.get("country") || "").trim(),
-    delivery_notes: String(formData.get("delivery_notes") || "").trim()
-  };
+    const requiredFields = [
+      delivery.recipient_name,
+      delivery.phone,
+      delivery.address_line1,
+      delivery.city,
+      delivery.postal_code,
+      delivery.country
+    ];
 
-  const requiredFields = [
-    delivery.recipient_name,
-    delivery.phone,
-    delivery.address_line1,
-    delivery.city,
-    delivery.postal_code,
-    delivery.country
-  ];
+    if (requiredFields.some(value => !value)) {
+      showMessage("Please complete all required delivery fields.", "error");
+      return;
+    }
 
-  if (requiredFields.some(value => !value)) {
-    showMessage("Please complete all required delivery fields.", "error");
-    return;
-  }
+    const orderItems = items.map(item => ({
+      product_id: item.product_id,
+      quantity: item.quantity
+    }));
 
-  const orderItems = items.map(item => ({
-    product_id: item.product_id,
-    quantity: item.quantity
-  }));
+    const submitButton = form.querySelector('button[type="submit"]');
 
-  const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Processing...";
+    }
 
-  if (submitButton) {
-    submitButton.disabled = true;
-    submitButton.textContent = "Processing...";
-  }
+    try {
+      let orderId = null;
 
-  const PENDING_ORDER_KEY = "global_market_pending_order";
+      const savedOrder = localStorage.getItem(PENDING_ORDER_KEY);
 
-  try {
-    let orderId = null;
-
-    const savedOrder = localStorage.getItem(PENDING_ORDER_KEY);
-
-    if (savedOrder) {
-      try {
-        const parsed = JSON.parse(savedOrder);
-
-        if (
-          parsed.user_id === currentUser.id &&
-          parsed.order_id
-        ) {
-          const { data: existingOrder, error: orderCheckError } =
-            await supabase
-              .from("orders")
-              .select("id, status, expires_at, paid_at")
-              .eq("id", parsed.order_id)
-              .eq("user_id", currentUser.id)
-              .maybeSingle();
-
-          if (orderCheckError) throw orderCheckError;
-
-          const expiryTime = existingOrder?.expires_at
-            ? new Date(existingOrder.expires_at).getTime()
-            : null;
-
-          const hasEnoughTime =
-            expiryTime === null ||
-            (
-              Number.isFinite(expiryTime) &&
-              expiryTime > Date.now() + 30 * 60 * 1000
-            );
+      if (savedOrder) {
+        try {
+          const parsed = JSON.parse(savedOrder);
 
           if (
-            existingOrder &&
-            existingOrder.status === "pending" &&
-            existingOrder.paid_at === null &&
-            hasEnoughTime
+            parsed.user_id === currentUser.id &&
+            parsed.order_id
           ) {
-            orderId = existingOrder.id;
+            const { data: existingOrder, error: orderCheckError } =
+              await supabase
+                .from("orders")
+                .select("id,status,expires_at,paid_at")
+                .eq("id", parsed.order_id)
+                .eq("user_id", currentUser.id)
+                .maybeSingle();
+
+            if (orderCheckError) throw orderCheckError;
+
+            const expiryTime = existingOrder?.expires_at
+              ? new Date(existingOrder.expires_at).getTime()
+              : null;
+
+            const hasEnoughTime =
+              expiryTime === null ||
+              (
+                Number.isFinite(expiryTime) &&
+                expiryTime > Date.now() + 30 * 60 * 1000
+              );
+
+            if (
+              existingOrder &&
+              existingOrder.status === "pending" &&
+              existingOrder.paid_at === null &&
+              hasEnoughTime
+            ) {
+              orderId = existingOrder.id;
+            } else {
+              localStorage.removeItem(PENDING_ORDER_KEY);
+            }
           } else {
             localStorage.removeItem(PENDING_ORDER_KEY);
           }
-        } else {
+        } catch (error) {
           localStorage.removeItem(PENDING_ORDER_KEY);
-        }
-      } catch (error) {
-        localStorage.removeItem(PENDING_ORDER_KEY);
 
-        if (error?.code && error.code !== "PGRST116") {
-          throw error;
+          if (error?.code && error.code !== "PGRST116") {
+            throw error;
+          }
         }
       }
-    }
-
-    if (!orderId) {
-      const { data, error } = await supabase.rpc("gm_create_order", {
-        p_items: orderItems,
-        p_delivery: delivery
-      });
-
-      if (error) throw error;
-
-      orderId = data;
 
       if (!orderId) {
-        throw new Error("Order ID was not returned.");
+        const { data, error } = await supabase.rpc("gm_create_order", {
+          p_items: orderItems,
+          p_delivery: delivery
+        });
+
+        if (error) throw error;
+
+        orderId = data;
+
+        if (!orderId) {
+          throw new Error("Order ID was not returned.");
+        }
+
+        localStorage.setItem(
+          PENDING_ORDER_KEY,
+          JSON.stringify({
+            order_id: orderId,
+            user_id: currentUser.id
+          })
+        );
       }
 
-      localStorage.setItem(
-        PENDING_ORDER_KEY,
-        JSON.stringify({
-          order_id: orderId,
-          user_id: currentUser.id
-        })
+      const { data: checkoutData, error: checkoutError } =
+        await supabase.functions.invoke("create-checkout-session", {
+          body: { order_id: orderId }
+        });
+
+      if (checkoutError) throw checkoutError;
+
+      if (!checkoutData?.url) {
+        throw new Error("Stripe Checkout URL was not returned.");
+      }
+
+      window.location.assign(checkoutData.url);
+
+    } catch (error) {
+      console.error("GLOBAL MARKET Stripe checkout error:", error);
+
+      showMessage(
+        "Payment could not be started: " +
+          (error.message || "Unknown error"),
+        "error"
       );
-    }
 
-    const { data: checkoutData, error: checkoutError } =
-      await supabase.functions.invoke("create-checkout-session", {
-        body: { order_id: orderId }
-      });
-
-    if (checkoutError) throw checkoutError;
-
-    if (!checkoutData?.url) {
-      throw new Error("Stripe Checkout URL was not returned.");
-    }
-
-    window.location.assign(checkoutData.url);
-
-  } catch (error) {
-    console.error("GLOBAL MARKET Stripe checkout error:", error);
-
-    showMessage(
-      "Payment could not be started: " +
-        (error.message || "Unknown error"),
-      "error"
-    );
-
-  } finally {
-    if (submitButton && submitButton.isConnected) {
-      submitButton.disabled = false;
-      submitButton.textContent = "Confirm and Place Order";
+    } finally {
+      if (submitButton && submitButton.isConnected) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Confirm and Place Order";
+      }
     }
   }
-}
 
   function cancelCheckout() {
     document.getElementById("gm-checkout-section")?.remove();
   }
 
-  // BUYER ORDER HISTORY
+  // BUYER ORDER HISTORY AND PRODUCT REVIEWS
 
   async function loadMyOrders() {
     const container = document.getElementById("gm-my-orders");
@@ -989,18 +1125,92 @@ async function submitCheckout(form) {
       }
     }
 
+    const { data: myReviews, error: reviewsError } = await supabase
+      .from("product_reviews")
+      .select("id,product_id,order_id,rating,comment,moderation_status,is_visible")
+      .eq("user_id", currentUser.id);
+
+    if (reviewsError) {
+      console.error("Buyer reviews lookup error:", reviewsError);
+    }
+
+    const reviewByProduct = {};
+
+    (myReviews || []).forEach(review => {
+      reviewByProduct[String(review.product_id)] = review;
+    });
+
     container.innerHTML = orders.map(order => {
       const items = allItems.filter(
         item => String(item.order_id) === String(order.id)
       );
 
-      const itemRows = items.map(item => `
-        <li>
-          ${escapeHTML(productNames[String(item.product_id)] || "Product")}
-          × ${Number(item.quantity || 0)}
-          — ${money(item.price_eur)}
-        </li>
-      `).join("");
+      const eligibleForReview =
+        order.paid_at !== null &&
+        String(order.status || "").toLowerCase().trim() === "delivered";
+
+      const itemRows = items.map(item => {
+        const productId = String(item.product_id);
+        const productName = productNames[productId] || "Product";
+        const existingReview = reviewByProduct[productId];
+
+        let reviewSection = "";
+
+        if (eligibleForReview && existingReview) {
+          const reviewStatus =
+            existingReview.moderation_status || "pending";
+
+          reviewSection = `
+            <div class="gm-review gm-review-${escapeHTML(reviewStatus)}">
+              <strong>Your review</strong>
+              <div class="gm-rating">${renderStars(existingReview.rating)}</div>
+              <p class="gm-review-text">${escapeHTML(existingReview.comment)}</p>
+              <p class="gm-muted">
+                Review status: ${escapeHTML(reviewStatus)}
+              </p>
+            </div>
+          `;
+        } else if (eligibleForReview) {
+          reviewSection = `
+            <div class="gm-review-form">
+              <strong>Review this product</strong>
+
+              <form data-form="product-review">
+                <input type="hidden" name="product_id"
+                       value="${escapeHTML(productId)}">
+                <input type="hidden" name="order_id"
+                       value="${escapeHTML(order.id)}">
+
+                <label>Rating</label>
+                <select name="rating" required>
+                  <option value="">Choose rating</option>
+                  <option value="5">5 - Excellent</option>
+                  <option value="4">4 - Very good</option>
+                  <option value="3">3 - Good</option>
+                  <option value="2">2 - Fair</option>
+                  <option value="1">1 - Poor</option>
+                </select>
+
+                <label>Your review</label>
+                <textarea name="comment" rows="3"
+                          minlength="1" maxlength="2000"
+                          required></textarea>
+
+                <button type="submit">Submit Review</button>
+              </form>
+            </div>
+          `;
+        }
+
+        return `
+          <li>
+            <strong>${escapeHTML(productName)}</strong>
+            × ${Number(item.quantity || 0)}
+            — ${money(item.price_eur)}
+            ${reviewSection}
+          </li>
+        `;
+      }).join("");
 
       return `
         <article class="gm-card">
@@ -1039,8 +1249,69 @@ async function submitCheckout(form) {
     }).join("");
   }
 
-  // PART 1 ENDS HERE
-   // SELLER REGISTRATION
+  async function submitProductReview(form) {
+    if (!currentUser) {
+      showMessage("Please sign in to submit a review.", "error");
+      return;
+    }
+
+    const formData = new FormData(form);
+    const productId = String(formData.get("product_id") || "");
+    const orderId = String(formData.get("order_id") || "");
+    const rating = Number(formData.get("rating"));
+    const comment = String(formData.get("comment") || "").trim();
+
+    if (!productId || !orderId) {
+      showMessage("Product or order information is missing.", "error");
+      return;
+    }
+
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      showMessage("Please select a rating from 1 to 5.", "error");
+      return;
+    }
+
+    if (!comment || comment.length > 2000) {
+      showMessage("Review must contain 1 to 2000 characters.", "error");
+      return;
+    }
+
+    const button = form.querySelector('button[type="submit"]');
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Submitting...";
+    }
+
+    const { error } = await supabase.rpc("gm_create_product_review", {
+      p_product_id: productId,
+      p_order_id: orderId,
+      p_rating: rating,
+      p_comment: comment
+    });
+
+    if (error) {
+      console.error("Product review submission error:", error);
+      showMessage("Review could not be submitted: " + error.message, "error");
+
+      if (button && button.isConnected) {
+        button.disabled = false;
+        button.textContent = "Submit Review";
+      }
+      return;
+    }
+
+    showMessage(
+      "Your review has been submitted and is waiting for admin approval.",
+      "success"
+    );
+
+    await loadMyOrders();
+    await loadPublicProducts();
+  }
+
+  // PART 1 ENDS HERE. CONTINUE WITH PART 2.
+
+  // SELLER REGISTRATION
 
   function sellerRegistrationScreen() {
     app.innerHTML = `
@@ -1107,15 +1378,14 @@ async function submitCheckout(form) {
       return;
     }
 
-    
-const { error } = await supabase
-  .from("sellers")
-  .insert({
-    user_id: currentUser.id,
-    store_name: storeName,
-    country,
-    description
-  });
+    const { error } = await supabase
+      .from("sellers")
+      .insert({
+        user_id: currentUser.id,
+        store_name: storeName,
+        country,
+        description
+      });
 
     if (error) {
       showMessage("Registration failed: " + error.message, "error");
@@ -1192,7 +1462,7 @@ const { error } = await supabase
           ${escapeHTML(formatDate(currentSeller.subscription_expires_at))}
         </p>
 
-              ${
+        ${
           active
             ? '<p class="gm-price">Your seller account is active.</p>'
             : currentSeller.is_approved
@@ -1200,6 +1470,7 @@ const { error } = await supabase
               : '<p class="gm-muted">Your seller account is awaiting admin approval.</p>'
         }
       </section>
+
       <section class="gm-panel" id="gm-cart-panel">
         <h2>Shopping Cart</h2>
         <div id="gm-cart-items"></div>
@@ -1214,6 +1485,7 @@ const { error } = await supabase
         <h2>My Orders</h2>
         <div id="gm-my-orders">Loading orders...</div>
       </section>
+
       <section class="gm-panel">
         <h2>Add Product</h2>
 
@@ -1247,9 +1519,17 @@ const { error } = await supabase
         <h2>My Products</h2>
         <div id="gm-seller-products">Loading products...</div>
       </section>
+
+      <section class="gm-panel">
+        <h2>Customer Reviews</h2>
+        <div id="gm-seller-reviews">Loading reviews...</div>
+      </section>
     `;
 
+    renderCart();
+    loadMyOrders();
     loadSellerProducts();
+    loadSellerReviews();
   }
 
   // SELLER PRODUCT LIST
@@ -1600,7 +1880,135 @@ const { error } = await supabase
     await loadPublicProducts();
   }
 
-  // PART 2 ENDS HERE
+  // SELLER REVIEW MANAGEMENT
+
+  async function loadSellerReviews() {
+    const container = document.getElementById("gm-seller-reviews");
+    if (!container || !currentSeller) return;
+
+    container.textContent = "Loading reviews...";
+
+    const { data: products, error: productsError } = await supabase
+      .from("products")
+      .select("id,name,name_en")
+      .eq("seller_id", currentSeller.id);
+
+    if (productsError) {
+      container.textContent = "Could not load products: " + productsError.message;
+      return;
+    }
+
+    const productIds = (products || []).map(product => product.id);
+
+    if (!productIds.length) {
+      container.innerHTML = "<p>No product reviews yet.</p>";
+      return;
+    }
+
+    const productNames = {};
+    (products || []).forEach(product => {
+      productNames[String(product.id)] =
+        product.name_en || product.name || "Product";
+    });
+
+    const { data: reviews, error } = await supabase
+      .from("product_reviews")
+      .select("id,product_id,buyer_name,rating,comment,created_at,seller_reply,seller_replied_at")
+      .in("product_id", productIds)
+      .eq("is_visible", true)
+      .eq("moderation_status", "approved")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.textContent = "Could not load reviews: " + error.message;
+      return;
+    }
+
+    if (!reviews || !reviews.length) {
+      container.innerHTML = "<p>No approved customer reviews yet.</p>";
+      return;
+    }
+
+    container.innerHTML = reviews.map(review => `
+      <article class="gm-review gm-review-approved">
+        <strong>${escapeHTML(productNames[String(review.product_id)] || "Product")}</strong>
+        <p class="gm-muted">
+          Buyer: ${escapeHTML(review.buyer_name || "Verified buyer")}
+        </p>
+        <div class="gm-rating">${renderStars(review.rating)}</div>
+        <p class="gm-review-text">${escapeHTML(review.comment)}</p>
+        <p class="gm-muted">${escapeHTML(formatDate(review.created_at))}</p>
+
+        ${
+          review.seller_reply
+            ? `
+              <div class="gm-review">
+                <strong>Your current reply</strong>
+                <p class="gm-review-text">${escapeHTML(review.seller_reply)}</p>
+                <p class="gm-muted">${escapeHTML(formatDate(review.seller_replied_at))}</p>
+              </div>
+            `
+            : ""
+        }
+
+        <form data-form="seller-review-reply">
+          <input type="hidden" name="review_id"
+                 value="${escapeHTML(review.id)}">
+
+          <label>${review.seller_reply ? "Update your reply" : "Reply to this review"}</label>
+          <textarea name="reply" rows="3" maxlength="2000"
+                    required>${escapeHTML(review.seller_reply || "")}</textarea>
+
+          <button type="submit">
+            ${review.seller_reply ? "Update Reply" : "Send Reply"}
+          </button>
+        </form>
+      </article>
+    `).join("");
+  }
+
+  async function submitSellerReviewReply(form) {
+    if (!currentUser || !currentSeller) {
+      showMessage("Seller account not found.", "error");
+      return;
+    }
+
+    const formData = new FormData(form);
+    const reviewId = String(formData.get("review_id") || "");
+    const reply = String(formData.get("reply") || "").trim();
+
+    if (!reviewId || !reply || reply.length > 2000) {
+      showMessage("Reply must contain 1 to 2000 characters.", "error");
+      return;
+    }
+
+    const button = form.querySelector('button[type="submit"]');
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Sending...";
+    }
+
+    const { error } = await supabase.rpc("gm_seller_reply_product_review", {
+      p_review_id: reviewId,
+      p_reply: reply
+    });
+
+    if (error) {
+      showMessage("Reply could not be saved: " + error.message, "error");
+
+      if (button && button.isConnected) {
+        button.disabled = false;
+        button.textContent = "Send Reply";
+      }
+      return;
+    }
+
+    showMessage("Seller reply saved successfully.", "success");
+    await loadSellerReviews();
+    await loadPublicProducts();
+  }
+
+  // PART 2 ENDS HERE. CONTINUE WITH PART 3.
 
   // ADMIN DASHBOARD
 
@@ -1612,8 +2020,7 @@ const { error } = await supabase
         <div class="gm-row">
           <h2>Administration</h2>
 
-          <button data-action="logout"
-                  class="gm-button secondary">
+          <button data-action="logout" class="gm-button secondary">
             Sign Out
           </button>
         </div>
@@ -1621,6 +2028,7 @@ const { error } = await supabase
         <button data-action="admin-orders">Orders</button>
         <button data-action="admin-sellers">Sellers</button>
         <button data-action="admin-products">Products</button>
+        <button data-action="admin-reviews">Reviews</button>
       </section>
 
       <section class="gm-panel" id="gm-admin-content">
@@ -1671,6 +2079,7 @@ const { error } = await supabase
             ${orders.map(order => {
               const statuses = [
                 "pending",
+                "paid",
                 "confirmed",
                 "processing",
                 "shipped",
@@ -1752,6 +2161,7 @@ const { error } = await supabase
 
     const allowedStatuses = [
       "pending",
+      "paid",
       "confirmed",
       "processing",
       "shipped",
@@ -2036,8 +2446,162 @@ const { error } = await supabase
     await loadPublicProducts();
   }
 
-  // PART 2 CONTINUES IN PART 3
-   // PROFILE AND AUTHENTICATION
+  // ADMIN REVIEW MODERATION
+
+  async function loadAdminReviews() {
+    const container = document.getElementById("gm-admin-content");
+    if (!container) return;
+
+    container.textContent = "Loading product reviews...";
+
+    const { data: reviews, error } = await supabase
+      .from("product_reviews")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      container.textContent =
+        "Could not load reviews: " + error.message;
+      return;
+    }
+
+    if (!reviews || !reviews.length) {
+      container.innerHTML = "<h2>Manage Reviews</h2><p>No reviews found.</p>";
+      return;
+    }
+
+    const productIds = [...new Set(
+      reviews.map(review => review.product_id).filter(Boolean)
+    )];
+
+    const productNames = {};
+
+    if (productIds.length) {
+      const { data: products, error: productsError } = await supabase
+        .from("products")
+        .select("id,name,name_en")
+        .in("id", productIds);
+
+      if (productsError) {
+        console.error("Admin review product lookup error:", productsError);
+      } else {
+        (products || []).forEach(product => {
+          productNames[String(product.id)] =
+            product.name_en || product.name || "Product";
+        });
+      }
+    }
+
+    container.innerHTML = `
+      <h2>Manage Product Reviews</h2>
+
+      <p class="gm-muted">
+        Review and approve or reject customer reviews.
+      </p>
+
+      ${reviews.map(review => {
+        const status = review.moderation_status || "pending";
+        const statusClass = [
+          "pending",
+          "approved",
+          "rejected"
+        ].includes(status) ? status : "pending";
+
+        return `
+          <article class="gm-card gm-review-${statusClass}">
+            <h3>${escapeHTML(productNames[String(review.product_id)] || "Product")}</h3>
+
+            <p>
+              <strong>Buyer:</strong>
+              ${escapeHTML(review.buyer_name || "Verified buyer")}
+            </p>
+
+            <p class="gm-rating">${renderStars(review.rating)}</p>
+
+            <p class="gm-review-text">${escapeHTML(review.comment)}</p>
+
+            <p class="gm-muted">
+              Submitted: ${escapeHTML(formatDate(review.created_at))}
+            </p>
+
+            <p>
+              <strong>Status:</strong>
+              ${escapeHTML(status)}
+            </p>
+
+            <p>
+              <strong>Verified purchase:</strong>
+              ${review.verified_purchase ? "Yes" : "No"}
+            </p>
+
+            ${
+              review.seller_reply
+                ? `
+                  <div class="gm-review">
+                    <strong>Seller reply</strong>
+                    <p class="gm-review-text">${escapeHTML(review.seller_reply)}</p>
+                  </div>
+                `
+                : ""
+            }
+
+            <button data-action="moderate-review"
+                    data-id="${escapeHTML(review.id)}"
+                    data-value="approved"
+                    ${status === "approved" ? "disabled" : ""}>
+              Approve
+            </button>
+
+            <button class="gm-button danger"
+                    data-action="moderate-review"
+                    data-id="${escapeHTML(review.id)}"
+                    data-value="rejected"
+                    ${status === "rejected" ? "disabled" : ""}>
+              Reject
+            </button>
+          </article>
+        `;
+      }).join("")}
+    `;
+  }
+
+  async function moderateProductReview(reviewId, action) {
+    if (!["approved", "rejected"].includes(action)) {
+      showMessage("Invalid review moderation action.", "error");
+      return;
+    }
+
+    const confirmation = action === "approved"
+      ? "Approve this customer review and make it public?"
+      : "Reject this customer review?";
+
+    if (!window.confirm(confirmation)) return;
+
+    const { error } = await supabase.rpc(
+      "gm_admin_moderate_product_review",
+      {
+        p_review_id: reviewId,
+        p_action: action
+      }
+    );
+
+    if (error) {
+      showMessage("Review moderation failed: " + error.message, "error");
+      return;
+    }
+
+    showMessage(
+      action === "approved"
+        ? "Review approved and published."
+        : "Review rejected.",
+      "success"
+    );
+
+    await loadAdminReviews();
+    await loadPublicProducts();
+  }
+
+  // PROFILE AND AUTHENTICATION
 
   async function loadOrCreateProfile(user) {
     const { data: profile, error } = await supabase
@@ -2265,6 +2829,7 @@ const { error } = await supabase
 
     authScreen();
   }
+
   // SELLER SUBSCRIPTION STRIPE CHECKOUT
 
   async function startSellerSubscriptionCheckout() {
@@ -2320,6 +2885,7 @@ const { error } = await supabase
       }
     }
   }
+
   // ACTION HANDLER
 
   async function handleAction(button) {
@@ -2354,9 +2920,11 @@ const { error } = await supabase
       case "logout":
         await signOut();
         break;
+
       case "seller-subscription-payment":
         await startSellerSubscriptionCheckout();
         break;
+
       case "seller-registration":
         await loadSellerDashboard();
         break;
@@ -2394,6 +2962,18 @@ const { error } = await supabase
 
       case "admin-products":
         await loadAdminProducts();
+        break;
+
+      case "admin-reviews":
+        await loadAdminReviews();
+        break;
+
+      case "moderate-review":
+        await moderateProductReview(id, button.dataset.value);
+        break;
+
+      case "toggle-product-reviews":
+        await toggleProductReviews(id);
         break;
 
       case "update-order":
@@ -2469,6 +3049,14 @@ const { error } = await supabase
         case "add-product":
           await addSellerProduct(form);
           break;
+
+        case "product-review":
+          await submitProductReview(form);
+          break;
+
+        case "seller-review-reply":
+          await submitSellerReviewReply(form);
+          break;
       }
     } catch (error) {
       console.error("GLOBAL MARKET form error:", error);
@@ -2502,7 +3090,8 @@ const { error } = await supabase
     }
   });
 
-    // STRIPE PAYMENT RETURN
+  // STRIPE PAYMENT RETURN
+
   async function handleStripeReturn() {
     const params = new URLSearchParams(window.location.search);
 
@@ -2525,6 +3114,7 @@ const { error } = await supabase
     }
 
     // SELLER SUBSCRIPTION RETURN
+
     if (
       sellerSubscription === "success" ||
       sellerSubscription === "cancelled"
@@ -2558,6 +3148,7 @@ const { error } = await supabase
     }
 
     // BUYER ORDER PAYMENT RETURN
+
     if (payment !== "success" && payment !== "cancelled") {
       return;
     }
@@ -2566,8 +3157,6 @@ const { error } = await supabase
       showMessage("Please sign in to view your order.", "error");
       return;
     }
-
-    const PENDING_ORDER_KEY = "global_market_pending_order";
 
     if (payment === "cancelled") {
       showMessage(
@@ -2610,6 +3199,7 @@ const { error } = await supabase
     }
 
     // Wait for the Stripe webhook to confirm payment.
+
     for (let attempt = 0; attempt < 12; attempt++) {
       const { data: order, error } = await supabase
         .from("orders")
@@ -2649,6 +3239,7 @@ const { error } = await supabase
       "info"
     );
   }
+
   // APPLICATION STARTUP
 
   async function startGlobalMarket() {
@@ -2682,7 +3273,7 @@ const { error } = await supabase
     await loadDashboard();
     await handleStripeReturn();
   }
-  
+
   // AUTH STATE LISTENER
 
   supabase.auth.onAuthStateChange((event, session) => {
