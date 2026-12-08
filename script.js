@@ -3239,52 +3239,61 @@
       "info"
     );
   }
-
+let recoveryMode = false;
   // APPLICATION STARTUP
 
-  async function startGlobalMarket() {
-    pageStyles();
+async function startGlobalMarket() {
+  pageStyles();
 
-    const isRecovery =
-      new URLSearchParams(window.location.search).get("type") === "recovery";
+  const { data, error } = await supabase.auth.getSession();
 
-    if (isRecovery) {
-      recoveryScreen();
-      return;
-    }
-
-    const { data, error } = await supabase.auth.getSession();
-
-    if (error) {
-      console.error("Session error:", error);
-      authScreen();
-
-      // Still try to load the public marketplace.
-      await loadPublicProducts();
-      return;
-    }
-
-    currentUser = data.session?.user || null;
-
-    // Load public products for visitors and signed-in users.
+  if (error) {
+    console.error("Session error:", error);
+    authScreen();
     await loadPublicProducts();
-
-    // Then load the correct buyer, seller, admin, or sign-in screen.
-    await loadDashboard();
-    await handleStripeReturn();
+    return;
   }
 
+  currentUser = data.session?.user || null;
+
+  const searchParams = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(
+    window.location.hash.replace(/^#/, "")
+  );
+
+  const isRecovery =
+    recoveryMode ||
+    searchParams.get("type") === "recovery" ||
+    hashParams.get("type") === "recovery";
+
+  if (isRecovery) {
+    recoveryMode = true;
+    recoveryScreen();
+    return;
+  }
+
+  await loadPublicProducts();
+  await loadDashboard();
+  await handleStripeReturn();
+}
   // AUTH STATE LISTENER
 
   supabase.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_OUT") {
-      currentUser = null;
-      currentProfile = null;
-      currentSeller = null;
+  if (event === "PASSWORD_RECOVERY") {
+    recoveryMode = true;
+    currentUser = session?.user || null;
+    recoveryScreen();
+    return;
+  }
 
-      authScreen();
-    }
-  });
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    currentProfile = null;
+    currentSeller = null;
+
+    authScreen();
+  }
+});
 
   // START APPLICATION
 
