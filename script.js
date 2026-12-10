@@ -1506,11 +1506,26 @@
           <label>Category</label>
           <input name="category" required>
 
-          <label>Image URL</label>
-          <input name="image_url" type="url">
+          <label>Upload Product Image</label>
+<input
+  name="image_file"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+>
 
-          <button type="submit" ${active ? "" : "disabled"}>
-            Add Product
+<p class="gm-muted">
+  Supported formats: JPG, PNG, WEBP. Maximum size: 5 MB.
+</p>
+
+<div id="gm-product-image-preview"></div>
+
+<label>Or Image URL (Optional)</label>
+<input name="image_url" type="url"
+       placeholder="https://example.com/image.jpg">
+
+<button type="submit" ${active ? "" : "disabled"}>
+  Add Product
+</button>
           </button>
         </form>
       </section>
@@ -1691,40 +1706,126 @@
     }).join("");
   }
 
-  async function addSellerProduct(form) {
-    if (!subscriptionIsActive(currentSeller)) {
-      showMessage("Your seller subscription is not active.", "error");
-      return;
-    }
+async function addSellerProduct(form) {
+  if (!subscriptionIsActive(currentSeller)) {
+    showMessage("Your seller subscription is not active.", "error");
+    return;
+  }
 
-    const formData = new FormData(form);
+  const formData = new FormData(form);
 
-    const name = String(formData.get("name") || "").trim();
-    const description = String(formData.get("description") || "").trim();
-    const price = Number(formData.get("price_eur"));
-    const stock = Number(formData.get("stock"));
-    const category = String(formData.get("category") || "").trim();
-    const imageUrl = String(formData.get("image_url") || "").trim();
+  const name = String(formData.get("name") || "").trim();
+  const description = String(formData.get("description") || "").trim();
+  const price = Number(formData.get("price_eur"));
+  const stock = Number(formData.get("stock"));
+  const category = String(formData.get("category") || "").trim();
+  const imageUrl = String(formData.get("image_url") || "").trim();
 
-    if (
-      !name ||
-      !category ||
-      !Number.isFinite(price) ||
-      price <= 0 ||
-      !Number.isInteger(stock) ||
-      stock < 0
-    ) {
-      showMessage("Please enter valid product information.", "error");
-      return;
-    }
+  const selectedFile = formData.get("image_file");
 
-    if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+  const imageFile =
+    selectedFile instanceof File && selectedFile.size > 0
+      ? selectedFile
+      : null;
+
+  if (
+    !name ||
+    !category ||
+    !Number.isFinite(price) ||
+    price <= 0 ||
+    !Number.isInteger(stock) ||
+    stock < 0
+  ) {
+    showMessage("Please enter valid product information.", "error");
+    return;
+  }
+
+  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+    showMessage(
+      "Image URL must start with http:// or https://.",
+      "error"
+    );
+    return;
+  }
+
+  const allowedTypes = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  };
+
+  if (imageFile) {
+    if (!allowedTypes[imageFile.type]) {
       showMessage(
-        "Image URL must start with http:// or https://.",
+        "Only JPG, PNG and WEBP images are supported.",
         "error"
       );
       return;
     }
+
+    if (imageFile.size > 5 * 1024 * 1024) {
+      showMessage(
+        "Image size must not exceed 5 MB.",
+        "error"
+      );
+      return;
+    }
+  }
+
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  if (submitButton) {
+    submitButton.disabled = true;
+    submitButton.textContent = "Adding Product...";
+  }
+
+  let uploadedImagePath = null;
+
+  try {
+    let finalImageUrl = imageUrl || null;
+
+    // UPLOAD IMAGE TO SUPABASE STORAGE
+
+    if (imageFile) {
+      showMessage("Uploading product image...", "info");
+
+      const extension = allowedTypes[imageFile.type];
+
+      const filePath =
+        currentUser.id + "/" +
+        Date.now() + "-" +
+        Math.random().toString(36).slice(2) +
+        "." + extension;
+
+      const { data: uploadData, error: uploadError } =
+        await supabase.storage
+          .from("product-images")
+          .upload(filePath, imageFile, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: imageFile.type
+          });
+
+      if (uploadError) {
+        throw new Error(
+          "Image upload failed: " + uploadError.message
+        );
+      }
+
+      uploadedImagePath = uploadData.path;
+
+      const { data: publicUrlData } = supabase.storage
+        .from("product-images")
+        .getPublicUrl(uploadedImagePath);
+
+      finalImageUrl = publicUrlData.publicUrl;
+
+      if (!finalImageUrl) {
+        throw new Error("Could not generate the image URL.");
+      }
+    }
+
+    // SAVE PRODUCT TO DATABASE
 
     const product = {
       seller_id: currentSeller.id,
@@ -1736,7 +1837,7 @@
       price_eur: price,
       stock,
       category,
-      image_url: imageUrl || null,
+      image_url: finalImageUrl,
       weight_kg: 0.5
     };
 
@@ -1745,16 +1846,60 @@
       .insert(product);
 
     if (error) {
-      showMessage("Product could not be added: " + error.message, "error");
-      return;
+      // Remove uploaded image if product insertion fails.
+
+      if (uploadedImagePath) {
+        const { error: cleanupError } = await supabase.storage
+          .from("product-images")
+          .remove([uploadedImagePath]);
+
+        if (cleanupError) {
+          console.error(
+            "Image cleanup error:",
+            cleanupError
+          );
+        }
+      }
+
+      throw new Error(
+        "Product could not be added: " + error.message
+      );
     }
 
-    showMessage("Product submitted for admin approval.", "success");
+    showMessage(
+      "Product submitted for admin approval.",
+      "success"
+    );
 
     form.reset();
-    await loadSellerProducts();
-  }
 
+    const preview = document.getElementById(
+      "gm-product-image-preview"
+    );
+
+    if (preview) {
+      preview.replaceChildren();
+    }
+
+    await loadSellerProducts();
+
+  } catch (error) {
+    console.error("GLOBAL MARKET product upload error:", error);
+
+    showMessage(
+      error.message || "Product could not be added.",
+      "error"
+    );
+
+  } finally {
+    if (submitButton && submitButton.isConnected) {
+      submitButton.disabled = false;
+      submitButton.textContent = "Add Product";
+    }
+  }
+}
+
+  
   // SELLER PRODUCT DELETE
 
   async function deleteSellerProduct(productId) {
@@ -3080,7 +3225,60 @@
         break;
     }
   }
+// PRODUCT IMAGE PREVIEW
 
+app.addEventListener("change", event => {
+  const input = event.target;
+
+  if (!input.matches('input[name="image_file"]')) return;
+
+  const preview = document.getElementById(
+    "gm-product-image-preview"
+  );
+
+  if (!preview) return;
+
+  preview.replaceChildren();
+
+  const file = input.files?.[0];
+
+  if (!file) return;
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    input.value = "";
+    showMessage(
+      "Please select a JPG, PNG or WEBP image.",
+      "error"
+    );
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    input.value = "";
+    showMessage(
+      "Image size must not exceed 5 MB.",
+      "error"
+    );
+    return;
+  }
+
+  const image = document.createElement("img");
+
+  image.src = URL.createObjectURL(file);
+  image.alt = "Product image preview";
+
+  image.style.cssText =
+    "width:100%;max-width:250px;height:180px;" +
+    "object-fit:cover;border-radius:8px;margin:8px 0;";
+
+  preview.appendChild(image);
+});
   // FORM HANDLER
 
   app.addEventListener("submit", async event => {
