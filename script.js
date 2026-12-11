@@ -95,11 +95,26 @@
     return product.name_en || product.name || "Product";
   }
 
-  function getProductImage(product) {
-    const url = product.image_url || "";
-    if (!/^https?:\/\//i.test(url)) return "";
-    return url;
-  }
+ function getProductImages(product) {
+  const images = Array.isArray(product.image_urls)
+    ? product.image_urls
+    : [];
+
+  const urls = images.length
+    ? images
+    : [product.image_url || ""];
+
+  return [...new Set(
+    urls.filter(url =>
+      typeof url === "string" &&
+      /^https?:\/\//i.test(url)
+    )
+  )];
+}
+
+function getProductImage(product) {
+  return getProductImages(product)[0] || "";
+}
 
   function formatDate(value) {
     if (!value) return "Not available";
@@ -194,13 +209,37 @@
         min-width:0;
       }
 
-      .gm-card img {
-        width:100%;
-        height:160px;
-        object-fit:cover;
-        border-radius:8px;
-        background:#f2f5f3;
-      }
+     .gm-product-gallery {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:4px 0 10px;
+}
+
+.gm-product-gallery button {
+  flex:0 0 125px;
+  width:125px;
+  height:125px;
+  padding:0;
+  border:0;
+  background:#f2f5f3;
+  border-radius:8px;
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.gm-product-gallery img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  border-radius:8px;
+  display:block;
+}
+
+.gm-product-gallery button:focus-visible {
+  outline:3px solid #147d62;
+  outline-offset:2px;
+}
 
       .gm-card h3 {
         margin:10px 0 6px;
@@ -572,143 +611,117 @@
     }
   }
 
-  function renderPublicProducts() {
-    const container = document.getElementById("gm-public-products");
-    if (!container) return;
+  
+function renderPublicProducts() {
+  const container = document.getElementById("gm-public-products");
+  if (!container) return;
 
-    const search = (
-      document.getElementById("gm-search")?.value || ""
-    ).trim().toLowerCase();
+  const search = (
+    document.getElementById("gm-search")?.value || ""
+  ).trim().toLowerCase();
 
-    const category =
-      document.getElementById("gm-category-filter")?.value || "";
+  const category =
+    document.getElementById("gm-category-filter")?.value || "";
 
-    const filtered = publicProducts.filter(product => {
-      const name = getProductName(product).toLowerCase();
+  const filtered = publicProducts.filter(product => {
+    const name = getProductName(product).toLowerCase();
 
-      const description = String(
-        product.description_en || product.description || ""
-      ).toLowerCase();
+    const description = String(
+      product.description_en || product.description || ""
+    ).toLowerCase();
 
-      return (
-        (!search || name.includes(search) || description.includes(search)) &&
-        (!category || product.category === category)
-      );
-    });
+    return (
+      (!search || name.includes(search) || description.includes(search)) &&
+      (!category || product.category === category)
+    );
+  });
 
-    if (!filtered.length) {
-      container.innerHTML = "<p>No products found.</p>";
-      return;
-    }
-
-    container.innerHTML = filtered.map(product => {
-      const image = getProductImage(product);
-      const stock = Number(product.stock || 0);
-      const stats = reviewStats[String(product.id)];
-      const average = stats ? Number(stats.average_rating || 0) : 0;
-      const count = stats ? Number(stats.review_count || 0) : 0;
-
-      return `
-        <article class="gm-card">
-          ${
-            image
-              ? `<img src="${escapeHTML(image)}" alt="">`
-              : `<div style="height:160px;background:#f1f5f3;
-                   display:grid;place-items:center">No image</div>`
-          }
-
-          <h3>${escapeHTML(getProductName(product))}</h3>
-          <p>${escapeHTML(
-            product.description_en || product.description || ""
-          )}</p>
-          <p class="gm-muted">
-            Category: ${escapeHTML(product.category || "General")}
-          </p>
-          <p class="gm-price">${money(getPrice(product))}</p>
-          <p class="gm-muted">Stock: ${stock}</p>
-
-          <p>
-            <span class="gm-rating">${renderStars(average)}</span>
-            <br>
-            <span class="gm-muted">
-              ${count ? average.toFixed(1) + " / 5 · " + count + " reviews" : "No reviews yet"}
-            </span>
-          </p>
-
-          <button data-action="toggle-product-reviews"
-                  data-id="${escapeHTML(product.id)}">
-            View Reviews
-          </button>
-
-          <div id="gm-reviews-${escapeHTML(product.id)}" hidden></div>
-
-          <button data-action="add-cart"
-                  data-id="${escapeHTML(product.id)}"
-                  ${stock <= 0 ? "disabled" : ""}>
-            Add to Cart
-          </button>
-        </article>
-      `;
-    }).join("");
+  if (!filtered.length) {
+    container.innerHTML = "<p>No products found.</p>";
+    return;
   }
 
-  async function toggleProductReviews(productId) {
-    const container = document.getElementById("gm-reviews-" + productId);
-    if (!container) return;
+  container.innerHTML = filtered.map(product => {
+    const images = getProductImages(product);
+    const stock = Number(product.stock || 0);
+    const stats = reviewStats[String(product.id)];
+    const average = stats ? Number(stats.average_rating || 0) : 0;
+    const count = stats ? Number(stats.review_count || 0) : 0;
 
-    if (!container.hidden) {
-      container.hidden = true;
-      return;
-    }
-
-    container.hidden = false;
-
-    if (container.dataset.loaded === "true") return;
-
-    container.textContent = "Loading reviews...";
-
-    const { data, error } = await supabase
-      .from("product_reviews")
-      .select("id,buyer_name,rating,comment,created_at,seller_reply,seller_replied_at")
-      .eq("product_id", productId)
-      .eq("is_visible", true)
-      .eq("moderation_status", "approved")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      container.textContent = "Could not load reviews: " + error.message;
-      return;
-    }
-
-    if (!data || !data.length) {
-      container.innerHTML = "<p class='gm-muted'>No approved reviews yet.</p>";
-      container.dataset.loaded = "true";
-      return;
-    }
-
-    container.innerHTML = data.map(review => `
-      <div class="gm-review">
-        <strong>${escapeHTML(review.buyer_name || "Verified buyer")}</strong>
-        <div class="gm-rating">${renderStars(review.rating)}</div>
-        <p class="gm-review-text">${escapeHTML(review.comment)}</p>
-        <p class="gm-muted">${escapeHTML(formatDate(review.created_at))}</p>
+    return `
+      <article class="gm-card">
 
         ${
-          review.seller_reply
+          images.length
             ? `
-              <div class="gm-review">
-                <strong>Seller reply</strong>
-                <p class="gm-review-text">${escapeHTML(review.seller_reply)}</p>
-                <p class="gm-muted">${escapeHTML(formatDate(review.seller_replied_at))}</p>
+              <div class="gm-product-gallery">
+                ${images.map((image, index) => `
+                  <button
+                    type="button"
+                    data-action="view-product-image"
+                    data-url="${escapeHTML(image)}"
+                    aria-label="Enlarge product image ${index + 1}"
+                  >
+                    <img
+                      src="${escapeHTML(image)}"
+                      alt="${escapeHTML(getProductName(product))}"
+                      loading="lazy"
+                    >
+                  </button>
+                `).join("")}
               </div>
             `
-            : ""
+            : `
+              <div style="height:160px;background:#f1f5f3;
+                display:grid;place-items:center">
+                No image
+              </div>
+            `
         }
-      </div>
-    `).join("");
 
-    container.dataset.loaded = "true";
-  }
+        <h3>${escapeHTML(getProductName(product))}</h3>
+
+        <p>${escapeHTML(
+          product.description_en || product.description || ""
+        )}</p>
+
+        <p class="gm-muted">
+          Category: ${escapeHTML(product.category || "General")}
+        </p>
+
+        <p class="gm-price">${money(getPrice(product))}</p>
+
+        <p class="gm-muted">Stock: ${stock}</p>
+
+        <p>
+          <span class="gm-rating">${renderStars(average)}</span>
+          <br>
+          <span class="gm-muted">
+            ${
+              count
+                ? average.toFixed(1) + " / 5 · " + count + " reviews"
+                : "No reviews yet"
+            }
+          </span>
+        </p>
+
+        <button data-action="toggle-product-reviews"
+                data-id="${escapeHTML(product.id)}">
+          View Reviews
+        </button>
+
+        <div id="gm-reviews-${escapeHTML(product.id)}" hidden></div>
+
+        <button data-action="add-cart"
+                data-id="${escapeHTML(product.id)}"
+                ${stock <= 0 ? "disabled" : ""}>
+          Add to Cart
+        </button>
+
+      </article>
+    `;
+  }).join("");
+}
 
   // SHOPPING CART
 
@@ -3192,6 +3205,13 @@ async function addSellerProduct(form) {
       case "toggle-product-reviews":
         await toggleProductReviews(id);
         break;
+        case "view-product-image":
+  openProductImage(button.dataset.url);
+  break;
+
+case "close-product-image":
+  closeProductImage();
+  break;
 
       case "update-order":
         await updateOrderStatus(id);
@@ -3225,6 +3245,73 @@ async function addSellerProduct(form) {
         break;
     }
   }
+  
+function openProductImage(url) {
+  if (
+    typeof url !== "string" ||
+    !/^https?:\/\//i.test(url)
+  ) {
+    return;
+  }
+
+  closeProductImage();
+
+  const overlay = document.createElement("div");
+  overlay.id = "gm-image-lightbox";
+
+  overlay.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    background:rgba(0,0,0,0.92);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  `;
+
+  overlay.innerHTML = `
+    <button
+      type="button"
+      data-action="close-product-image"
+      aria-label="Close image"
+      style="
+        position:absolute;
+        top:15px;
+        right:15px;
+        font-size:30px;
+        color:white;
+        background:transparent;
+        border:0;
+        cursor:pointer;
+      "
+    >×</button>
+
+    <img
+      src="${escapeHTML(url)}"
+      alt="Enlarged product image"
+      style="
+        max-width:100%;
+        max-height:90vh;
+        object-fit:contain;
+        border-radius:8px;
+      "
+    >
+  `;
+
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) {
+      closeProductImage();
+    }
+  });
+
+  document.body.appendChild(overlay);
+}
+
+function closeProductImage() {
+  document.getElementById("gm-image-lightbox")?.remove();
+}
+
 // PRODUCT IMAGE PREVIEW
 
 app.addEventListener("change", event => {
