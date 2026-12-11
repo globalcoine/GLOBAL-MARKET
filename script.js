@@ -547,18 +547,17 @@ function getProductImage(product) {
           <option value="">All Categories</option>
         </select>
 
-        <div id="gm-public-products" class="gm-grid">
-          Loading products...
-        </div>
-      </section>
-
-      <section class="gm-panel" id="gm-cart-panel">
+ <section class="gm-panel" id="gm-cart-panel">
         <h2>Shopping Cart</h2>
         <div id="gm-cart-items"></div>
 
         <div class="gm-row">
           <strong id="gm-cart-total">Total: €0.00</strong>
           <button data-action="checkout">Place Order</button>
+        </div>
+      </section>
+        <div id="gm-public-products" class="gm-grid">
+          Loading products...
         </div>
       </section>
 
