@@ -209,11 +209,55 @@ function getProductImage(product) {
         min-width:0;
       }
 
-     .gm-product-gallery {
+   .gm-product-gallery-view {
+  width:100%;
+  margin:10px 0;
+}
+
+.gm-main-product-image {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:280px;
+  padding:8px;
+  background:#f7f9f8;
+  border:1px solid #e1e8e4;
+  border-radius:10px;
+  cursor:zoom-in;
+}
+
+.gm-main-product-image img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+}
+
+.gm-product-thumbnails {
   display:flex;
   gap:8px;
   overflow-x:auto;
-  padding:4px 0 10px;
+  padding:8px 0;
+}
+
+.gm-product-thumbnails button {
+  flex:0 0 75px;
+  width:75px;
+  height:75px;
+  padding:3px;
+  border:1px solid #d1d5db;
+  border-radius:8px;
+  background:#fff;
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.gm-product-thumbnails img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
 }
 
 .gm-product-gallery button {
@@ -651,33 +695,57 @@ function renderPublicProducts() {
     return `
       <article class="gm-card">
 
+${
+  images.length
+    ? `
+      <div class="gm-product-gallery-view">
+
+        <button
+          type="button"
+          class="gm-main-product-image"
+          data-action="view-product-image"
+          data-url="${escapeHTML(images[0])}"
+          aria-label="View product image full screen"
+        >
+          <img
+            src="${escapeHTML(images[0])}"
+            alt="${escapeHTML(getProductName(product))}"
+            loading="lazy"
+          >
+        </button>
+
         ${
-          images.length
+          images.length > 1
             ? `
-              <div class="gm-product-gallery">
+              <div class="gm-product-thumbnails">
                 ${images.map((image, index) => `
                   <button
                     type="button"
-                    data-action="view-product-image"
+                    data-action="select-product-image"
                     data-url="${escapeHTML(image)}"
-                    aria-label="Enlarge product image ${index + 1}"
+                    aria-label="Select product image ${index + 1}"
                   >
                     <img
                       src="${escapeHTML(image)}"
-                      alt="${escapeHTML(getProductName(product))}"
+                      alt="Product image ${index + 1}"
                       loading="lazy"
                     >
                   </button>
                 `).join("")}
               </div>
             `
-            : `
-              <div style="height:160px;background:#f1f5f3;
-                display:grid;place-items:center">
-                No image
-              </div>
-            `
+            : ""
         }
+
+      </div>
+    `
+    : `
+      <div style="height:160px;background:#f1f5f3;
+        display:grid;place-items:center">
+        No image
+      </div>
+    `
+}
 
         <h3>${escapeHTML(getProductName(product))}</h3>
 
@@ -3208,8 +3276,14 @@ async function addSellerProduct(form) {
       case "toggle-product-reviews":
         await toggleProductReviews(id);
         break;
-        case "view-product-image":
+        
+
+case "view-product-image":
   openProductImage(button.dataset.url);
+  break;
+
+case "select-product-image":
+  selectProductImage(button);
   break;
 
 case "close-product-image":
@@ -3249,6 +3323,31 @@ case "close-product-image":
     }
   }
   
+function selectProductImage(button) {
+  const url = button.dataset.url;
+
+  if (
+    typeof url !== "string" ||
+    !/^https?:\/\//i.test(url)
+  ) {
+    return;
+  }
+
+  const gallery = button.closest(".gm-product-gallery-view");
+  if (!gallery) return;
+
+  const mainButton = gallery.querySelector(
+    ".gm-main-product-image"
+  );
+
+  const mainImage = mainButton?.querySelector("img");
+
+  if (!mainButton || !mainImage) return;
+
+  mainImage.src = url;
+  mainButton.dataset.url = url;
+}
+
 function openProductImage(url) {
   if (
     typeof url !== "string" ||
