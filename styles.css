@@ -404,12 +404,16 @@ h3 {
   box-shadow: var(--shadow);
 }
 
+
 .product-card img {
+  display: block;
   width: 100%;
-  height: 220px;
-  object-fit: cover;
-  background: var(--mint);
+  height: 240px;
+  object-fit: contain;
+  object-position: center;
+  background: #ffffff;
 }
+
 
 .product-card h3,
 .product-card h4 {
