@@ -1520,14 +1520,17 @@ function renderPublicProducts() {
           <input name="category" required>
 
           <label>Upload Product Image</label>
+<label>Upload Product Images (Multiple)</label>
 <input
   name="image_file"
   type="file"
   accept="image/jpeg,image/png,image/webp"
+  multiple
 >
-
 <p class="gm-muted">
-  Supported formats: JPG, PNG, WEBP. Maximum size: 5 MB.
+  You can upload up to 5 images.
+  Supported formats: JPG, PNG, WEBP.
+  Maximum size: 5 MB per image.
 </p>
 
 <div id="gm-product-image-preview"></div>
