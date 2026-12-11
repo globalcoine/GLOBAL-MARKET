@@ -872,7 +872,8 @@ ${
       0
     );
   }
-
+// FLOATING SHOPPING CART STATE
+let gmCartOpen = false;
   function renderCart() {
     const container = document.getElementById("gm-cart-items");
     const totalElement = document.getElementById("gm-cart-total");
