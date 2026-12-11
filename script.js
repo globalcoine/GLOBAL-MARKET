@@ -1790,6 +1790,7 @@ ${
     }).join("");
   }
 
+
 async function addSellerProduct(form) {
   if (!subscriptionIsActive(currentSeller)) {
     showMessage("Your seller subscription is not active.", "error");
@@ -1805,12 +1806,9 @@ async function addSellerProduct(form) {
   const category = String(formData.get("category") || "").trim();
   const imageUrl = String(formData.get("image_url") || "").trim();
 
-  const selectedFile = formData.get("image_file");
-
-  const imageFile =
-    selectedFile instanceof File && selectedFile.size > 0
-      ? selectedFile
-      : null;
+  const imageFiles = formData
+    .getAll("image_file")
+    .filter(file => file instanceof File && file.size > 0);
 
   if (
     !name ||
@@ -1821,6 +1819,11 @@ async function addSellerProduct(form) {
     stock < 0
   ) {
     showMessage("Please enter valid product information.", "error");
+    return;
+  }
+
+  if (imageFiles.length > 5) {
+    showMessage("You can upload a maximum of 5 images.", "error");
     return;
   }
 
@@ -1838,8 +1841,8 @@ async function addSellerProduct(form) {
     "image/webp": "webp"
   };
 
-  if (imageFile) {
-    if (!allowedTypes[imageFile.type]) {
+  for (const file of imageFiles) {
+    if (!allowedTypes[file.type]) {
       showMessage(
         "Only JPG, PNG and WEBP images are supported.",
         "error"
@@ -1847,9 +1850,9 @@ async function addSellerProduct(form) {
       return;
     }
 
-    if (imageFile.size > 5 * 1024 * 1024) {
+    if (file.size > 5 * 1024 * 1024) {
       showMessage(
-        "Image size must not exceed 5 MB.",
+        "Each image must not exceed 5 MB.",
         "error"
       );
       return;
@@ -1863,50 +1866,61 @@ async function addSellerProduct(form) {
     submitButton.textContent = "Adding Product...";
   }
 
-  let uploadedImagePath = null;
+  const uploadedImagePaths = [];
 
   try {
-    let finalImageUrl = imageUrl || null;
+    const finalImageUrls = [];
 
-    // UPLOAD IMAGE TO SUPABASE STORAGE
+    // UPLOAD MULTIPLE IMAGES TO SUPABASE STORAGE
 
-    if (imageFile) {
-      showMessage("Uploading product image...", "info");
+    if (imageFiles.length > 0) {
+      for (let i = 0; i < imageFiles.length; i++) {
+        const imageFile = imageFiles[i];
 
-      const extension = allowedTypes[imageFile.type];
-
-      const filePath =
-        currentUser.id + "/" +
-        Date.now() + "-" +
-        Math.random().toString(36).slice(2) +
-        "." + extension;
-
-      const { data: uploadData, error: uploadError } =
-        await supabase.storage
-          .from("product-images")
-          .upload(filePath, imageFile, {
-            cacheControl: "3600",
-            upsert: false,
-            contentType: imageFile.type
-          });
-
-      if (uploadError) {
-        throw new Error(
-          "Image upload failed: " + uploadError.message
+        showMessage(
+          `Uploading image ${i + 1} of ${imageFiles.length}...`,
+          "info"
         );
+
+        const extension = allowedTypes[imageFile.type];
+
+        const filePath =
+          currentUser.id + "/" +
+          Date.now() + "-" +
+          Math.random().toString(36).slice(2) +
+          "." + extension;
+
+        const { data: uploadData, error: uploadError } =
+          await supabase.storage
+            .from("product-images")
+            .upload(filePath, imageFile, {
+              cacheControl: "3600",
+              upsert: false,
+              contentType: imageFile.type
+            });
+
+        if (uploadError) {
+          throw new Error(
+            "Image upload failed: " + uploadError.message
+          );
+        }
+
+        uploadedImagePaths.push(uploadData.path);
+
+        const { data: publicUrlData } = supabase.storage
+          .from("product-images")
+          .getPublicUrl(uploadData.path);
+
+        const publicUrl = publicUrlData?.publicUrl;
+
+        if (!publicUrl) {
+          throw new Error("Could not generate an image URL.");
+        }
+
+        finalImageUrls.push(publicUrl);
       }
-
-      uploadedImagePath = uploadData.path;
-
-      const { data: publicUrlData } = supabase.storage
-        .from("product-images")
-        .getPublicUrl(uploadedImagePath);
-
-      finalImageUrl = publicUrlData.publicUrl;
-
-      if (!finalImageUrl) {
-        throw new Error("Could not generate the image URL.");
-      }
+    } else if (imageUrl) {
+      finalImageUrls.push(imageUrl);
     }
 
     // SAVE PRODUCT TO DATABASE
@@ -1921,7 +1935,8 @@ async function addSellerProduct(form) {
       price_eur: price,
       stock,
       category,
-      image_url: finalImageUrl,
+      image_url: finalImageUrls[0] || null,
+      image_urls: finalImageUrls,
       weight_kg: 0.5
     };
 
@@ -1930,21 +1945,6 @@ async function addSellerProduct(form) {
       .insert(product);
 
     if (error) {
-      // Remove uploaded image if product insertion fails.
-
-      if (uploadedImagePath) {
-        const { error: cleanupError } = await supabase.storage
-          .from("product-images")
-          .remove([uploadedImagePath]);
-
-        if (cleanupError) {
-          console.error(
-            "Image cleanup error:",
-            cleanupError
-          );
-        }
-      }
-
       throw new Error(
         "Product could not be added: " + error.message
       );
@@ -1969,6 +1969,21 @@ async function addSellerProduct(form) {
 
   } catch (error) {
     console.error("GLOBAL MARKET product upload error:", error);
+
+    // CLEANUP UPLOADED IMAGES IF SOMETHING FAILS
+
+    if (uploadedImagePaths.length > 0) {
+      const { error: cleanupError } = await supabase.storage
+        .from("product-images")
+        .remove(uploadedImagePaths);
+
+      if (cleanupError) {
+        console.error(
+          "Image cleanup error:",
+          cleanupError
+        );
+      }
+    }
 
     showMessage(
       error.message || "Product could not be added.",
