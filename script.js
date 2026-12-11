@@ -547,15 +547,43 @@ function getProductImage(product) {
           <option value="">All Categories</option>
         </select>
 
- <section class="gm-panel" id="gm-cart-panel">
-        <h2>Shopping Cart</h2>
-        <div id="gm-cart-items"></div>
 
-        <div class="gm-row">
-          <strong id="gm-cart-total">Total: €0.00</strong>
-          <button data-action="checkout">Place Order</button>
-        </div>
-      </section>
+<div id="gm-cart-panel" style="
+  display:none;
+  position:fixed;
+  right:18px;
+  bottom:96px;
+  z-index:9989;
+  width: min(360px, calc(100vw - 36px));
+  max-height:70vh;
+  overflow-y:auto;
+  background:white;
+  color:#222;
+  padding:18px;
+  border-radius:14px;
+  box-shadow:0 6px 25px rgba(0,0,0,.25);
+">
+  <div style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:15px;
+  ">
+    <h2 style="margin:0;">Shopping Cart</h2>
+    <button type="button" data-action="close-cart"
+      style="font-size:22px;border:0;background:none;cursor:pointer;">
+      ×
+    </button>
+  </div>
+
+  <div id="gm-cart-items"></div>
+
+  <div class="gm-row">
+    <strong id="gm-cart-total">Total: €0.00</strong>
+    <button data-action="checkout">Place Order</button>
+  </div>
+</div>
+
         <div id="gm-public-products" class="gm-grid">
           Loading products...
         </div>
@@ -568,10 +596,11 @@ function getProductImage(product) {
     `;
 
     attachBuyerSearch();
-    renderCart();
-    loadMyOrders();
-    loadPublicProducts();
-  }
+renderCart();
+renderFloatingCartButton();
+loadMyOrders();
+loadPublicProducts();
+}
 
   // PUBLIC MARKETPLACE SEARCH
 
@@ -813,6 +842,7 @@ ${
     cart[productId] = currentQuantity + 1;
     saveCart();
     renderCart();
+renderFloatingCartButton();
     showMessage("Product added to cart.", "success");
   }
 
@@ -838,14 +868,16 @@ ${
 
     saveCart();
     renderCart();
+renderFloatingCartButton();
   }
 
-  function removeFromCart(productId) {
-    delete cart[productId];
-    saveCart();
-    renderCart();
-    showMessage("Product removed from cart.", "success");
-  }
+ function removeFromCart(productId) {
+  delete cart[productId];
+  saveCart();
+  renderCart();
+  renderFloatingCartButton();
+  showMessage("Product removed from cart.", "success");
+}
 
   function getCartItems() {
     return Object.entries(cart)
@@ -959,11 +991,19 @@ function renderFloatingCartButton() {
 
     button.addEventListener("click", () => {
       gmCartOpen = !gmCartOpen;
+
+      const panel = document.getElementById("gm-cart-panel");
+
+      if (panel) {
+        panel.style.display = gmCartOpen ? "block" : "none";
+      }
+
       renderCart();
     });
 
     document.body.appendChild(button);
   }
+
 
   const count = getCartItems().reduce(
     (total, item) => total + item.quantity,
@@ -3292,7 +3332,17 @@ async function addSellerProduct(form) {
       case "checkout":
         checkout();
         break;
+      case "close-cart": {
+        gmCartOpen = false;
 
+        const panel = document.getElementById("gm-cart-panel");
+
+        if (panel) {
+          panel.style.display = "none";
+        }
+
+        break;
+      }
       case "cancel-checkout":
         cancelCheckout();
         break;
