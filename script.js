@@ -3363,12 +3363,43 @@ function selectProductImage(button) {
   mainButton.dataset.url = url;
 }
 
+
+let gmLightboxImages = [];
+let gmLightboxIndex = 0;
+
 function openProductImage(url) {
   if (
     typeof url !== "string" ||
     !/^https?:\/\//i.test(url)
   ) {
     return;
+  }
+
+  const gallery = document.querySelector(
+    ".gm-product-gallery-view"
+  );
+
+  const images = gallery
+    ? Array.from(gallery.querySelectorAll(".gm-product-thumbnails img"))
+        .map(img => img.closest("button")?.dataset.url)
+        .filter(src => typeof src === "string" && /^https?:\/\//i.test(src))
+    : [];
+
+  const mainButton = gallery?.querySelector(".gm-main-product-image");
+  const mainUrl = mainButton?.dataset.url || url;
+
+  gmLightboxImages = [...new Set(
+    [mainUrl, ...images].filter(Boolean)
+  )];
+
+  gmLightboxIndex = Math.max(
+    0,
+    gmLightboxImages.indexOf(url)
+  );
+
+  if (!gmLightboxImages.length) {
+    gmLightboxImages = [url];
+    gmLightboxIndex = 0;
   }
 
   closeProductImage();
@@ -3380,23 +3411,23 @@ function openProductImage(url) {
     position:fixed;
     inset:0;
     z-index:99999;
-    background:rgba(0,0,0,0.92);
+    background:rgba(0,0,0,0.94);
     display:flex;
     align-items:center;
     justify-content:center;
-    padding:20px;
+    padding:55px 20px;
   `;
 
   overlay.innerHTML = `
     <button
       type="button"
-      data-action="close-product-image"
+      data-lightbox="close"
       aria-label="Close image"
       style="
         position:absolute;
         top:15px;
         right:15px;
-        font-size:30px;
+        font-size:32px;
         color:white;
         background:transparent;
         border:0;
@@ -3404,29 +3435,124 @@ function openProductImage(url) {
       "
     >×</button>
 
+    <button
+      type="button"
+      data-lightbox="previous"
+      aria-label="Previous image"
+      style="
+        position:absolute;
+        left:12px;
+        top:50%;
+        transform:translateY(-50%);
+        font-size:38px;
+        color:white;
+        background:rgba(255,255,255,0.15);
+        border:0;
+        border-radius:50%;
+        width:48px;
+        height:48px;
+        cursor:pointer;
+      "
+    >‹</button>
+
     <img
-      src="${escapeHTML(url)}"
+      id="gm-lightbox-image"
       alt="Enlarged product image"
       style="
         max-width:100%;
-        max-height:90vh;
+        max-height:85vh;
         object-fit:contain;
         border-radius:8px;
       "
     >
+
+    <button
+      type="button"
+      data-lightbox="next"
+      aria-label="Next image"
+      style="
+        position:absolute;
+        right:12px;
+        top:50%;
+        transform:translateY(-50%);
+        font-size:38px;
+        color:white;
+        background:rgba(255,255,255,0.15);
+        border:0;
+        border-radius:50%;
+        width:48px;
+        height:48px;
+        cursor:pointer;
+      "
+    >›</button>
+
+    <div
+      id="gm-lightbox-counter"
+      style="
+        position:absolute;
+        bottom:18px;
+        color:white;
+        font-size:14px;
+      "
+    ></div>
   `;
 
+  document.body.appendChild(overlay);
+
+  function updateLightboxImage() {
+    const image = document.getElementById("gm-lightbox-image");
+    const counter = document.getElementById("gm-lightbox-counter");
+
+    if (!image || !counter) return;
+
+    image.src = gmLightboxImages[gmLightboxIndex];
+
+    counter.textContent =
+      `${gmLightboxIndex + 1} / ${gmLightboxImages.length}`;
+
+    const previous = overlay.querySelector('[data-lightbox="previous"]');
+    const next = overlay.querySelector('[data-lightbox="next"]');
+
+    const multiple = gmLightboxImages.length > 1;
+
+    previous.style.display = multiple ? "block" : "none";
+    next.style.display = multiple ? "block" : "none";
+  }
+
   overlay.addEventListener("click", event => {
+    const action = event.target.closest("[data-lightbox]")?.dataset.lightbox;
+
+    if (action === "close") {
+      closeProductImage();
+    }
+
+    if (action === "previous") {
+      gmLightboxIndex =
+        (gmLightboxIndex - 1 + gmLightboxImages.length) %
+        gmLightboxImages.length;
+
+      updateLightboxImage();
+    }
+
+    if (action === "next") {
+      gmLightboxIndex =
+        (gmLightboxIndex + 1) % gmLightboxImages.length;
+
+      updateLightboxImage();
+    }
+
     if (event.target === overlay) {
       closeProductImage();
     }
   });
 
-  document.body.appendChild(overlay);
+  updateLightboxImage();
 }
 
 function closeProductImage() {
   document.getElementById("gm-image-lightbox")?.remove();
+  gmLightboxImages = [];
+  gmLightboxIndex = 0;
 }
 
 // PRODUCT IMAGE PREVIEW
