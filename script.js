@@ -3378,9 +3378,9 @@ function openProductImage(url, sourceButton) {
   // Close the old viewer before setting new image data.
   document.getElementById("gm-image-lightbox")?.remove();
 
-  const gallery = sourceButton?.closest(
-    ".gm-product-gallery-view"
-  );
+  const gallery =
+  sourceButton?.closest(".gm-product-gallery-view") ||
+  document.querySelector(".gm-product-gallery-view");
 
   const mainButton = gallery?.querySelector(
     ".gm-main-product-image"
