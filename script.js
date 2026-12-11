@@ -3367,7 +3367,7 @@ function selectProductImage(button) {
 let gmLightboxImages = [];
 let gmLightboxIndex = 0;
 
-function openProductImage(url) {
+function openProductImage(url, sourceButton) {
   if (
     typeof url !== "string" ||
     !/^https?:\/\//i.test(url)
@@ -3375,34 +3375,41 @@ function openProductImage(url) {
     return;
   }
 
-  const gallery = document.querySelector(
+  // Close the old viewer before setting new image data.
+  document.getElementById("gm-image-lightbox")?.remove();
+
+  const gallery = sourceButton?.closest(
     ".gm-product-gallery-view"
   );
 
-  const images = gallery
-    ? Array.from(gallery.querySelectorAll(".gm-product-thumbnails img"))
-        .map(img => img.closest("button")?.dataset.url)
-        .filter(src => typeof src === "string" && /^https?:\/\//i.test(src))
-    : [];
-
-  const mainButton = gallery?.querySelector(".gm-main-product-image");
-  const mainUrl = mainButton?.dataset.url || url;
-
-  gmLightboxImages = [...new Set(
-    [mainUrl, ...images].filter(Boolean)
-  )];
-
-  gmLightboxIndex = Math.max(
-    0,
-    gmLightboxImages.indexOf(url)
+  const mainButton = gallery?.querySelector(
+    ".gm-main-product-image"
   );
 
-  if (!gmLightboxImages.length) {
-    gmLightboxImages = [url];
+  const mainUrl = mainButton?.dataset.url || url;
+
+  const thumbnailUrls = gallery
+    ? Array.from(
+        gallery.querySelectorAll(".gm-product-thumbnails button")
+      )
+        .map(button => button.dataset.url)
+        .filter(src =>
+          typeof src === "string" &&
+          /^https?:\/\//i.test(src)
+        )
+    : [];
+
+  gmLightboxImages = [...new Set(
+    thumbnailUrls.length
+      ? thumbnailUrls
+      : [mainUrl || url]
+  )];
+
+  gmLightboxIndex = gmLightboxImages.indexOf(url);
+
+  if (gmLightboxIndex < 0) {
     gmLightboxIndex = 0;
   }
-
-  closeProductImage();
 
   const overlay = document.createElement("div");
   overlay.id = "gm-image-lightbox";
@@ -3500,18 +3507,23 @@ function openProductImage(url) {
   document.body.appendChild(overlay);
 
   function updateLightboxImage() {
-    const image = document.getElementById("gm-lightbox-image");
-    const counter = document.getElementById("gm-lightbox-counter");
+    const image = overlay.querySelector("#gm-lightbox-image");
+    const counter = overlay.querySelector("#gm-lightbox-counter");
 
-    if (!image || !counter) return;
+    if (!image || !counter || !gmLightboxImages.length) return;
 
     image.src = gmLightboxImages[gmLightboxIndex];
 
     counter.textContent =
       `${gmLightboxIndex + 1} / ${gmLightboxImages.length}`;
 
-    const previous = overlay.querySelector('[data-lightbox="previous"]');
-    const next = overlay.querySelector('[data-lightbox="next"]');
+    const previous = overlay.querySelector(
+      '[data-lightbox="previous"]'
+    );
+
+    const next = overlay.querySelector(
+      '[data-lightbox="next"]'
+    );
 
     const multiple = gmLightboxImages.length > 1;
 
@@ -3520,7 +3532,9 @@ function openProductImage(url) {
   }
 
   overlay.addEventListener("click", event => {
-    const action = event.target.closest("[data-lightbox]")?.dataset.lightbox;
+    const action = event.target.closest(
+      "[data-lightbox]"
+    )?.dataset.lightbox;
 
     if (action === "close") {
       closeProductImage();
@@ -3554,6 +3568,7 @@ function closeProductImage() {
   gmLightboxImages = [];
   gmLightboxIndex = 0;
 }
+
 
 // PRODUCT IMAGE PREVIEW
 
