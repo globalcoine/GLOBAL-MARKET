@@ -747,6 +747,8 @@ ${
     `
 }
 
+            <p class="gm-price">${money(getPrice(product))}</p>
+
         <h3>${escapeHTML(getProductName(product))}</h3>
 
         <p>${escapeHTML(
@@ -757,11 +759,9 @@ ${
           Category: ${escapeHTML(product.category || "General")}
         </p>
 
-        <p class="gm-price">${money(getPrice(product))}</p>
-
         <p class="gm-muted">Stock: ${stock}</p>
 
-        <p>
+        <p>    
           <span class="gm-rating">${renderStars(average)}</span>
           <br>
           <span class="gm-muted">
