@@ -913,7 +913,71 @@ let gmCartOpen = false;
 
     totalElement.textContent = "Total: " + money(calculateCartTotal());
   }
+// FLOATING SHOPPING CART BUTTON
+function renderFloatingCartButton() {
+  let button = document.getElementById("gm-floating-cart");
 
+  if (!button) {
+    button = document.createElement("button");
+    button.id = "gm-floating-cart";
+    button.type = "button";
+    button.setAttribute("aria-label", "Open shopping cart");
+
+    button.style.cssText = `
+      position:fixed;
+      right:18px;
+      bottom:22px;
+      z-index:9990;
+      width:62px;
+      height:62px;
+      border:0;
+      border-radius:50%;
+      background:#147d62;
+      color:white;
+      font-size:27px;
+      box-shadow:0 4px 14px rgba(0,0,0,.25);
+      cursor:pointer;
+    `;
+
+    button.innerHTML = `
+      🛒
+      <span id="gm-floating-cart-count"
+        style="
+          position:absolute;
+          top:-4px;
+          right:-4px;
+          background:#e53935;
+          color:white;
+          border-radius:50%;
+          min-width:21px;
+          height:21px;
+          font-size:12px;
+          display:grid;
+          place-items:center;
+        ">0</span>
+    `;
+
+    button.addEventListener("click", () => {
+      gmCartOpen = !gmCartOpen;
+      renderCart();
+    });
+
+    document.body.appendChild(button);
+  }
+
+  const count = getCartItems().reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  const countElement = button.querySelector(
+    "#gm-floating-cart-count"
+  );
+
+  if (countElement) {
+    countElement.textContent = count;
+  }
+}
   // CHECKOUT
 
   function checkout() {
