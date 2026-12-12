@@ -3195,51 +3195,56 @@ async function addSellerProduct(form) {
     currentProfile = newProfile;
     return newProfile;
   }
+  
+async function loadDashboard() {
+  if (!currentUser) {
+    document.body.classList.remove("gm-account-active");
 
-  async function loadDashboard() {
-    if (!currentUser) {
-      currentProfile = null;
+    currentProfile = null;
+    currentSeller = null;
+    authScreen();
+    return;
+  }
+
+  document.body.classList.add("gm-account-active");
+
+  try {
+    const profile = await loadOrCreateProfile(currentUser);
+
+    if (profile.role === "admin") {
       currentSeller = null;
-      authScreen();
+      await adminScreen();
+      await loadAdminOrders();
       return;
     }
 
-    try {
-      const profile = await loadOrCreateProfile(currentUser);
+    const { data: seller, error: sellerError } = await supabase
+      .from("sellers")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
 
-      if (profile.role === "admin") {
-        currentSeller = null;
-        await adminScreen();
-        await loadAdminOrders();
-        return;
-      }
+    if (sellerError) throw sellerError;
 
-      const { data: seller, error: sellerError } = await supabase
-        .from("sellers")
-        .select("*")
-        .eq("user_id", currentUser.id)
-        .maybeSingle();
-
-      if (sellerError) throw sellerError;
-
-      if (seller) {
-        currentSeller = seller;
-        sellerScreen();
-        return;
-      }
-
-      currentSeller = null;
-      buyerScreen();
-
-    } catch (error) {
-      console.error("Dashboard error:", error);
-
-      showMessage(
-        error.message || "Could not load dashboard.",
-        "error"
-      );
+    if (seller) {
+      currentSeller = seller;
+      sellerScreen();
+      return;
     }
+
+    currentSeller = null;
+    buyerScreen();
+
+  } catch (error) {
+    console.error("Dashboard error:", error);
+
+    showMessage(
+      error.message || "Could not load dashboard.",
+      "error"
+    );
   }
+}
+
 
   async function signIn(form) {
     const formData = new FormData(form);
