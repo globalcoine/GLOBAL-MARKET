@@ -582,9 +582,24 @@ function header(title = "GLOBAL MARKET") {
       <section class="gm-panel">
         <h2>Explore Marketplace</h2>
 
-        <label for="gm-search">Search products</label>
-        <input id="gm-search" type="search"
-               placeholder="Search by product name or description...">
+<label for="gm-search">Search products</label>
+
+<div class="gm-row" style="gap:10px;">
+  <input
+    id="gm-search"
+    type="search"
+    placeholder="Search by product name or description..."
+    style="flex:1;min-width:0;"
+  >
+
+  <button
+    type="button"
+    data-action="search-products"
+    class="gm-button"
+  >
+    Search
+  </button>
+</div>
 
         <label for="gm-category-filter">Filter by category</label>
         <select id="gm-category-filter">
