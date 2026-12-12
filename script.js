@@ -1810,6 +1810,7 @@ function renderFloatingCartButton() {
       </section>
     `;
 
+    renderFloatingCartButton();
     renderCart();
     loadMyOrders();
     loadSellerProducts();
