@@ -945,11 +945,7 @@ let gmCartOpen = false;
 
     totalElement.textContent = "Total: " + money(calculateCartTotal());
   }
-
-
-// FLOATING SHOPPING CART BUTTON
-let gmCartOpen = false;
-
+  
 function renderFloatingCartButton() {
   let button = document.getElementById("gm-floating-cart");
   const panel = document.getElementById("gm-cart-panel");
