@@ -129,13 +129,17 @@ function getProductImage(product) {
   }
 
   function subscriptionIsActive(seller) {
-    if (!seller) return false;
+  if (!seller) return false;
 
-    return seller.is_approved === true &&
-      seller.subscription_status === "active" &&
-      seller.subscription_expires_at &&
-      new Date(seller.subscription_expires_at).getTime() > Date.now();
-  }
+  const expiresAt = seller.subscription_expires_at;
+
+  return (
+    seller.is_approved === true &&
+    seller.subscription_status === "active" &&
+    !!expiresAt &&
+    new Date(expiresAt).getTime() > Date.now()
+  );
+}
 
   function renderStars(rating) {
     const value = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
