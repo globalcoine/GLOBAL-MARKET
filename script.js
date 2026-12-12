@@ -592,13 +592,13 @@ function header(title = "GLOBAL MARKET") {
     style="flex:1;min-width:0;"
   >
 
-  <button
-    type="button"
-    data-action="search-products"
-    class="gm-button"
-  >
-    Search
-  </button>
+ <button
+  type="button"
+  id="gm-search-button"
+  class="gm-button"
+>
+  Search
+</button>
 </div>
 
         <label for="gm-category-filter">Filter by category</label>
@@ -663,13 +663,34 @@ loadPublicProducts();
 
   // PUBLIC MARKETPLACE SEARCH
 
-  function attachBuyerSearch() {
-    const search = document.getElementById("gm-search");
-    const category = document.getElementById("gm-category-filter");
+function attachBuyerSearch() {
+  const search = document.getElementById("gm-search");
+  const category = document.getElementById("gm-category-filter");
+  const searchButton = document.getElementById("gm-search-button");
 
-    if (search) search.oninput = renderPublicProducts;
-    if (category) category.onchange = renderPublicProducts;
+  if (searchButton) {
+    searchButton.onclick = function(event) {
+      event.preventDefault();
+      renderPublicProducts();
+    };
   }
+
+  if (search) {
+    search.oninput = renderPublicProducts;
+
+    search.onkeydown = function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        renderPublicProducts();
+      }
+    };
+  }
+
+  if (category) {
+    category.onchange = renderPublicProducts;
+  }
+}
+
 
   async function loadPublicProducts() {
     const container = document.getElementById("gm-public-products");
