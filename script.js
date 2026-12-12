@@ -955,7 +955,7 @@ function renderFloatingCartButton() {
     button = document.createElement("button");
     button.id = "gm-floating-cart";
     button.type = "button";
-    button.setAttribute("aria-label", "Open shopping cart");
+    button.setAttribute("aria-label", "Shopping cart");
 
     button.innerHTML = `
       🛒
@@ -976,60 +976,135 @@ function renderFloatingCartButton() {
       ">0</span>
     `;
 
-    document.body.appendChild(button);
-  }
-
-  button.style.cssText = `
-    position:fixed;
-    right:18px;
-    bottom:22px;
-    z-index:99999;
-    width:62px;
-    height:62px;
-    border:0;
-    border-radius:50%;
-    background:#147d62;
-    color:white;
-    font-size:27px;
-    cursor:pointer;
-    box-shadow:0 4px 14px rgba(0,0,0,.25);
-  `;
-
-  button.onclick = function() {
-    const cartPanel = document.getElementById("gm-cart-panel");
-
-    if (!cartPanel) {
-      console.error("GLOBAL MARKET: Cart panel not found.");
-      return;
-    }
-
-    gmCartOpen = getComputedStyle(cartPanel).display === "none";
-
-    cartPanel.style.display = gmCartOpen ? "block" : "none";
-
-    if (gmCartOpen) {
-      renderCart();
-    }
-  };
-
-  if (panel) {
-    panel.style.cssText += `
+    button.style.cssText = `
       position:fixed;
       right:18px;
-      bottom:96px;
-      z-index:99998;
-      width:min(360px, calc(100vw - 36px));
-      max-height:70vh;
-      overflow-y:auto;
-      background:white;
-      color:#222;
-      padding:18px;
-      border-radius:14px;
-      box-shadow:0 6px 25px rgba(0,0,0,.25);
-      display:${gmCartOpen ? "block" : "none"};
+      bottom:22px;
+      z-index:999999;
+      width:62px;
+      height:62px;
+      border:0;
+      border-radius:50%;
+      background:#147d62;
+      color:white;
+      font-size:27px;
+      cursor:grab;
+      touch-action:none;
+      user-select:none;
+      box-shadow:0 4px 14px rgba(0,0,0,.25);
     `;
+
+    document.body.appendChild(button);
+
+    // DRAGGABLE CART BUTTON
+    let startX = 0;
+    let startY = 0;
+    let offsetX = 0;
+    let offsetY = 0;
+    let moved = false;
+    let activePointer = null;
+
+    button.addEventListener("pointerdown", event => {
+      activePointer = event.pointerId;
+      moved = false;
+
+      const rect = button.getBoundingClientRect();
+
+      startX = event.clientX;
+      startY = event.clientY;
+      offsetX = event.clientX - rect.left;
+      offsetY = event.clientY - rect.top;
+
+      button.setPointerCapture(event.pointerId);
+      button.style.cursor = "grabbing";
+      event.preventDefault();
+    });
+
+    button.addEventListener("pointermove", event => {
+      if (activePointer !== event.pointerId) return;
+
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+        moved = true;
+      }
+
+      if (!moved) return;
+
+      const left = Math.max(
+        0,
+        Math.min(window.innerWidth - button.offsetWidth,
+          event.clientX - offsetX)
+      );
+
+      const top = Math.max(
+        0,
+        Math.min(window.innerHeight - button.offsetHeight,
+          event.clientY - offsetY)
+      );
+
+      button.style.left = left + "px";
+      button.style.top = top + "px";
+      button.style.right = "auto";
+      button.style.bottom = "auto";
+    });
+
+    button.addEventListener("pointerup", event => {
+      if (activePointer !== event.pointerId) return;
+
+      activePointer = null;
+      button.style.cursor = "grab";
+
+      if (!moved) {
+        const cartPanel = document.getElementById("gm-cart-panel");
+
+        if (!cartPanel) {
+          console.error("GLOBAL MARKET: Cart panel not found.");
+          return;
+        }
+
+        gmCartOpen =
+          getComputedStyle(cartPanel).display === "none";
+
+        cartPanel.style.display =
+          gmCartOpen ? "block" : "none";
+
+        button.setAttribute(
+          "aria-expanded",
+          String(gmCartOpen)
+        );
+
+        if (gmCartOpen) {
+          renderCart();
+        }
+      }
+    });
+
+    button.addEventListener("pointercancel", () => {
+      activePointer = null;
+      button.style.cursor = "grab";
+    });
   }
 
+  // CART PANEL STYLE
+  if (panel) {
+    panel.style.position = "fixed";
+    panel.style.right = "18px";
+    panel.style.bottom = "96px";
+    panel.style.zIndex = "999998";
+    panel.style.width = "min(360px, calc(100vw - 36px))";
+    panel.style.maxHeight = "70vh";
+    panel.style.overflowY = "auto";
+    panel.style.background = "white";
+    panel.style.color = "#222";
+    panel.style.padding = "18px";
+    panel.style.borderRadius = "14px";
+    panel.style.boxShadow = "0 6px 25px rgba(0,0,0,.25)";
+    panel.style.display = gmCartOpen ? "block" : "none";
+  }
+
+  // UPDATE CART COUNT
   const count = getCartItems().reduce(
     (total, item) => total + Number(item.quantity || 0),
     0
@@ -1043,6 +1118,7 @@ function renderFloatingCartButton() {
     countElement.textContent = count;
   }
 }
+
 
   // CHECKOUT
 
