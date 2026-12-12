@@ -827,3 +827,16 @@ textarea {
     flex-wrap: wrap;
   }
 }
+/* GLOBAL MARKET ACCOUNT VIEW */
+
+body.gm-account-active .gm-public-home > section:not(#sell) {
+  display: none !important;
+}
+
+body.gm-account-active .gm-public-home > #sell > .section-heading {
+  display: none !important;
+}
+
+body.gm-account-active .gm-public-home > #coming {
+  display: none !important;
+}
