@@ -3902,8 +3902,7 @@ app.addEventListener("change", event => {
     }
   });
 
-  // CLICK HANDLER
-
+  // GLOBAL MARKET CLICK HANDLER - PREVENT CART PAGE JUMP
   document.addEventListener("click", async event => {
     const target = event.target;
 
@@ -3912,8 +3911,17 @@ app.addEventListener("change", event => {
     const button = target.closest("[data-action]");
     if (!button) return;
 
+    const action = button.dataset.action;
+
+    // Save current page position before adding to cart
+    const savedScrollY = window.scrollY;
+
+    if (action === "add-cart") {
+      event.preventDefault();
+    }
+
     try {
-     await handleAction(button, event);
+      await handleAction(button, event);
     } catch (error) {
       console.error("GLOBAL MARKET action error:", error);
 
@@ -3921,6 +3929,15 @@ app.addEventListener("change", event => {
         error.message || "An unexpected error occurred.",
         "error"
       );
+    } finally {
+      if (action === "add-cart") {
+        requestAnimationFrame(() => {
+          window.scrollTo({
+            top: savedScrollY,
+            behavior: "instant"
+          });
+        });
+      }
     }
   });
 
