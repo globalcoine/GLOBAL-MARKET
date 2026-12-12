@@ -946,11 +946,15 @@ let gmCartOpen = false;
     totalElement.textContent = "Total: " + money(calculateCartTotal());
   }
 
+
 // FLOATING SHOPPING CART BUTTON
+let gmCartOpen = false;
+
 function renderFloatingCartButton() {
   let button = document.getElementById("gm-floating-cart");
+  const panel = document.getElementById("gm-cart-panel");
 
-  if (!button) {
+  if (!button || !button.isConnected) {
     button = document.createElement("button");
     button.id = "gm-floating-cart";
     button.type = "button";
@@ -960,7 +964,7 @@ function renderFloatingCartButton() {
       position:fixed;
       right:18px;
       bottom:22px;
-      z-index:9990;
+      z-index:9999;
       width:62px;
       height:62px;
       border:0;
@@ -974,32 +978,32 @@ function renderFloatingCartButton() {
 
     button.innerHTML = `
       🛒
-      <span id="gm-floating-cart-count"
-        style="
-          position:absolute;
-          top:-4px;
-          right:-4px;
-          background:#e53935;
-          color:white;
-          border-radius:50%;
-          min-width:21px;
-          height:21px;
-          padding:0 3px;
-          font-size:12px;
-          font-weight:bold;
-          display:grid;
-          place-items:center;
-        ">0</span>
+      <span id="gm-floating-cart-count" style="
+        position:absolute;
+        top:-4px;
+        right:-4px;
+        background:#e53935;
+        color:white;
+        border-radius:50%;
+        min-width:21px;
+        height:21px;
+        padding:0 3px;
+        font-size:12px;
+        font-weight:bold;
+        display:grid;
+        place-items:center;
+      ">0</span>
     `;
 
     button.addEventListener("click", () => {
-      const panel = document.getElementById("gm-cart-panel");
+      const cartPanel = document.getElementById("gm-cart-panel");
 
-      if (!panel) return;
+      if (!cartPanel) return;
 
-      gmCartOpen = !gmCartOpen;
+      gmCartOpen = cartPanel.style.display === "none" ||
+                   getComputedStyle(cartPanel).display === "none";
 
-      panel.style.display = gmCartOpen ? "block" : "none";
+      cartPanel.style.display = gmCartOpen ? "block" : "none";
 
       if (gmCartOpen) {
         renderCart();
@@ -1007,6 +1011,10 @@ function renderFloatingCartButton() {
     });
 
     document.body.appendChild(button);
+  }
+
+  if (panel) {
+    panel.style.display = gmCartOpen ? "block" : "none";
   }
 
   const count = getCartItems().reduce(
