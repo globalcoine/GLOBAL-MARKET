@@ -142,14 +142,54 @@ function getProductImage(product) {
     return "★".repeat(value) + "☆".repeat(5 - value);
   }
 
-  function header(title = "GLOBAL MARKET") {
-    return `
-      <header class="gm-header">
-        <h1>${escapeHTML(title)}</h1>
-        <p>Smart Global Marketplace</p>
-      </header>
-    `;
-  }
+  
+function header(title = "GLOBAL MARKET") {
+  const loggedIn = !!currentUser;
+  const isSeller = !!currentSeller;
+
+  return `
+    <header class="gm-header">
+      <div class="gm-header-top">
+        <div>
+          <h1>${escapeHTML(title)}</h1>
+          <p>Smart Global Marketplace</p>
+        </div>
+
+        <nav class="gm-top-menu">
+          ${
+            loggedIn
+              ? `
+                ${
+                  !isSeller
+                    ? `<button type="button"
+                         data-action="seller-registration">
+                         Become a Seller
+                       </button>`
+                    : ""
+                }
+
+                ${
+                  isSeller
+                    ? `<button type="button"
+                         data-action="go-add-product">
+                         Add Product
+                       </button>`
+                    : ""
+                }
+
+                <button type="button"
+                  class="gm-button secondary"
+                  data-action="logout">
+                  Sign Out
+                </button>
+              `
+              : ""
+          }
+        </nav>
+      </div>
+    </header>
+  `;
+}
 
   function pageStyles() {
     if (document.getElementById("gm-dynamic-styles")) return;
@@ -1725,10 +1765,7 @@ function renderFloatingCartButton() {
             <h2>${escapeHTML(currentSeller.store_name)}</h2>
             <p>${escapeHTML(currentSeller.country || "")}</p>
           </div>
-
-          <button data-action="logout" class="gm-button secondary">
-            Sign Out
-          </button>
+          
         </div>
 
         <p>
