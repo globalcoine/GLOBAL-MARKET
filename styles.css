@@ -829,14 +829,12 @@ textarea {
 }
 /* GLOBAL MARKET ACCOUNT VIEW */
 
-body.gm-account-active .gm-public-home > section:not(#sell) {
+body.gm-account-active .gm-public-home > .hero,
+body.gm-account-active .gm-public-home > #browse,
+body.gm-account-active .gm-public-home > #coming {
   display: none !important;
 }
 
 body.gm-account-active .gm-public-home > #sell > .section-heading {
-  display: none !important;
-}
-
-body.gm-account-active .gm-public-home > #coming {
   display: none !important;
 }
