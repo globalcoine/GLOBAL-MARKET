@@ -3411,10 +3411,12 @@ async function addSellerProduct(form) {
 
   // ACTION HANDLER
 
-  async function handleAction(button) {
+  async function handleAction(button, event) {
     const action = button.dataset.action;
     const id = button.dataset.id;
-
+if (action === "add-cart") {
+  event.preventDefault();
+}
     switch (action) {
       case "add-cart":
         addToCart(id);
@@ -3911,7 +3913,7 @@ app.addEventListener("change", event => {
     if (!button) return;
 
     try {
-      await handleAction(button);
+     await handleAction(button, event);
     } catch (error) {
       console.error("GLOBAL MARKET action error:", error);
 
