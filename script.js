@@ -1942,200 +1942,305 @@ function renderFloatingCartButton() {
     sellerScreen();
   }
 
-  function sellerScreen() {
-    const active = subscriptionIsActive(currentSeller);
+function sellerScreen() {
+  const active = subscriptionIsActive(currentSeller);
 
-    app.innerHTML = `
-      ${header("Seller Dashboard")}
+  app.innerHTML = `
+    ${header("Seller Dashboard")}
 
-      <section class="gm-panel">
-        <div class="gm-row">
+    <main class="gm-dashboard">
+
+      <!-- SELLER PROFILE -->
+      <section class="gm-panel gm-dashboard-card gm-seller-summary">
+
+        <div class="gm-dashboard-heading">
           <div>
+            <span class="gm-section-eyebrow">SELLER ACCOUNT</span>
             <h2>${escapeHTML(currentSeller.store_name)}</h2>
             <p>${escapeHTML(currentSeller.country || "")}</p>
           </div>
-          
+
+          <span class="gm-status-badge ${active ? "active" : "inactive"}">
+            ${active ? "Active Account" : "Inactive Account"}
+          </span>
         </div>
 
-        <p>
-          Approval:
-          <strong>${currentSeller.is_approved ? "Approved" : "Pending"}</strong>
-        </p>
+        <div class="gm-seller-info-grid">
 
-        <p>
-          Subscription:
-          <strong>${escapeHTML(currentSeller.subscription_status || "pending")}</strong>
-        </p>
+          <div class="gm-info-item">
+            <span>Approval</span>
+            <strong>${currentSeller.is_approved ? "Approved" : "Pending"}</strong>
+          </div>
 
-        <p>Monthly Subscription: €10.00</p>
-        <p>Commission: 3%</p>
+          <div class="gm-info-item">
+            <span>Subscription</span>
+            <strong>${escapeHTML(currentSeller.subscription_status || "pending")}</strong>
+          </div>
 
-        <p>
-          Expiration:
-          ${escapeHTML(formatDate(currentSeller.subscription_expires_at))}
-        </p>
+          <div class="gm-info-item">
+            <span>Monthly Subscription</span>
+            <strong>€10.00</strong>
+          </div>
 
-        ${
-          active
-            ? '<p class="gm-price">Your seller account is active.</p>'
-            : currentSeller.is_approved
-              ? '<button data-action="seller-subscription-payment" class="gm-button">Pay €10 Monthly Subscription with Stripe</button>'
-              : '<p class="gm-muted">Your seller account is awaiting admin approval.</p>'
-        }
+          <div class="gm-info-item">
+            <span>Commission</span>
+            <strong>3%</strong>
+          </div>
+
+          <div class="gm-info-item">
+            <span>Expiration</span>
+            <strong>${escapeHTML(formatDate(currentSeller.subscription_expires_at))}</strong>
+          </div>
+
+        </div>
+
+        <div class="gm-subscription-action">
+          ${
+            active
+              ? '<p class="gm-price">Your seller account is active.</p>'
+              : currentSeller.is_approved
+                ? '<button data-action="seller-subscription-payment" class="gm-button">Pay €10 Monthly Subscription with Stripe</button>'
+                : '<p class="gm-muted">Your seller account is awaiting admin approval.</p>'
+          }
+        </div>
+
       </section>
 
-      <section class="gm-panel" id="gm-cart-panel">
-        <h2>Shopping Cart</h2>
+      <!-- SHOPPING CART -->
+      <section class="gm-panel gm-dashboard-card" id="gm-cart-panel">
+        <div class="gm-section-heading">
+          <div>
+            <span class="gm-section-eyebrow">YOUR SHOPPING</span>
+            <h2>Shopping Cart</h2>
+          </div>
+        </div>
+
         <div id="gm-cart-items"></div>
 
-        <div class="gm-row">
+        <div class="gm-row gm-cart-footer">
           <strong id="gm-cart-total">Total: €0.00</strong>
           <button data-action="checkout">Place Order</button>
         </div>
       </section>
 
-      <section class="gm-panel">
-        <h2>My Orders</h2>
+      <!-- ORDERS -->
+      <section class="gm-panel gm-dashboard-card">
+        <div class="gm-section-heading">
+          <div>
+            <span class="gm-section-eyebrow">ORDER MANAGEMENT</span>
+            <h2>My Orders</h2>
+          </div>
+        </div>
+
         <div id="gm-my-orders">Loading orders...</div>
       </section>
 
-      <section class="gm-panel">
-        <h2>Add Product</h2>
+      <!-- ADD PRODUCT -->
+      <section class="gm-panel gm-dashboard-card gm-product-form-card">
+
+        <div class="gm-section-heading">
+          <div>
+            <span class="gm-section-eyebrow">SELLER TOOLS</span>
+            <h2>Add Product</h2>
+            <p>Introduce a new product to the global marketplace.</p>
+          </div>
+        </div>
 
         <form id="gm-add-product-form" data-form="add-product">
-          <label>Product Name</label>
-          <input name="name" required>
 
-          <label>Description</label>
-          <textarea name="description" rows="3"></textarea>
+          <div class="gm-form-grid">
 
-          <label>Price (EUR)</label>
-          <input name="price_eur" type="number" min="0.01"
-                 step="0.01" required>
+            <div class="gm-form-field">
+              <label>Product Name</label>
+              <input name="name" required>
+            </div>
 
-          <label>Stock</label>
-          <input name="stock" type="number" min="0" required>
+            <div class="gm-form-field">
+              <label>Price (EUR)</label>
+              <input name="price_eur" type="number" min="0.01"
+                     step="0.01" required>
+            </div>
 
-          <label>Category</label>
-          <input name="category" required>
+            <div class="gm-form-field">
+              <label>Stock</label>
+              <input name="stock" type="number" min="0" required>
+            </div>
 
-          <label>Upload Product Image</label>
-<label>Upload Product Images (Multiple)</label>
-<input
-  name="image_file"
-  type="file"
-  accept="image/jpeg,image/png,image/webp"
-  multiple
->
-<p class="gm-muted">
-  You can upload up to 5 images.
-  Supported formats: JPG, PNG, WEBP.
-  Maximum size: 5 MB per image.
-</p>
+            <div class="gm-form-field">
+              <label>Category</label>
+              <input name="category" required>
+            </div>
 
-<div id="gm-product-image-preview"></div>
+          </div>
 
-<label>Or Image URL (Optional)</label>
-<input name="image_url" type="url"
-       placeholder="https://example.com/image.jpg">
+          <div class="gm-form-field">
+            <label>Description</label>
+            <textarea name="description" rows="3"></textarea>
+          </div>
 
-<button type="submit" ${active ? "" : "disabled"}>
-  Add Product
-</button>
+          <div class="gm-form-field gm-upload-field">
+            <label>Upload Product Images (Multiple)</label>
+            <input
+              name="image_file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+            >
+
+            <p class="gm-muted">
+              You can upload up to 5 images.
+              Supported formats: JPG, PNG, WEBP.
+              Maximum size: 5 MB per image.
+            </p>
+
+            <div id="gm-product-image-preview"></div>
+          </div>
+
+          <div class="gm-form-field">
+            <label>Or Image URL (Optional)</label>
+            <input name="image_url" type="url"
+                   placeholder="https://example.com/image.jpg">
+          </div>
+
+          <button type="submit" ${active ? "" : "disabled"}>
+            Add Product
           </button>
+
         </form>
       </section>
 
-      <section class="gm-panel">
-        <h2>My Products</h2>
+      <!-- MY PRODUCTS -->
+      <section class="gm-panel gm-dashboard-card">
+        <div class="gm-section-heading">
+          <div>
+            <span class="gm-section-eyebrow">YOUR INVENTORY</span>
+            <h2>My Products</h2>
+          </div>
+        </div>
+
         <div id="gm-seller-products">Loading products...</div>
       </section>
 
-      <section class="gm-panel" id="gm-shipping-panel">
-        <h2>Shipping Settings</h2>
+      <!-- SHIPPING SETTINGS -->
+      <section class="gm-panel gm-dashboard-card" id="gm-shipping-panel">
 
-        <p class="gm-muted">
-          Set your shipping destinations, weight ranges,
-          shipping fees and estimated delivery times.
-        </p>
+        <div class="gm-section-heading">
+          <div>
+            <span class="gm-section-eyebrow">DELIVERY MANAGEMENT</span>
+            <h2>Shipping Settings</h2>
+            <p>
+              Set your shipping destinations, weight ranges,
+              shipping fees and estimated delivery times.
+            </p>
+          </div>
+        </div>
 
         <form data-form="shipping-rate">
-          <label>Destination Country</label>
-          <select name="country_code" required>
-            <option value="">Select country</option>
-            <option value="HU">Hungary</option>
-            <option value="DE">Germany</option>
-            <option value="AT">Austria</option>
-            <option value="FR">France</option>
-            <option value="IT">Italy</option>
-            <option value="ES">Spain</option>
-            <option value="NL">Netherlands</option>
-            <option value="BE">Belgium</option>
-            <option value="PL">Poland</option>
-            <option value="CZ">Czechia</option>
-            <option value="SK">Slovakia</option>
-            <option value="RO">Romania</option>
-            <option value="BG">Bulgaria</option>
-            <option value="GR">Greece</option>
-            <option value="SE">Sweden</option>
-            <option value="DK">Denmark</option>
-            <option value="FI">Finland</option>
-            <option value="IE">Ireland</option>
-            <option value="PT">Portugal</option>
-            <option value="LU">Luxembourg</option>
-            <option value="HR">Croatia</option>
-            <option value="SI">Slovenia</option>
-            <option value="EE">Estonia</option>
-            <option value="LV">Latvia</option>
-            <option value="LT">Lithuania</option>
-          </select>
 
-          <label>Minimum Weight (kg)</label>
-          <input name="min_weight_kg"
-                 type="number" min="0"
-                 step="0.001" value="0" required>
+          <div class="gm-form-grid">
 
-          <label>Maximum Weight (kg)</label>
-          <input name="max_weight_kg"
-                 type="number" min="0.001"
-                 step="0.001" required>
+            <div class="gm-form-field">
+              <label>Destination Country</label>
+              <select name="country_code" required>
+                <option value="">Select country</option>
+                <option value="HU">Hungary</option>
+                <option value="DE">Germany</option>
+                <option value="AT">Austria</option>
+                <option value="FR">France</option>
+                <option value="IT">Italy</option>
+                <option value="ES">Spain</option>
+                <option value="NL">Netherlands</option>
+                <option value="BE">Belgium</option>
+                <option value="PL">Poland</option>
+                <option value="CZ">Czechia</option>
+                <option value="SK">Slovakia</option>
+                <option value="RO">Romania</option>
+                <option value="BG">Bulgaria</option>
+                <option value="GR">Greece</option>
+                <option value="SE">Sweden</option>
+                <option value="DK">Denmark</option>
+                <option value="FI">Finland</option>
+                <option value="IE">Ireland</option>
+                <option value="PT">Portugal</option>
+                <option value="LU">Luxembourg</option>
+                <option value="HR">Croatia</option>
+                <option value="SI">Slovenia</option>
+                <option value="EE">Estonia</option>
+                <option value="LV">Latvia</option>
+                <option value="LT">Lithuania</option>
+              </select>
+            </div>
 
-          <label>Shipping Fee (EUR)</label>
-          <input name="shipping_fee_eur"
-                 type="number" min="0"
-                 step="0.01" required>
+            <div class="gm-form-field">
+              <label>Minimum Weight (kg)</label>
+              <input name="min_weight_kg"
+                     type="number" min="0"
+                     step="0.001" value="0" required>
+            </div>
 
-          <label>Minimum Delivery Days</label>
-          <input name="delivery_days_min"
-                 type="number" min="1" required>
+            <div class="gm-form-field">
+              <label>Maximum Weight (kg)</label>
+              <input name="max_weight_kg"
+                     type="number" min="0.001"
+                     step="0.001" required>
+            </div>
 
-          <label>Maximum Delivery Days</label>
-          <input name="delivery_days_max"
-                 type="number" min="1" required>
+            <div class="gm-form-field">
+              <label>Shipping Fee (EUR)</label>
+              <input name="shipping_fee_eur"
+                     type="number" min="0"
+                     step="0.01" required>
+            </div>
+
+            <div class="gm-form-field">
+              <label>Minimum Delivery Days</label>
+              <input name="delivery_days_min"
+                     type="number" min="1" required>
+            </div>
+
+            <div class="gm-form-field">
+              <label>Maximum Delivery Days</label>
+              <input name="delivery_days_max"
+                     type="number" min="1" required>
+            </div>
+
+          </div>
 
           <button type="submit">
             Save Shipping Rate
           </button>
+
         </form>
 
         <div id="gm-seller-shipping-rates">
           Loading shipping rates...
         </div>
+
       </section>
 
-      <section class="gm-panel">
-        <h2>Customer Reviews</h2>
+      <!-- CUSTOMER REVIEWS -->
+      <section class="gm-panel gm-dashboard-card">
+        <div class="gm-section-heading">
+          <div>
+            <span class="gm-section-eyebrow">CUSTOMER FEEDBACK</span>
+            <h2>Customer Reviews</h2>
+          </div>
+        </div>
+
         <div id="gm-seller-reviews">Loading reviews...</div>
       </section>
-    `;
 
-    renderFloatingCartButton();
-    renderCart();
-    loadMyOrders();
-    loadSellerProducts();
-    loadSellerReviews();
-  }
+    </main>
+  `;
 
+  renderFloatingCartButton();
+  renderCart();
+  loadMyOrders();
+  loadSellerProducts();
+  loadSellerReviews();
+}
+
+ 
   // SELLER PRODUCT LIST
 
   async function loadSellerProducts() {
