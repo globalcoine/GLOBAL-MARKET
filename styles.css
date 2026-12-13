@@ -2096,3 +2096,49 @@ footer > span {
     height: 190px;
   }
 }
+
+/* FIX MOBILE HEADER AND SIGN IN BUTTON */
+
+@media (max-width: 700px) {
+  .topbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    overflow: visible !important;
+  }
+
+  .topbar .brand {
+    flex: 1 1 100% !important;
+  }
+
+  .topbar nav {
+    order: 2 !important;
+    flex: 1 1 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+  }
+
+  .topbar .sign-in {
+    order: 3 !important;
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    position: static !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 5px 0 !important;
+    padding: 9px 14px !important;
+    color: #147d62 !important;
+    background: #ffffff !important;
+    border: 1px solid #147d62 !important;
+    border-radius: 9px !important;
+    font-size: 13px !important;
+    white-space: nowrap !important;
+    z-index: 10 !important;
+  }
+}
