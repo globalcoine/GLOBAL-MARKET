@@ -146,17 +146,21 @@ function getProductImage(product) {
     return "★".repeat(value) + "☆".repeat(5 - value);
   }
 
-  
-function header(title = "GLOBAL MARKET") {
+function header(title = "INTERNATIONAL GLOBAL MARKET") {
   const loggedIn = !!currentUser;
   const isSeller = !!currentSeller;
 
   return `
     <header class="gm-header">
       <div class="gm-header-top">
-        <div>
-          <h1>${escapeHTML(title)}</h1>
-          <p>Smart Global Marketplace</p>
+
+        <div class="gm-brand-area">
+          <div class="gm-brand-mark">G</div>
+
+          <div class="gm-brand-text">
+            <h1>${escapeHTML(title)}</h1>
+            <p>INTERNATIONAL GLOBAL MARKET</p>
+          </div>
         </div>
 
         <nav class="gm-top-menu">
@@ -190,6 +194,7 @@ function header(title = "GLOBAL MARKET") {
               : ""
           }
         </nav>
+
       </div>
     </header>
   `;
