@@ -1020,6 +1020,42 @@ function removeFromCart(cartKey) {
   showMessage("Product removed from cart.", "success");
 }
 
+function changeCartQuantity(cartKey, change) {
+  const item = getCartItems().find(
+    item => item.cart_key === String(cartKey)
+  );
+
+  if (!item) {
+    showMessage("Product not found in cart.", "error");
+    return;
+  }
+
+  const newQuantity = item.quantity + Number(change);
+
+  const totalProductQuantity = getCartItems()
+    .filter(cartItem =>
+      String(cartItem.product_id) === String(item.product_id)
+    )
+    .reduce((sum, cartItem) => sum + cartItem.quantity, 0);
+
+  const stock = Number(item.product.stock || 0);
+
+  if (newQuantity <= 0) {
+    delete cart[cartKey];
+  } else if (
+    totalProductQuantity - item.quantity + newQuantity > stock
+  ) {
+    showMessage("Not enough stock available.", "error");
+    return;
+  } else {
+    cart[cartKey] = newQuantity;
+  }
+
+  saveCart();
+  renderCart();
+  renderFloatingCartButton();
+}
+
 function getCartItems() {
   return Object.entries(cart)
     .map(([cartKey, quantity]) => {
