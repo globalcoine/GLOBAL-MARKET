@@ -3726,14 +3726,15 @@ async function addSellerProduct(form) {
     currentProfile = newProfile;
     return newProfile;
   }
-  
+
 async function loadDashboard() {
   if (!currentUser) {
     document.body.classList.remove("gm-account-active");
 
     currentProfile = null;
     currentSeller = null;
-    authScreen();
+
+    app.innerHTML = "";
     return;
   }
 
@@ -3775,8 +3776,6 @@ async function loadDashboard() {
     );
   }
 }
-
-
   async function signIn(form) {
     const formData = new FormData(form);
 
@@ -4674,6 +4673,7 @@ case "shipping-rate":
 let recoveryMode = false;
   // APPLICATION STARTUP
 
+
 async function startGlobalMarket() {
   pageStyles();
 
@@ -4681,7 +4681,12 @@ async function startGlobalMarket() {
 
   if (error) {
     console.error("Session error:", error);
-    authScreen();
+
+    currentUser = null;
+    document.body.classList.remove("gm-account-active");
+
+    app.innerHTML = "";
+
     await loadPublicProducts();
     return;
   }
@@ -4708,6 +4713,7 @@ async function startGlobalMarket() {
   await loadDashboard();
   await handleStripeReturn();
 }
+
   // AUTH STATE LISTENER
 
   supabase.auth.onAuthStateChange((event, session) => {
