@@ -838,3 +838,43 @@ body.gm-account-active .gm-public-home > #coming {
 body.gm-account-active .gm-public-home > #sell > .section-heading {
   display: none !important;
 }
+
+/* PRODUCT SIZE SELECTOR */
+
+.gm-size-selector {
+  margin: 15px 0;
+}
+
+.gm-size-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 12px 0;
+}
+
+.gm-size-button {
+  min-width: 43px;
+  height: 42px;
+  border: 1px solid #cbd5d1;
+  border-radius: 8px;
+  background: #fff;
+  color: #263b34;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gm-size-button:hover {
+  border-color: #147d62;
+}
+
+.gm-size-button.selected {
+  background: #147d62;
+  color: #fff;
+  border-color: #147d62;
+}
+
+.gm-size-button:focus-visible {
+  outline: 2px solid #147d62;
+  outline-offset: 3px;
+}
