@@ -762,8 +762,35 @@ function attachBuyerSearch() {
         "Could not load products. Please refresh the page.";
     }
   }
-
   
+const selectedProductSizes = {};
+
+function selectProductSize(button) {
+  const productId = String(button.dataset.id);
+  const size = button.dataset.size;
+
+  selectedProductSizes[productId] = size;
+
+  document
+    .querySelectorAll(
+      `[data-action="select-product-size"][data-id="${productId}"]`
+    )
+    .forEach(item => {
+      const active = item.dataset.size === size;
+
+      item.classList.toggle("selected", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+
+  const message = document.getElementById(
+    "gm-selected-size-" + productId
+  );
+
+  if (message) {
+    message.textContent = "Selected size: " + size;
+  }
+}
+
 function renderPublicProducts() {
   const container = document.getElementById("gm-public-products");
   if (!container) return;
@@ -800,62 +827,56 @@ function renderPublicProducts() {
     const average = stats ? Number(stats.average_rating || 0) : 0;
     const count = stats ? Number(stats.review_count || 0) : 0;
 
+    const isFashion =
+      String(product.category || "").toLowerCase() === "fashion";
+
     return `
       <article class="gm-card">
 
-${
-  images.length
-    ? `
-      <div class="gm-product-gallery-view">
-
-        <button
-          type="button"
-          class="gm-main-product-image"
-          data-action="view-product-image"
-          data-url="${escapeHTML(images[0])}"
-          aria-label="View product image full screen"
-        >
-          <img
-            src="${escapeHTML(images[0])}"
-            alt="${escapeHTML(getProductName(product))}"
-            loading="lazy"
-          >
-        </button>
-
         ${
-          images.length > 1
+          images.length
             ? `
-              <div class="gm-product-thumbnails">
-                ${images.map((image, index) => `
-                  <button
-                    type="button"
-                    data-action="select-product-image"
-                    data-url="${escapeHTML(image)}"
-                    aria-label="Select product image ${index + 1}"
+              <div class="gm-product-gallery-view">
+                <button
+                  type="button"
+                  class="gm-main-product-image"
+                  data-action="view-product-image"
+                  data-url="${escapeHTML(images[0])}"
+                >
+                  <img
+                    src="${escapeHTML(images[0])}"
+                    alt="${escapeHTML(getProductName(product))}"
+                    loading="lazy"
                   >
-                    <img
-                      src="${escapeHTML(image)}"
-                      alt="Product image ${index + 1}"
-                      loading="lazy"
-                    >
-                  </button>
-                `).join("")}
+                </button>
+
+                ${
+                  images.length > 1
+                    ? `
+                      <div class="gm-product-thumbnails">
+                        ${images.map((image, index) => `
+                          <button
+                            type="button"
+                            data-action="select-product-image"
+                            data-url="${escapeHTML(image)}"
+                          >
+                            <img
+                              src="${escapeHTML(image)}"
+                              alt="Product image ${index + 1}"
+                              loading="lazy"
+                            >
+                          </button>
+                        `).join("")}
+                      </div>
+                    `
+                    : ""
+                }
               </div>
             `
-            : ""
+            : `<div>No image</div>`
         }
 
-      </div>
-    `
-    : `
-      <div style="height:160px;background:#f1f5f3;
-        display:grid;place-items:center">
-        No image
-      </div>
-    `
-}
-
-            <p class="gm-price">${money(getPrice(product))}</p>
+        <p class="gm-price">${money(getPrice(product))}</p>
 
         <h3>${escapeHTML(getProductName(product))}</h3>
 
@@ -869,7 +890,39 @@ ${
 
         <p class="gm-muted">Stock: ${stock}</p>
 
-        <p>    
+        ${
+          isFashion
+            ? `
+              <div class="gm-size-selector">
+                <p><strong>Select Size:</strong></p>
+
+                <div class="gm-size-options">
+                  ${["XS", "S", "M", "L", "XL"].map(size => `
+                    <button
+                      type="button"
+                      class="gm-size-button"
+                      data-action="select-product-size"
+                      data-id="${escapeHTML(product.id)}"
+                      data-size="${size}"
+                      aria-pressed="false"
+                    >
+                      ${size}
+                    </button>
+                  `).join("")}
+                </div>
+
+                <p
+                  class="gm-muted"
+                  id="gm-selected-size-${escapeHTML(product.id)}"
+                >
+                  Please select a size.
+                </p>
+              </div>
+            `
+            : ""
+        }
+
+        <p>
           <span class="gm-rating">${renderStars(average)}</span>
           <br>
           <span class="gm-muted">
@@ -881,16 +934,20 @@ ${
           </span>
         </p>
 
-        <button data-action="toggle-product-reviews"
-                data-id="${escapeHTML(product.id)}">
+        <button
+          data-action="toggle-product-reviews"
+          data-id="${escapeHTML(product.id)}"
+        >
           View Reviews
         </button>
 
         <div id="gm-reviews-${escapeHTML(product.id)}" hidden></div>
 
-        <button data-action="add-cart"
-                data-id="${escapeHTML(product.id)}"
-                ${stock <= 0 ? "disabled" : ""}>
+        <button
+          data-action="add-cart"
+          data-id="${escapeHTML(product.id)}"
+          ${stock <= 0 ? "disabled" : ""}
+        >
           Add to Cart
         </button>
 
@@ -901,131 +958,161 @@ ${
 
   // SHOPPING CART
 
-  function addToCart(productId) {
-    const product = publicProducts.find(
-      item => String(item.id) === String(productId)
-    );
+ 
+function addToCart(productId) {
+  const product = publicProducts.find(
+    item => String(item.id) === String(productId)
+  );
 
-    if (!product) {
-      showMessage("Product not found.", "error");
-      return;
-    }
-
-    const stock = Number(product.stock || 0);
-    const currentQuantity = Number(cart[productId] || 0);
-
-    if (currentQuantity >= stock) {
-      showMessage("Not enough stock available.", "error");
-      return;
-    }
-
-    cart[productId] = currentQuantity + 1;
-    saveCart();
-    renderCart();
-renderFloatingCartButton();
-    showMessage("Product added to cart.", "success");
+  if (!product) {
+    showMessage("Product not found.", "error");
+    return;
   }
 
-  function changeCartQuantity(productId, change) {
-    const product = publicProducts.find(
-      item => String(item.id) === String(productId)
-    );
+  const isFashion =
+    String(product.category || "").toLowerCase() === "fashion";
 
-    if (!product) return;
+  const size = isFashion
+    ? selectedProductSizes[String(productId)]
+    : null;
 
-    const currentQuantity = Number(cart[productId] || 0);
-    const newQuantity = currentQuantity + Number(change);
-    const stock = Number(product.stock || 0);
-
-    if (newQuantity <= 0) {
-      delete cart[productId];
-    } else if (newQuantity > stock) {
-      showMessage("Not enough stock available.", "error");
-      return;
-    } else {
-      cart[productId] = newQuantity;
-    }
-
-    saveCart();
-    renderCart();
-renderFloatingCartButton();
+  if (isFashion && !size) {
+    showMessage("Please select a size first.", "error");
+    return;
   }
 
- function removeFromCart(productId) {
-  delete cart[productId];
+  const stock = Number(product.stock || 0);
+  const cartKey = isFashion
+    ? `${productId}_${size}`
+    : String(productId);
+
+  const currentQuantity = Number(cart[cartKey] || 0);
+
+  const totalProductQuantity = Object.entries(cart)
+    .filter(([key]) =>
+      key === String(productId) ||
+      key.startsWith(String(productId) + "_")
+    )
+    .reduce((sum, [, quantity]) => sum + Number(quantity || 0), 0);
+
+  if (totalProductQuantity >= stock) {
+    showMessage("Not enough stock available.", "error");
+    return;
+  }
+
+  cart[cartKey] = currentQuantity + 1;
+
   saveCart();
   renderCart();
   renderFloatingCartButton();
+
+  showMessage("Product added to cart.", "success");
+}
+
+
+function removeFromCart(cartKey) {
+  delete cart[cartKey];
+
+  saveCart();
+  renderCart();
+  renderFloatingCartButton();
+
   showMessage("Product removed from cart.", "success");
 }
 
-  function getCartItems() {
-    return Object.entries(cart)
-      .map(([productId, quantity]) => {
-        const product = publicProducts.find(
-          item => String(item.id) === String(productId)
-        );
+function getCartItems() {
+  return Object.entries(cart)
+    .map(([cartKey, quantity]) => {
+      const separator = cartKey.lastIndexOf("_");
+      const possibleSize = cartKey.substring(separator + 1);
 
-        if (!product) return null;
+      const hasSize = ["XS", "S", "M", "L", "XL"]
+        .includes(possibleSize);
 
-        return {
-          product,
-          product_id: product.id,
-          quantity: Number(quantity),
-          price_eur: getPrice(product)
-        };
-      })
-      .filter(item => item && item.quantity > 0);
-  }
+      const productId = hasSize
+        ? cartKey.substring(0, separator)
+        : cartKey;
 
-  function calculateCartTotal() {
-    return getCartItems().reduce(
-      (total, item) => total + item.price_eur * item.quantity,
-      0
-    );
-  }
+      const size = hasSize ? possibleSize : null;
+
+      const product = publicProducts.find(
+        item => String(item.id) === String(productId)
+      );
+
+      if (!product) return null;
+
+      return {
+        cart_key: cartKey,
+        product,
+        product_id: product.id,
+        size,
+        quantity: Number(quantity),
+        price_eur: getPrice(product)
+      };
+    })
+    .filter(item => item && item.quantity > 0);
+}
+function calculateCartTotal() {
+  return getCartItems().reduce(
+    (total, item) => total + item.price_eur * item.quantity,
+    0
+  );
+}
+
 // FLOATING SHOPPING CART STATE
 let gmCartOpen = false;
-  function renderCart() {
-    const container = document.getElementById("gm-cart-items");
-    const totalElement = document.getElementById("gm-cart-total");
-
-    if (!container || !totalElement) return;
-
-    const items = getCartItems();
-
-    if (!items.length) {
-      container.innerHTML = "<p>Your shopping cart is empty.</p>";
-      totalElement.textContent = "Total: €0.00";
-      return;
-    }
-
-    container.innerHTML = items.map(item => {
-      const product = item.product;
-      const productId = escapeHTML(product.id);
-
-      return `
-        <div class="gm-cart-line">
-          <div>
-            <strong>${escapeHTML(getProductName(product))}</strong>
-            <p class="gm-muted">${money(item.price_eur)} each</p>
-            <p>Quantity: ${item.quantity}</p>
-          </div>
-
-          <div>
-            <button data-action="cart-minus" data-id="${productId}">−</button>
-            <button data-action="cart-plus" data-id="${productId}">+</button>
-            <button class="gm-button danger"
-                    data-action="remove-cart"
-                    data-id="${productId}">Remove</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-
-    totalElement.textContent = "Total: " + money(calculateCartTotal());
-  }
   
+function renderCart() {
+  const container = document.getElementById("gm-cart-items");
+  const totalElement = document.getElementById("gm-cart-total");
+
+  if (!container || !totalElement) return;
+
+  const items = getCartItems();
+
+  if (!items.length) {
+    container.innerHTML = "<p>Your shopping cart is empty.</p>";
+    totalElement.textContent = "Total: €0.00";
+    return;
+  }
+
+  container.innerHTML = items.map(item => `
+    <div class="gm-cart-line">
+      <div>
+        <strong>${escapeHTML(getProductName(item.product))}</strong>
+
+        ${
+          item.size
+            ? `<p><strong>Size: ${item.size}</strong></p>`
+            : ""
+        }
+
+        <p class="gm-muted">${money(item.price_eur)} each</p>
+        <p>Quantity: ${item.quantity}</p>
+      </div>
+
+      <div>
+        <button
+          data-action="cart-minus"
+          data-id="${escapeHTML(item.cart_key)}"
+        >−</button>
+
+        <button
+          data-action="cart-plus"
+          data-id="${escapeHTML(item.cart_key)}"
+        >+</button>
+
+        <button
+          class="gm-button danger"
+          data-action="remove-cart"
+          data-id="${escapeHTML(item.cart_key)}"
+        >Remove</button>
+      </div>
+    </div>
+  `).join("");
+
+  totalElement.textContent = "Total: " + money(calculateCartTotal());
+}
 
 function renderFloatingCartButton() {
   let button = document.getElementById("gm-floating-cart");
@@ -3503,6 +3590,10 @@ if (action === "add-cart") {
       case "add-cart":
         addToCart(id);
         break;
+        
+case "select-product-size":
+  selectProductSize(button);
+  break;
 
       case "cart-plus":
         changeCartQuantity(id, 1);
