@@ -1453,3 +1453,64 @@ footer .brand {
   }
 }
 
+
+/* PREMIUM INTERNATIONAL MARKET FOOTER */
+
+footer {
+  min-height: 105px;
+  padding: 28px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  background: #ffffff;
+  border-top: 1px solid #e4eee8;
+}
+
+footer .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  line-height: 1.7;
+}
+
+footer .brand-name {
+  display: flex;
+  flex-direction: column;
+  color: #14221f;
+}
+
+footer .brand-name b {
+  color: #147d62;
+}
+
+footer .brand-mark {
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #1a9874, #10664f);
+  color: white;
+  font-size: 22px;
+  box-shadow: 0 5px 14px #147d6225;
+}
+
+footer > span {
+  color: #697773;
+  font-size: 12px;
+  text-align: right;
+}
+
+@media (max-width: 600px) {
+  footer {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 25px 6%;
+  }
+
+  footer > span {
+    text-align: left;
+    line-height: 1.7;
+  }
+}
