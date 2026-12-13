@@ -152,6 +152,7 @@ function header(title = "INTERNATIONAL GLOBAL MARKET") {
 
   return `
     <header class="gm-header">
+
       <div class="gm-header-top">
 
         <div class="gm-brand-area">
@@ -163,39 +164,58 @@ function header(title = "INTERNATIONAL GLOBAL MARKET") {
           </div>
         </div>
 
-        <nav class="gm-top-menu">
-          ${
-            loggedIn
-              ? `
-                ${
-                  !isSeller
-                    ? `<button type="button"
-                         data-action="seller-registration">
-                         Become a Seller
-                       </button>`
-                    : ""
-                }
-
-                ${
-                  isSeller
-                    ? `<button type="button"
-                         data-action="go-add-product">
-                         Add Product
-                       </button>`
-                    : ""
-                }
-
-                <button type="button"
-                  class="gm-button secondary"
-                  data-action="logout">
-                  Sign Out
-                </button>
-              `
-              : ""
-          }
-        </nav>
-
       </div>
+
+      <nav class="gm-top-menu">
+
+        ${
+          loggedIn
+            ? `
+              ${
+                !isSeller
+                  ? `<button type="button"
+                       data-action="seller-registration">
+                       Become a Seller
+                     </button>`
+                  : ""
+              }
+
+              ${
+                isSeller
+                  ? `<button type="button"
+                       data-action="go-add-product">
+                       Add Product
+                     </button>`
+                  : ""
+              }
+
+              <button type="button"
+                class="gm-button secondary"
+                data-action="logout">
+                Sign Out
+              </button>
+            `
+            : `
+              <button type="button" data-action="go-home">
+                Home
+              </button>
+
+              <button type="button" data-action="go-categories">
+                Categories
+              </button>
+
+              <button type="button" data-action="go-marketplace">
+                Marketplace
+              </button>
+
+              <button type="button" data-action="seller-registration">
+                Become a Seller
+              </button>
+            `
+        }
+
+      </nav>
+
     </header>
   `;
 }
