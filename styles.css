@@ -1514,3 +1514,272 @@ footer > span {
     line-height: 1.7;
   }
 }
+
+/* INTERNATIONAL GLOBAL MARKET - PREMIUM SELLER DASHBOARD */
+
+.gm-dashboard {
+  width: min(1120px, 94%);
+  margin: 30px auto 55px;
+  display: grid;
+  gap: 24px;
+}
+
+.gm-dashboard .gm-dashboard-card {
+  padding: 28px;
+  border: 1px solid #e5eee8;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 28px rgba(20, 50, 38, .045);
+  min-width: 0;
+}
+
+.gm-dashboard-heading,
+.gm-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.gm-dashboard-heading h2,
+.gm-section-heading h2 {
+  margin: 7px 0;
+  color: #14221f;
+  font-size: 23px;
+}
+
+.gm-dashboard-heading p,
+.gm-section-heading p {
+  margin: 5px 0 0;
+  color: #697773;
+  line-height: 1.6;
+}
+
+.gm-section-eyebrow {
+  color: #147d62;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.7px;
+}
+
+.gm-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.gm-status-badge.active {
+  color: #147d62;
+  background: #e8f5ef;
+}
+
+.gm-status-badge.inactive {
+  color: #9b651b;
+  background: #fff4df;
+}
+
+.gm-seller-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.gm-info-item {
+  padding: 17px;
+  border: 1px solid #e8eee9;
+  border-radius: 12px;
+  background: #f9fcfa;
+  min-width: 0;
+}
+
+.gm-info-item span {
+  display: block;
+  margin-bottom: 8px;
+  color: #75827d;
+  font-size: 12px;
+}
+
+.gm-info-item strong {
+  display: block;
+  color: #14221f;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.gm-subscription-action {
+  margin-top: 20px;
+}
+
+.gm-subscription-action .gm-button {
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #147d62;
+  color: #fff;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.gm-subscription-action .gm-button:hover {
+  background: #10664f;
+}
+
+.gm-dashboard .gm-section-heading {
+  margin-bottom: 22px;
+}
+
+.gm-dashboard .gm-cart-footer {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #e8eee9;
+}
+
+.gm-dashboard .gm-cart-footer strong {
+  font-size: 17px;
+  color: #147d62;
+}
+
+.gm-dashboard .gm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.gm-dashboard .gm-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+
+.gm-dashboard .gm-form-field label {
+  color: #263b33;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gm-dashboard .gm-form-field input,
+.gm-dashboard .gm-form-field textarea,
+.gm-dashboard .gm-form-field select {
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 14px;
+  border: 1px solid #dfe9e2;
+  border-radius: 10px;
+  background: #fbfdfb;
+  color: #14221f;
+  font: inherit;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.gm-dashboard .gm-form-field textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.gm-dashboard .gm-form-field input:focus,
+.gm-dashboard .gm-form-field textarea:focus,
+.gm-dashboard .gm-form-field select:focus {
+  border-color: #147d62;
+  box-shadow: 0 0 0 3px rgba(20, 125, 98, .09);
+}
+
+.gm-dashboard .gm-upload-field {
+  padding: 18px;
+  border: 1px dashed #b8d5c5;
+  border-radius: 12px;
+  background: #f8fcf9;
+}
+
+.gm-dashboard .gm-muted {
+  color: #75827d;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.gm-dashboard form button[type="submit"] {
+  min-height: 47px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #147d62;
+  color: #fff;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.gm-dashboard form button[type="submit"]:hover:not(:disabled) {
+  background: #10664f;
+}
+
+.gm-dashboard form button[type="submit"]:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.gm-dashboard #gm-my-orders,
+.gm-dashboard #gm-seller-products,
+.gm-dashboard #gm-seller-shipping-rates,
+.gm-dashboard #gm-seller-reviews {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .gm-dashboard {
+    width: 94%;
+    margin: 18px auto 35px;
+    gap: 17px;
+  }
+
+  .gm-dashboard .gm-dashboard-card {
+    padding: 19px;
+    border-radius: 15px;
+  }
+
+  .gm-dashboard-heading h2,
+  .gm-section-heading h2 {
+    font-size: 20px;
+  }
+
+  .gm-seller-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .gm-info-item {
+    padding: 13px;
+  }
+
+  .gm-info-item strong {
+    font-size: 13px;
+  }
+
+  .gm-dashboard .gm-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .gm-dashboard .gm-cart-footer {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .gm-dashboard .gm-cart-footer button {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .gm-seller-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
