@@ -1783,3 +1783,285 @@ footer > span {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   COMPACT HOMEPAGE - MOBILE FIRST
+   INTERNATIONAL GLOBAL MARKET
+   ========================================= */
+
+/* COMPACT HEADER */
+@media (max-width: 700px) {
+  .topbar {
+    min-height: 55px;
+    padding: 8px 4%;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .brand {
+    font-size: 9px;
+    letter-spacing: .5px;
+    gap: 6px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 16px;
+  }
+
+  nav {
+    width: auto;
+    flex: 1;
+    justify-content: flex-end;
+    gap: 11px;
+    order: initial;
+  }
+
+  nav a {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+/* COMPACT HERO */
+@media (max-width: 700px) {
+  .gm-public-home > .hero {
+    min-height: auto;
+    padding: 24px 5% 20px;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .hero .eyebrow {
+    padding: 6px 10px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .hero h1 {
+    margin: 12px 0 9px;
+    font-size: 34px;
+    line-height: 1.08;
+    letter-spacing: -1.5px;
+  }
+
+  .hero .intro {
+    margin: 8px 0;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .hero .actions {
+    margin-top: 13px;
+    gap: 14px;
+  }
+
+  .hero .primary {
+    min-height: 38px;
+    padding: 9px 13px;
+    font-size: 11px;
+  }
+
+  .hero .secondary {
+    font-size: 11px;
+  }
+
+  .hero .trust {
+    margin-top: 13px;
+    font-size: 10px;
+  }
+
+  .hero-art {
+    display: none;
+  }
+}
+
+/* COMPACT SECTIONS */
+@media (max-width: 700px) {
+  .gm-public-home > .section {
+    padding: 23px 5%;
+  }
+
+  .section-heading {
+    margin-bottom: 15px;
+    gap: 4px;
+  }
+
+  .section-heading h2,
+  .coming h2 {
+    margin: 5px 0;
+    font-size: 21px;
+    letter-spacing: -.6px;
+  }
+
+  .section-heading p:not(.eyebrow) {
+    margin: 5px 0;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .section-heading .eyebrow {
+    font-size: 9px;
+  }
+}
+
+/* FOUR SMALL CATEGORY CARDS */
+@media (max-width: 700px) {
+  .categories {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .category {
+    min-height: 90px;
+    padding: 9px 4px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    border-radius: 10px;
+  }
+
+  .category span {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 17px;
+  }
+
+  .category b {
+    font-size: 9px;
+    line-height: 1.2;
+  }
+
+  .category small {
+    display: none;
+  }
+}
+
+/* COMPACT PRODUCT GRID */
+@media (max-width: 700px) {
+  #gm-public-products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 13px;
+  }
+
+  .product-card {
+    border-radius: 11px;
+  }
+
+  .product-card img {
+    height: 125px;
+    padding: 5px;
+  }
+
+  .product-card h3,
+  .product-card h4 {
+    margin: 8px 9px 5px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .product-card p {
+    margin: 5px 9px;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+
+  .product-card .price {
+    font-size: 15px;
+  }
+
+  .product-card button {
+    margin: 7px 9px 10px;
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+
+  .gm-size-selector {
+    margin: 8px 9px;
+    font-size: 10px;
+  }
+
+  .gm-size-options {
+    gap: 4px;
+    margin: 6px 0;
+  }
+
+  .gm-size-button {
+    min-width: 29px;
+    height: 29px;
+    padding: 0 5px;
+    border-radius: 6px;
+    font-size: 10px;
+  }
+}
+
+/* SMALL SELLER PROMOTION */
+@media (max-width: 700px) {
+  .seller {
+    margin: 0 5% 18px;
+    padding: 16px;
+    gap: 10px;
+    border-radius: 11px;
+  }
+
+  .seller h2 {
+    margin: 5px 0;
+    font-size: 19px;
+  }
+
+  .seller p:not(.eyebrow) {
+    margin: 5px 0;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .seller .primary {
+    padding: 9px 13px;
+    font-size: 11px;
+  }
+}
+
+/* SMALL COMING SOON SECTION */
+@media (max-width: 700px) {
+  .gm-public-home > .coming {
+    padding: 20px 5%;
+  }
+
+  .coming p:last-child {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+}
+
+/* DESKTOP COMPACT IMPROVEMENTS */
+@media (min-width: 701px) {
+  .gm-public-home > .hero {
+    min-height: 410px;
+    padding-top: 45px;
+    padding-bottom: 45px;
+  }
+
+  .hero-art {
+    height: 300px;
+    min-height: 300px;
+  }
+
+  .gm-public-home > .section {
+    padding-top: 45px;
+    padding-bottom: 45px;
+  }
+
+  .category {
+    min-height: 130px;
+    padding: 17px;
+  }
+
+  .product-card img {
+    height: 190px;
+  }
+}
