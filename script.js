@@ -511,21 +511,13 @@ function header(title = "INTERNATIONAL GLOBAL MARKET") {
 
   // AUTHENTICATION SCREENS
 
-function authScreen() {
-  app.innerHTML = `
-    ${header()}
+function authScreen(view = "login") {
+  let authContent = "";
 
-    <section class="gm-panel gm-form gm-auth-page">
-
-      <div class="gm-auth-heading">
-        <p class="gm-auth-eyebrow">INTERNATIONAL GLOBAL MARKET</p>
-        <h2>Welcome Back</h2>
-        <p>Sign in or create your account to explore global opportunities.</p>
-      </div>
-
+  if (view === "login") {
+    authContent = `
       <div class="gm-auth-card">
-
-        <h2>Sign in</h2>
+        <h2>Sign In</h2>
         <p>Access your marketplace account.</p>
 
         <form id="gm-login-form" data-form="login">
@@ -539,11 +531,24 @@ function authScreen() {
           <button type="submit">Sign In</button>
         </form>
 
+        <p>
+          <button type="button" data-auth-view="reset">
+            Forgot password?
+          </button>
+        </p>
+
+        <p>
+          Don't have an account?
+          <button type="button" data-auth-view="register">
+            Create Account
+          </button>
+        </p>
       </div>
-
+    `;
+  } else if (view === "register") {
+    authContent = `
       <div class="gm-auth-card">
-
-        <h2>Create an account</h2>
+        <h2>Create an Account</h2>
         <p>Join our international marketplace.</p>
 
         <form id="gm-register-form" data-form="register">
@@ -560,11 +565,18 @@ function authScreen() {
           <button type="submit">Create Account</button>
         </form>
 
+        <p>
+          Already have an account?
+          <button type="button" data-auth-view="login">
+            Sign In
+          </button>
+        </p>
       </div>
-
+    `;
+  } else if (view === "reset") {
+    authContent = `
       <div class="gm-auth-card gm-reset-card">
-
-        <h3>Forgot password?</h3>
+        <h2>Forgot Password?</h2>
         <p>Enter your email to receive a password reset link.</p>
 
         <form id="gm-reset-form" data-form="password-reset">
@@ -574,8 +586,26 @@ function authScreen() {
           <button type="submit">Send Password Reset Link</button>
         </form>
 
+        <p>
+          <button type="button" data-auth-view="login">
+            Back to Sign In
+          </button>
+        </p>
+      </div>
+    `;
+  }
+
+  app.innerHTML = `
+    ${header()}
+
+    <section class="gm-panel gm-form gm-auth-page">
+      <div class="gm-auth-heading">
+        <p class="gm-auth-eyebrow">INTERNATIONAL GLOBAL MARKET</p>
+        <h2>Welcome to Global Market</h2>
+        <p>Sign in or create your account to explore global opportunities.</p>
       </div>
 
+      ${authContent}
     </section>
   `;
 }
@@ -4487,6 +4517,26 @@ case "shipping-rate":
     const target = event.target;
 
     if (!(target instanceof Element)) return;
+
+    
+    // OPEN LOGIN AND AUTH SCREENS
+    const loginButton = target.closest("#gm-open-login");
+
+    if (loginButton) {
+      event.preventDefault();
+      authScreen("login");
+      app.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    const authButton = target.closest("[data-auth-view]");
+
+    if (authButton) {
+      event.preventDefault();
+      authScreen(authButton.dataset.authView);
+      app.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
 
     const button = target.closest("[data-action]");
     if (!button) return;
