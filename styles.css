@@ -1369,17 +1369,19 @@ footer .brand {
 
 .gm-header {
   width: 100%;
-  padding: 18px 7%;
+  padding: 16px 7%;
   background: #fff;
   border-bottom: 1px solid var(--line);
   box-shadow: 0 5px 20px rgba(20, 50, 38, .04);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .gm-header-top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 20px;
+  width: 100%;
 }
 
 .gm-brand-area {
@@ -1422,36 +1424,52 @@ footer .brand {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
 
 .gm-top-menu button {
-  border-radius: 9px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
 }
 
 @media (max-width: 600px) {
   .gm-header {
-    padding: 16px 5%;
+    padding: 13px 5%;
+    gap: 9px;
   }
 
-  .gm-header-top {
-    align-items: flex-start;
-    flex-direction: column;
+  .gm-brand-mark {
+    width: 38px;
+    height: 38px;
+    font-size: 21px;
   }
 
   .gm-brand-text h1 {
-    font-size: 19px;
+    font-size: 17px;
   }
 
   .gm-brand-text p {
-    font-size: 9px;
-    letter-spacing: 1px;
+    font-size: 8px;
+    letter-spacing: .8px;
   }
 
   .gm-top-menu {
-    width: 100%;
+    gap: 5px;
+    padding-top: 9px;
+  }
+
+  .gm-top-menu button {
+    padding: 7px 9px;
+    font-size: 11px;
   }
 }
+
+
 
 
 /* PREMIUM INTERNATIONAL MARKET FOOTER */
