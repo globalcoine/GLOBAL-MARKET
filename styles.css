@@ -2200,3 +2200,138 @@ footer > span {
   }
 }
 
+/* FLOATING ACCOUNT AND DASHBOARD PANELS */
+
+.gm-floating-dock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 16px 0;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e3ebe6;
+  border-radius: 14px;
+}
+
+.gm-floating-dock button {
+  border: 1px solid #dce8e1;
+  border-radius: 9px;
+  padding: 11px 15px;
+  background: #f2f8f4;
+  color: #147d62;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gm-floating-dock button:hover,
+.gm-floating-dock button.is-active {
+  background: #147d62;
+  color: #ffffff;
+}
+
+.gm-floating-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 999990;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 25, 21, .48);
+  backdrop-filter: blur(3px);
+}
+
+.gm-floating-layer.is-open {
+  display: flex;
+}
+
+.gm-floating-window {
+  width: min(850px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #fbfcfa;
+  border-radius: 17px;
+  padding: 20px;
+  box-shadow: 0 15px 55px rgba(0,0,0,.25);
+}
+
+.gm-floating-window-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  background: #fbfcfa;
+  padding: 8px 0 14px;
+  border-bottom: 1px solid #e3ebe6;
+  margin-bottom: 14px;
+}
+
+.gm-floating-window-header h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.gm-floating-close {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #e8f1ec;
+  color: #147d62;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.gm-floating-content > section {
+  margin: 0;
+}
+
+.gm-floating-content > section[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .gm-floating-dock {
+    gap: 7px;
+    padding: 10px;
+  }
+
+  .gm-floating-dock button {
+    flex: 1 1 calc(50% - 7px);
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .gm-floating-layer {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .gm-floating-window {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 19px 19px 0 0;
+    padding: 17px;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+    animation: gm-panel-slide-up .22s ease-out;
+  }
+
+  .gm-floating-window-header {
+    top: -17px;
+  }
+}
+
+@keyframes gm-panel-slide-up {
+  from {
+    transform: translateY(35px);
+    opacity: .5;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
