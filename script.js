@@ -1875,8 +1875,6 @@ function renderFloatingCartButton() {
     await loadPublicProducts();
   }
 
-  // PART 1 ENDS HERE. CONTINUE WITH PART 2.
-
   // SELLER REGISTRATION
 
   function sellerRegistrationScreen() {
@@ -1961,6 +1959,127 @@ function renderFloatingCartButton() {
     showMessage("Seller application submitted successfully.", "success");
     await loadSellerDashboard();
   }
+
+// FLOATING DASHBOARD PANEL MANAGER
+
+let gmActiveFloatingPanel = null;
+
+function setupFloatingPanels(panelSpecs, dashboardTitle) {
+  document.getElementById("gm-floating-layer")?.remove();
+  document.getElementById("gm-floating-dock")?.remove();
+
+  gmActiveFloatingPanel = null;
+
+  const headerElement = app.querySelector(".gm-header");
+  if (!headerElement) return;
+
+  const dock = document.createElement("nav");
+  dock.id = "gm-floating-dock";
+  dock.className = "gm-floating-dock";
+  dock.setAttribute("aria-label", dashboardTitle);
+
+  const layer = document.createElement("div");
+  layer.id = "gm-floating-layer";
+  layer.className = "gm-floating-layer";
+
+  const windowBox = document.createElement("div");
+  windowBox.className = "gm-floating-window";
+
+  const windowHeader = document.createElement("div");
+  windowHeader.className = "gm-floating-window-header";
+
+  const title = document.createElement("h2");
+  title.textContent = dashboardTitle;
+
+  const closeButton = document.createElement("button");
+  closeButton.type = "button";
+  closeButton.className = "gm-floating-close";
+  closeButton.textContent = "×";
+  closeButton.setAttribute("aria-label", "Close panel");
+
+  const content = document.createElement("div");
+  content.className = "gm-floating-content";
+
+  windowHeader.append(title, closeButton);
+  windowBox.append(windowHeader, content);
+  layer.appendChild(windowBox);
+
+  function closeFloatingPanel() {
+    layer.classList.remove("is-open");
+    dock.querySelectorAll("button").forEach(button => {
+      button.classList.remove("is-active");
+      button.setAttribute("aria-expanded", "false");
+    });
+
+    if (gmActiveFloatingPanel) {
+      gmActiveFloatingPanel.hidden = true;
+    }
+
+    gmActiveFloatingPanel = null;
+  }
+
+  function openFloatingPanel(panel, button, panelTitle) {
+    if (gmActiveFloatingPanel === panel) {
+      closeFloatingPanel();
+      return;
+    }
+
+    if (gmActiveFloatingPanel) {
+      gmActiveFloatingPanel.hidden = true;
+    }
+
+    dock.querySelectorAll("button").forEach(item => {
+      item.classList.remove("is-active");
+      item.setAttribute("aria-expanded", "false");
+    });
+
+    gmActiveFloatingPanel = panel;
+    panel.hidden = false;
+
+    title.textContent = panelTitle;
+    layer.classList.add("is-open");
+
+    button.classList.add("is-active");
+    button.setAttribute("aria-expanded", "true");
+  }
+
+  panelSpecs.forEach(spec => {
+    const panel = spec.element;
+
+    if (!panel) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = spec.label;
+    button.setAttribute("aria-expanded", "false");
+
+    button.addEventListener("click", () => {
+      openFloatingPanel(panel, button, spec.label);
+    });
+
+    dock.appendChild(button);
+
+    panel.hidden = true;
+    content.appendChild(panel);
+  });
+
+  closeButton.addEventListener("click", closeFloatingPanel);
+
+  layer.addEventListener("click", event => {
+    if (event.target === layer) {
+      closeFloatingPanel();
+    }
+  });
+
+  window.addEventListener("keydown", event => {
+    if (event.key === "Escape" && layer.classList.contains("is-open")) {
+      closeFloatingPanel();
+    }
+  });
+
+  headerElement.insertAdjacentElement("afterend", dock);
+  app.appendChild(layer);
+}
 
   // SELLER DASHBOARD
 
@@ -2283,13 +2402,55 @@ function sellerScreen() {
     </main>
   `;
 
-  renderFloatingCartButton();
+// FLOATING SELLER PANELS
+const sellerDashboard = app.querySelector(".gm-dashboard");
+
+if (sellerDashboard) {
+  const sellerPanels = [
+    {
+      element: sellerDashboard.querySelector(".gm-seller-summary"),
+      label: "Seller Account"
+    },
+    {
+      element: sellerDashboard.querySelector(
+        "#gm-my-orders"
+      )?.closest(".gm-dashboard-card"),
+      label: "My Orders"
+    },
+    {
+      element: sellerDashboard.querySelector(
+        "#gm-add-product-form"
+      )?.closest(".gm-dashboard-card"),
+      label: "Add Product"
+    },
+    {
+      element: sellerDashboard.querySelector(
+        "#gm-seller-products"
+      )?.closest(".gm-dashboard-card"),
+      label: "My Products"
+    },
+    {
+      element: sellerDashboard.querySelector("#gm-shipping-panel"),
+      label: "Shipping Settings"
+    },
+    {
+      element: sellerDashboard.querySelector(
+        "#gm-seller-reviews"
+      )?.closest(".gm-dashboard-card"),
+      label: "Customer Reviews"
+    }
+  ].filter(item => item.element);
+
+  setupFloatingPanels(sellerPanels, "Seller Dashboard");
+}
+
+renderFloatingCartButton();
 renderCart();
 loadMyOrders();
 loadSellerProducts();
 loadSellerReviews();
 loadSellerShippingRates();
-}
+
 
   // SELLER PRODUCT LIST
 
@@ -3129,14 +3290,22 @@ async function addSellerProduct(form) {
     await loadPublicProducts();
   }
 
-  // PART 2 ENDS HERE. CONTINUE WITH PART 3.
+// ADMIN DASHBOARD
 
-  // ADMIN DASHBOARD
-
-  async function adminScreen() {
+async function adminScreen() {
     app.innerHTML = `
       ${header("Admin Dashboard")}
 
+      <section class="gm-panel">
+        <div class="gm-row">
+          <h2>Administration</h2>
+
+          <button data-action="logout" class="gm-button secondary">
+            Sign Out
+          </button>
+        </div>
+
+        <button data-
       <section class="gm-panel">
         <div class="gm-row">
           <h2>Administration</h2>
@@ -4096,20 +4265,32 @@ case "delete-shipping-rate":
         break;
 
       case "admin-orders":
-        await loadAdminOrders();
-        break;
+  await loadAdminOrders();
+  document.querySelector(
+    '#gm-floating-dock button'
+  )?.click();
+  break;
 
-      case "admin-sellers":
-        await loadAdminSellers();
-        break;
+case "admin-sellers":
+  await loadAdminSellers();
+  document.querySelector(
+    '#gm-floating-dock button'
+  )?.click();
+  break;
 
-      case "admin-products":
-        await loadAdminProducts();
-        break;
+case "admin-products":
+  await loadAdminProducts();
+  document.querySelector(
+    '#gm-floating-dock button'
+  )?.click();
+  break;
 
-      case "admin-reviews":
-        await loadAdminReviews();
-        break;
+case "admin-reviews":
+  await loadAdminReviews();
+  document.querySelector(
+    '#gm-floating-dock button'
+  )?.click();
+  break;
 
       case "moderate-review":
         await moderateProductReview(id, button.dataset.value);
