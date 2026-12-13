@@ -718,9 +718,22 @@ textarea {
     font-size: 11px;
   }
 
-  .sign-in {
-    display: none;
+ /* SHOW SIGN IN BUTTON ON MOBILE */
+
+@media (max-width: 700px) {
+  .topbar .sign-in {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: 7px 9px;
+    font-size: 11px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
   }
+}
 
   .hero {
     padding: 55px 7% 35px;
