@@ -486,12 +486,22 @@ function header(title = "GLOBAL MARKET") {
 
   // AUTHENTICATION SCREENS
 
-  function authScreen() {
-    app.innerHTML = `
-      ${header()}
+function authScreen() {
+  app.innerHTML = `
+    ${header()}
 
-      <section class="gm-panel gm-form">
+    <section class="gm-panel gm-form gm-auth-page">
+
+      <div class="gm-auth-heading">
+        <p class="gm-auth-eyebrow">INTERNATIONAL GLOBAL MARKET</p>
+        <h2>Welcome Back</h2>
+        <p>Sign in or create your account to explore global opportunities.</p>
+      </div>
+
+      <div class="gm-auth-card">
+
         <h2>Sign in</h2>
+        <p>Access your marketplace account.</p>
 
         <form id="gm-login-form" data-form="login">
           <label>Email</label>
@@ -504,13 +514,16 @@ function header(title = "GLOBAL MARKET") {
           <button type="submit">Sign In</button>
         </form>
 
-        <hr>
+      </div>
+
+      <div class="gm-auth-card">
 
         <h2>Create an account</h2>
+        <p>Join our international marketplace.</p>
 
         <form id="gm-register-form" data-form="register">
           <label>Full name</label>
-          <input name="full_name" required>
+          <input name="full_name" required autocomplete="name">
 
           <label>Email</label>
           <input type="email" name="email" required autocomplete="email">
@@ -519,20 +532,28 @@ function header(title = "GLOBAL MARKET") {
           <input type="password" name="password" minlength="8"
                  required autocomplete="new-password">
 
-          <button type="submit">Register</button>
+          <button type="submit">Create Account</button>
         </form>
 
-        <hr>
+      </div>
+
+      <div class="gm-auth-card gm-reset-card">
 
         <h3>Forgot password?</h3>
+        <p>Enter your email to receive a password reset link.</p>
 
         <form id="gm-reset-form" data-form="password-reset">
-          <input type="email" name="email" placeholder="Your email" required>
+          <input type="email" name="email"
+                 placeholder="Your email" required autocomplete="email">
+
           <button type="submit">Send Password Reset Link</button>
         </form>
-      </section>
-    `;
-  }
+
+      </div>
+
+    </section>
+  `;
+}
 
   function recoveryScreen() {
     app.innerHTML = `
