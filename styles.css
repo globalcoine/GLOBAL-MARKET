@@ -2142,3 +2142,61 @@ footer > span {
     z-index: 10 !important;
   }
 }
+
+/* COMPACT WEBSITE NAVIGATION */
+
+.topbar {
+  padding: 10px 4% !important;
+  gap: 8px !important;
+}
+
+.topbar .brand-mark {
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 19px !important;
+}
+
+.topbar .brand-name {
+  font-size: 11px !important;
+}
+
+.topbar nav {
+  gap: 8px !important;
+}
+
+.topbar nav a {
+  font-size: 11px !important;
+  padding: 5px 6px !important;
+}
+
+.topbar .sign-in {
+  font-size: 11px !important;
+  padding: 6px 9px !important;
+}
+
+.gm-top-menu button {
+  font-size: 11px !important;
+  padding: 6px 9px !important;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    padding: 9px 4% !important;
+    gap: 6px !important;
+  }
+
+  .topbar nav {
+    gap: 5px !important;
+  }
+
+  .topbar nav a {
+    font-size: 10px !important;
+    padding: 4px !important;
+  }
+
+  .topbar .sign-in {
+    font-size: 10px !important;
+    padding: 6px 8px !important;
+  }
+}
+
