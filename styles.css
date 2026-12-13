@@ -1364,3 +1364,92 @@ footer .brand {
     padding: 21px;
   }
 }
+
+/* INTERNATIONAL GLOBAL MARKET APP HEADER */
+
+.gm-header {
+  width: 100%;
+  padding: 18px 7%;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 5px 20px rgba(20, 50, 38, .04);
+}
+
+.gm-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.gm-brand-area {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.gm-brand-mark {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #1a9874, #10664f);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 850;
+  box-shadow: 0 6px 15px rgba(20, 125, 98, .2);
+}
+
+.gm-brand-text h1 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -.6px;
+  line-height: 1.3;
+}
+
+.gm-brand-text p {
+  margin: 4px 0 0;
+  color: var(--green);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.gm-top-menu {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.gm-top-menu button {
+  border-radius: 9px;
+}
+
+@media (max-width: 600px) {
+  .gm-header {
+    padding: 16px 5%;
+  }
+
+  .gm-header-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gm-brand-text h1 {
+    font-size: 19px;
+  }
+
+  .gm-brand-text p {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .gm-top-menu {
+    width: 100%;
+  }
+}
+
