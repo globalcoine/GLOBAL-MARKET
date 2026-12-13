@@ -2234,13 +2234,13 @@ function sellerScreen() {
   `;
 
   renderFloatingCartButton();
-  renderCart();
-  loadMyOrders();
-  loadSellerProducts();
-  loadSellerReviews();
+renderCart();
+loadMyOrders();
+loadSellerProducts();
+loadSellerReviews();
+loadSellerShippingRates();
 }
 
- 
   // SELLER PRODUCT LIST
 
   async function loadSellerProducts() {
@@ -2732,6 +2732,223 @@ async function addSellerProduct(form) {
     showMessage("Product updated.", "success");
     await loadSellerProducts();
     await loadPublicProducts();
+  }
+
+  // SELLER SHIPPING RATE MANAGEMENT
+
+  async function loadSellerShippingRates() {
+    const container = document.getElementById(
+      "gm-seller-shipping-rates"
+    );
+
+    if (!container || !currentSeller) return;
+
+    container.textContent = "Loading shipping rates...";
+
+    const { data, error } = await supabase
+      .from("shipping_rates")
+      .select("*")
+      .eq("seller_id", currentSeller.id)
+      .order("country_code", { ascending: true })
+      .order("min_weight_kg", { ascending: true });
+
+    if (error) {
+      container.textContent =
+        "Could not load shipping rates: " + error.message;
+      return;
+    }
+
+    if (!data || !data.length) {
+      container.innerHTML =
+        "<p>No shipping rates added yet.</p>";
+      return;
+    }
+
+    container.innerHTML = `
+      <h3>Saved Shipping Rates</h3>
+
+      <div class="gm-shipping-rates-list">
+        ${data.map(rate => `
+          <article class="gm-card gm-shipping-rate">
+
+            <h4>
+              ${escapeHTML(rate.country_code)}
+            </h4>
+
+            <p>
+              Weight:
+              ${Number(rate.min_weight_kg).toFixed(3)}
+              -
+              ${Number(rate.max_weight_kg).toFixed(3)} kg
+            </p>
+
+            <p>
+              Shipping Fee:
+              ${money(rate.shipping_fee_eur)}
+            </p>
+
+            <p>
+              Delivery:
+              ${Number(rate.delivery_days_min)}
+              -
+              ${Number(rate.delivery_days_max)} days
+            </p>
+
+            <button
+              type="button"
+              class="gm-button danger"
+              data-action="delete-shipping-rate"
+              data-id="${escapeHTML(rate.id)}">
+              Delete Shipping Rate
+            </button>
+
+          </article>
+        `).join("")}
+      </div>
+    `;
+  }
+
+
+  async function saveSellerShippingRate(form) {
+    if (!currentUser || !currentSeller) {
+      showMessage("Seller account not found.", "error");
+      return;
+    }
+
+    const formData = new FormData(form);
+
+    const countryCode = String(
+      formData.get("country_code") || ""
+    ).trim().toUpperCase();
+
+    const minWeight = Number(
+      formData.get("min_weight_kg")
+    );
+
+    const maxWeight = Number(
+      formData.get("max_weight_kg")
+    );
+
+    const shippingFee = Number(
+      formData.get("shipping_fee_eur")
+    );
+
+    const deliveryMin = Number(
+      formData.get("delivery_days_min")
+    );
+
+    const deliveryMax = Number(
+      formData.get("delivery_days_max")
+    );
+
+    if (
+      !/^[A-Z]{2}$/.test(countryCode) ||
+      !Number.isFinite(minWeight) ||
+      !Number.isFinite(maxWeight) ||
+      !Number.isFinite(shippingFee) ||
+      !Number.isInteger(deliveryMin) ||
+      !Number.isInteger(deliveryMax) ||
+      minWeight < 0 ||
+      maxWeight <= minWeight ||
+      shippingFee < 0 ||
+      deliveryMin < 1 ||
+      deliveryMax < deliveryMin
+    ) {
+      showMessage(
+        "Please enter valid shipping information.",
+        "error"
+      );
+      return;
+    }
+
+    const submitButton = form.querySelector(
+      'button[type="submit"]'
+    );
+
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = "Saving...";
+    }
+
+    try {
+      const shippingRate = {
+        seller_id: currentSeller.id,
+        country_code: countryCode,
+        min_weight_kg: minWeight,
+        max_weight_kg: maxWeight,
+        shipping_fee_eur: shippingFee,
+        delivery_days_min: deliveryMin,
+        delivery_days_max: deliveryMax
+      };
+
+      const { error } = await supabase
+        .from("shipping_rates")
+        .insert(shippingRate);
+
+      if (error) {
+        throw error;
+      }
+
+      showMessage(
+        "Shipping rate saved successfully.",
+        "success"
+      );
+
+      form.reset();
+
+      await loadSellerShippingRates();
+
+    } catch (error) {
+      console.error("Shipping rate save error:", error);
+
+      showMessage(
+        "Shipping rate could not be saved: " +
+          error.message,
+        "error"
+      );
+
+    } finally {
+      if (submitButton && submitButton.isConnected) {
+        submitButton.disabled = false;
+        submitButton.textContent = "Save Shipping Rate";
+      }
+    }
+  }
+
+
+  async function deleteSellerShippingRate(rateId) {
+    if (!currentUser || !currentSeller) {
+      showMessage("Seller account not found.", "error");
+      return;
+    }
+
+    if (!window.confirm(
+      "Delete this shipping rate permanently?"
+    )) {
+      return;
+    }
+
+    const { error } = await supabase
+      .from("shipping_rates")
+      .delete()
+      .eq("id", rateId)
+      .eq("seller_id", currentSeller.id);
+
+    if (error) {
+      showMessage(
+        "Shipping rate could not be deleted: " +
+          error.message,
+        "error"
+      );
+      return;
+    }
+
+    showMessage(
+      "Shipping rate deleted successfully.",
+      "success"
+    );
+
+    await loadSellerShippingRates();
   }
 
   // SELLER REVIEW MANAGEMENT
@@ -3815,7 +4032,9 @@ case "select-product-size":
       case "delete-product":
         await deleteSellerProduct(id);
         break;
-
+case "delete-shipping-rate":
+  await deleteSellerShippingRate(id);
+  break;
       case "toggle-product":
         await setSellerProductActive(
           id,
@@ -4223,7 +4442,9 @@ app.addEventListener("change", event => {
         case "add-product":
           await addSellerProduct(form);
           break;
-
+case "shipping-rate":
+  await saveSellerShippingRate(form);
+  break;
         case "product-review":
           await submitProductReview(form);
           break;
