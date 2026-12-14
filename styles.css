@@ -2460,3 +2460,9 @@ footer > span {
     font-size: 12px;
   }
 }
+
+/* Hide public homepage while user dashboard is active */
+
+body.gm-account-active .gm-public-home {
+  display: none !important;
+}
