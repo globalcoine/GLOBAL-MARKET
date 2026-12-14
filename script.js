@@ -3293,39 +3293,54 @@ async function addSellerProduct(form) {
 // ADMIN DASHBOARD
 
 async function adminScreen() {
-    app.innerHTML = `
-      ${header("Admin Dashboard")}
+  app.innerHTML = `
+    ${header("Admin Dashboard")}
 
-      <section class="gm-panel">
-        <div class="gm-row">
-          <h2>Administration</h2>
+    <section class="gm-panel">
+      <div class="gm-row">
+        <h2>Administration</h2>
 
-          <button data-action="logout" class="gm-button secondary">
-            Sign Out
-          </button>
-        </div>
+        <button data-action="logout" class="gm-button secondary">
+          Sign Out
+        </button>
+      </div>
 
-        <button data-
-      <section class="gm-panel">
-        <div class="gm-row">
-          <h2>Administration</h2>
+      <div class="gm-admin-navigation">
+        <button data-action="admin-orders" class="gm-button">
+          Orders
+        </button>
 
-          <button data-action="logout" class="gm-button secondary">
-            Sign Out
-          </button>
-        </div>
+        <button data-action="admin-sellers" class="gm-button">
+          Sellers
+        </button>
 
-        <button data-action="admin-orders">Orders</button>
-        <button data-action="admin-sellers">Sellers</button>
-        <button data-action="admin-products">Products</button>
-        <button data-action="admin-reviews">Reviews</button>
-      </section>
+        <button data-action="admin-products" class="gm-button">
+          Products
+        </button>
 
-      <section class="gm-panel" id="gm-admin-content">
-        Select an administration section.
-      </section>
-    `;
-  }
+        <button data-action="admin-reviews" class="gm-button">
+          Reviews
+        </button>
+      </div>
+    </section>
+
+    <section class="gm-panel" id="gm-admin-content">
+      Select an administration section.
+    </section>
+  `;
+
+  const adminContent = document.getElementById("gm-admin-content");
+
+  setupFloatingPanels(
+    [
+      {
+        label: "Administration",
+        element: adminContent
+      }
+    ],
+    "Admin Dashboard"
+  );
+}
 
   // ADMIN ORDERS
 
@@ -4265,32 +4280,25 @@ case "delete-shipping-rate":
         break;
 
       case "admin-orders":
-  await loadAdminOrders();
-  document.querySelector(
-    '#gm-floating-dock button'
-  )?.click();
-  break;
+        await loadAdminOrders();
+        document.querySelector("#gm-floating-dock button")?.click();
+        break;
 
-case "admin-sellers":
-  await loadAdminSellers();
-  document.querySelector(
-    '#gm-floating-dock button'
-  )?.click();
-  break;
+      case "admin-sellers":
+        await loadAdminSellers();
+        document.querySelector("#gm-floating-dock button")?.click();
+        break;
 
-case "admin-products":
-  await loadAdminProducts();
-  document.querySelector(
-    '#gm-floating-dock button'
-  )?.click();
-  break;
+      case "admin-products":
+        await loadAdminProducts();
+        document.querySelector("#gm-floating-dock button")?.click();
+        break;
 
-case "admin-reviews":
-  await loadAdminReviews();
-  document.querySelector(
-    '#gm-floating-dock button'
-  )?.click();
-  break;
+      case "admin-reviews":
+        await loadAdminReviews();
+        document.querySelector("#gm-floating-dock button")?.click();
+        break;
+
 
       case "moderate-review":
         await moderateProductReview(id, button.dataset.value);
@@ -4300,9 +4308,8 @@ case "admin-reviews":
         await toggleProductReviews(id);
         break;
         
-
 case "view-product-image":
-  openProductImage(button.dataset.url);
+  openProductImage(button.dataset.url, button);
   break;
 
 case "select-product-image":
