@@ -5398,9 +5398,13 @@
   // ACTION HANDLER
   // -----------------------------------------------------
 
-  async function handleAction(button, event) {
-    const action = button.dataset.action;
+ 
+async function handleAction(button, event) {
+  const action = button?.dataset?.action;
 
+  if (!action) return;
+
+  try {
     switch (action) {
       case "show-login":
         authScreen();
@@ -5420,17 +5424,27 @@
 
       case "go-home":
         closeFloatingPanels();
-
         document.getElementById("home")?.scrollIntoView({
           behavior: "smooth"
         });
         break;
 
+      case "go-marketplace":
+        closeFloatingPanels();
+        document.getElementById("marketplace")?.scrollIntoView({
+          behavior: "smooth"
+        });
+        break;
+
+      case "go-categories":
+        closeFloatingPanels();
+        document.getElementById("categories")?.scrollIntoView({
+          behavior: "smooth"
+        });
+        break;
+
       case "toggle-panel":
-        toggleFloatingPanel(
-          button.dataset.panel,
-          button
-        );
+        toggleFloatingPanel(button.dataset.panel, button);
         break;
 
       case "close-floating-panel":
@@ -5447,7 +5461,7 @@
         break;
 
       case "checkout":
-        checkout();
+        await checkout();
         break;
 
       case "cancel-checkout":
@@ -5478,10 +5492,7 @@
         break;
 
       case "open-product-image":
-        openProductImage(
-          button.dataset.productId,
-          0
-        );
+        openProductImage(button.dataset.productId, 0);
         break;
 
       case "close-lightbox":
@@ -5516,15 +5527,11 @@
         break;
 
       case "mark-sold-out":
-        await markSellerProductSoldOut(
-          button.dataset.productId
-        );
+        await markSellerProductSoldOut(button.dataset.productId);
         break;
 
       case "delete-shipping-rate":
-        await deleteSellerShippingRate(
-          button.dataset.rateId
-        );
+        await deleteSellerShippingRate(button.dataset.rateId);
         break;
 
       case "seller-approval":
@@ -5577,9 +5584,22 @@
         break;
 
       default:
+        console.warn("GLOBAL MARKET: Unknown action:", action);
         break;
     }
+  } catch (error) {
+    console.error(
+      "GLOBAL MARKET action error:",
+      action,
+      error
+    );
+
+    showMessage(
+      "This action could not be completed. Please try again.",
+      "error"
+    );
   }
+}
 
   // -----------------------------------------------------
   // FORM SUBMISSION HANDLER
@@ -5665,12 +5685,14 @@
   // CLICK HANDLER
   // -----------------------------------------------------
 
-  app.addEventListener("click", async event => {
-    const button = event.target.closest(
-      "[data-action]"
-    );
+  document.addEventListener("click", async event => {
+    const target = event.target;
 
-    if (!button || !app.contains(button)) return;
+    if (!(target instanceof Element)) return;
+
+    const button = target.closest("[data-action]");
+
+    if (!button) return;
 
     event.preventDefault();
 
