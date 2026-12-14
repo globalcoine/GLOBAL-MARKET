@@ -2658,14 +2658,14 @@ function authScreen() {
       </section>
     `;
 
-    renderBuyerTopMenu();
+        renderBuyerTopMenu();
 
     await loadMyOrders();
 
-    renderPublicProducts();
+    await loadPublicProducts();
+
     renderFloatingCartButton();
   }
-
   // -----------------------------------------------------
   // SUBMIT PRODUCT REVIEW
   // -----------------------------------------------------
