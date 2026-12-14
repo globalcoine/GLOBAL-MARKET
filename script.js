@@ -1929,11 +1929,17 @@
   // AUTHENTICATION, PROFILES, BUYER DASHBOARD AND REVIEWS
   // =====================================================
 
+ 
   // -----------------------------------------------------
   // AUTH SCREEN
   // -----------------------------------------------------
 
   function authScreen() {
+
+    // Remove dashboard menus when showing Sign In
+    document.getElementById("gm-seller-top-menu")?.remove();
+    document.getElementById("gm-buyer-top-menu")?.remove();
+
     app.innerHTML = `
       ${header("Welcome to GLOBAL MARKET")}
 
@@ -1978,6 +1984,7 @@
       </section>
     `;
   }
+
 
   // -----------------------------------------------------
   // REGISTRATION SCREEN
