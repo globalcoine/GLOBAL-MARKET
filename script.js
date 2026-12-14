@@ -2511,6 +2511,7 @@
     }
   }
 
+ 
   // -----------------------------------------------------
   // BUYER DASHBOARD
   // -----------------------------------------------------
@@ -2542,41 +2543,6 @@
             Sign Out
           </button>
         </div>
-
-        <nav class="gm-floating-dock"
-          aria-label="Buyer dashboard menu">
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="buyer-products">
-            Marketplace
-          </button>
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="buyer-orders">
-            My Orders
-          </button>
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="buyer-account">
-            My Account
-          </button>
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="go-home">
-            Home
-          </button>
-        </nav>
 
         <div class="gm-floating-window"
           data-floating-panel="buyer-products">
@@ -2665,6 +2631,8 @@
 
       </section>
     `;
+
+    renderBuyerTopMenu();
 
     await loadMyOrders();
 
@@ -3025,6 +2993,112 @@
     }
   }
 
+
+  // -----------------------------------------------------
+  // BUYER TOP MENU
+  // -----------------------------------------------------
+
+  function renderBuyerTopMenu() {
+    const topbarNav = document.querySelector(".topbar nav");
+
+    if (!topbarNav) {
+      console.error("GLOBAL MARKET: Top navigation not found.");
+      return;
+    }
+
+    document.getElementById("gm-seller-top-menu")?.remove();
+    document.getElementById("gm-buyer-top-menu")?.remove();
+
+    topbarNav.insertAdjacentHTML("afterend", `
+      <nav id="gm-buyer-top-menu"
+        aria-label="Buyer dashboard menu">
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="buyer-products">
+          Marketplace
+        </button>
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="buyer-orders">
+          My Orders
+        </button>
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="buyer-account">
+          My Account
+        </button>
+
+        <button type="button"
+          data-action="go-home">
+          Home
+        </button>
+
+      </nav>
+    `);
+  }
+
+  // -----------------------------------------------------
+  // SELLER TOP MENU
+  // -----------------------------------------------------
+
+  function renderSellerTopMenu() {
+    const topbarNav = document.querySelector(".topbar nav");
+
+    if (!topbarNav) {
+      console.error("GLOBAL MARKET: Top navigation not found.");
+      return;
+    }
+
+    document.getElementById("gm-seller-top-menu")?.remove();
+    document.getElementById("gm-buyer-top-menu")?.remove();
+
+    topbarNav.insertAdjacentHTML("afterend", `
+      <nav id="gm-seller-top-menu"
+        aria-label="Seller dashboard menu">
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="seller-summary">
+          Dashboard
+        </button>
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="seller-orders">
+          My Orders
+        </button>
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="seller-add-product">
+          Add Product
+        </button>
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="seller-products">
+          Products
+        </button>
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="seller-shipping">
+          Shipping
+        </button>
+
+        <button type="button"
+          data-action="toggle-panel"
+          data-panel="seller-reviews">
+          Reviews
+        </button>
+
+      </nav>
+    `);
+  }
+
   // -----------------------------------------------------
   // SELLER DASHBOARD SCREEN
   // -----------------------------------------------------
@@ -3065,58 +3139,6 @@
             Sign Out
           </button>
         </div>
-
-        <nav class="gm-floating-dock"
-          aria-label="Seller dashboard menu">
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="seller-summary">
-            Dashboard
-          </button>
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="seller-orders">
-            My Orders
-          </button>
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="seller-add-product">
-            Add Product
-          </button>
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="seller-products">
-            Products
-          </button>
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="seller-shipping">
-            Shipping
-          </button>
-
-          <button
-            type="button"
-            class="gm-dock-button"
-            data-action="toggle-panel"
-            data-panel="seller-reviews">
-            Reviews
-          </button>
-        </nav>
 
         <div class="gm-floating-window"
           data-floating-panel="seller-summary">
@@ -3366,6 +3388,8 @@
 
       </section>
     `;
+
+    renderSellerTopMenu();
 
     renderFloatingCartButton();
 
