@@ -2466,145 +2466,156 @@ footer > span {
 body.gm-account-active .gm-public-home {
   display: none !important;
 }
+
 /* =========================================
-   GLOBAL MARKET - FINAL MOBILE AUTH FIX
+   GLOBAL MARKET - LOGIN PAGE
    ========================================= */
 
-/* Keep authentication form inside the app */
+/* Hide public homepage while login is displayed */
 
-#global-market-app {
-  width: 100%;
-  min-width: 0;
+body:has(#gm-login-form) .gm-public-home {
+  display: none !important;
 }
 
-/* Authentication page layout */
+/* Login page */
 
-#global-market-app .auth-section,
-#global-market-app .gm-auth-page {
-  width: min(100% - 30px, 480px);
-  max-width: 480px;
-  margin: 30px auto;
-  padding: 25px;
-  box-sizing: border-box;
+.gm-login-page {
+  width: 100%;
+  min-height: 480px;
+  padding: 35px 16px 55px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: #f7faf8;
+}
+
+.gm-login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 30px;
   background: #ffffff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
+  border: 1px solid #e6ece8;
+  border-radius: 17px;
+  box-shadow: 0 10px 30px rgba(20, 50, 38, .06);
 }
 
-/* Force authentication forms into vertical layout */
-
-#global-market-app .auth-form,
-#global-market-app .auth-section form,
-#global-market-app .gm-auth-card form,
-#global-market-app .gm-auth-page form,
-#global-market-app form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  width: 100%;
-  min-width: 0;
+.gm-login-heading {
+  margin-bottom: 25px;
 }
 
-/* Labels must occupy their own row */
+.gm-login-eyebrow {
+  color: #147d62;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
 
-#global-market-app .auth-form label,
-#global-market-app .auth-section label,
-#global-market-app .gm-auth-card label,
-#global-market-app .gm-auth-page label,
-#global-market-app form label {
+.gm-login-heading h2 {
+  margin: 10px 0;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+.gm-login-heading > p:last-child {
+  color: #697773;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Login form */
+
+.gm-login-form {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 7px;
+  gap: 17px;
   width: 100%;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 650;
 }
 
-/* Input fields */
+.gm-login-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  color: #263b34;
+  font-size: 13px;
+  font-weight: 700;
+}
 
-#global-market-app .auth-form input,
-#global-market-app .auth-section input,
-#global-market-app .gm-auth-card input,
-#global-market-app .gm-auth-page input,
-#global-market-app form input,
-#global-market-app form select,
-#global-market-app form textarea {
+.gm-login-form input {
   display: block;
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 47px;
+  min-height: 48px;
   margin: 0;
   padding: 12px 14px;
-  box-sizing: border-box;
-  border: 1px solid var(--line);
+  border: 1px solid #dfe9e2;
   border-radius: 9px;
-  background: #ffffff;
-  color: var(--ink);
+  background: #fbfdfb;
+  color: #14221f;
   font-size: 16px;
-}
-
-/* Authentication buttons */
-
-#global-market-app .auth-form button,
-#global-market-app .auth-section button,
-#global-market-app .gm-auth-card button,
-#global-market-app .gm-auth-page button,
-#global-market-app form button {
-  width: 100%;
-  max-width: 100%;
-  min-height: 46px;
-  margin: 0;
   box-sizing: border-box;
 }
 
-/* Separate login page from public homepage */
-
-@supports selector(body:has(*)) {
-  body:has(#global-market-app .auth-section) .gm-public-home,
-  body:has(#global-market-app .gm-auth-page) .gm-public-home {
-    display: none !important;
-  }
+.gm-login-form input:focus {
+  outline: none;
+  border-color: #147d62;
+  box-shadow: 0 0 0 3px rgba(20, 125, 98, .09);
 }
 
-/* Mobile authentication spacing */
+.gm-login-submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 5px;
+  border: 0;
+  border-radius: 10px;
+  background: #147d62;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.gm-login-submit:hover {
+  background: #10664f;
+}
+
+/* Register and password reset */
+
+.gm-login-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.gm-login-links button {
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: #147d62;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.gm-login-links button:hover {
+  text-decoration: underline;
+}
+
+/* Mobile */
 
 @media (max-width: 600px) {
-  #global-market-app .auth-section,
-  #global-market-app .gm-auth-page {
-    width: calc(100% - 28px);
-    margin: 20px auto;
-    padding: 20px;
+  .gm-login-page {
+    min-height: 400px;
+    padding: 22px 14px 35px;
   }
 
-  #global-market-app .auth-section h2,
-  #global-market-app .gm-auth-heading h2 {
+  .gm-login-card {
+    padding: 22px 18px;
+    border-radius: 14px;
+  }
+
+  .gm-login-heading h2 {
     font-size: 27px;
-    line-height: 1.25;
   }
-
-  #global-market-app .auth-form,
-  #global-market-app form {
-    gap: 13px;
-  }
-
-  #global-market-app form label {
-    font-size: 13px;
-  }
-}
-
-/* Prevent horizontal overflow */
-
-html,
-body {
-  max-width: 100%;
-  overflow-x: hidden;
-}
-
-#global-market-app,
-#global-market-app * {
-  min-width: 0;
 }
