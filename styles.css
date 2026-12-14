@@ -2410,3 +2410,53 @@ footer > span {
     font-size: 11px;
   }
 }
+
+/* GLOBAL MARKET DASHBOARD TOP MENUS */
+
+#gm-seller-top-menu,
+#gm-buyer-top-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  background: #ffffff;
+  border-top: 1px solid #e6ece8;
+  border-bottom: 1px solid #e6ece8;
+  position: relative;
+  z-index: 9999;
+}
+
+#gm-seller-top-menu button,
+#gm-buyer-top-menu button {
+  padding: 9px 13px;
+  border: 1px solid #dce8e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #147d62;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#gm-seller-top-menu button:hover,
+#gm-buyer-top-menu button:hover {
+  background: #e8f5ef;
+}
+
+@media (max-width: 600px) {
+  #gm-seller-top-menu,
+  #gm-buyer-top-menu {
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 9px;
+  }
+
+  #gm-seller-top-menu button,
+  #gm-buyer-top-menu button {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
