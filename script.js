@@ -4245,7 +4245,13 @@ case "select-product-size":
       case "logout":
         await signOut();
         break;
-
+case "login":
+  authScreen("login");
+  app.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+  break;
       case "seller-subscription-payment":
         await startSellerSubscriptionCheckout();
         break;
