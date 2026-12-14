@@ -4379,6 +4379,11 @@
     gmActiveFloatingPanel = null;
   }
 
+  
+  // -----------------------------------------------------
+  // TOGGLE FLOATING DASHBOARD PANELS
+  // -----------------------------------------------------
+
   function toggleFloatingPanel(panelName, button = null) {
     const panel = document.querySelector(
       `[data-floating-panel="${CSS.escape(panelName)}"]`
@@ -4410,11 +4415,6 @@
       );
 
     matchingButton?.classList.add("active");
-
-    panel.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest"
-    });
   }
 
   // -----------------------------------------------------
