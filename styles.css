@@ -2356,3 +2356,57 @@ footer > span {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* GLOBAL MARKET - TOP NAVIGATION IMPROVEMENT */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4%;
+  min-height: auto;
+}
+
+.topbar .brand {
+  flex-shrink: 0;
+}
+
+.topbar nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.gm-header {
+  position: relative;
+}
+
+.gm-top-menu {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 700px) {
+  .topbar {
+    position: sticky;
+    padding: 10px 4% !important;
+    gap: 9px !important;
+  }
+
+  .topbar nav {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 7px;
+  }
+
+  .topbar nav a {
+    font-size: 11px;
+  }
+}
