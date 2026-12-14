@@ -774,78 +774,84 @@ function attachBuyerSearch() {
   }
 }
 
+async function startGlobalMarket() {
+  pageStyles();
 
-  async function loadPublicProducts() {
-    const container = document.getElementById("gm-public-products");
-    if (!container) return;
+  const withTimeout = (promise, milliseconds = 15000) =>
+    Promise.race([
+      promise,
+      new Promise((_, reject) =>
+        setTimeout(
+          () => reject(new Error("Request timed out.")),
+          milliseconds
+        )
+      )
+    ]);
 
-    container.textContent = "Loading products...";
+  // Load authentication session.
+  try {
+    const { data, error } = await withTimeout(
+      supabase.auth.getSession()
+    );
 
-    try {
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .eq("is_active", true)
-        .eq("approval_status", "approved")
-        .order("created_at", { ascending: false });
+    if (error) throw error;
 
-      if (error) {
-        console.error("GLOBAL MARKET public products error:", error);
-        container.textContent = "Could not load products: " + error.message;
-        return;
-      }
+    currentUser = data.session?.user || null;
 
-      publicProducts = data || [];
-      reviewStats = {};
+  } catch (error) {
+    console.error("GLOBAL MARKET session error:", error);
 
-      const productIds = publicProducts.map(product => product.id);
-
-      if (productIds.length) {
-        const { data: stats, error: statsError } = await supabase
-          .from("gm_product_review_stats")
-          .select("product_id,average_rating,review_count")
-          .in("product_id", productIds);
-
-        if (statsError) {
-          console.error("Product review stats error:", statsError);
-        } else {
-          (stats || []).forEach(item => {
-            reviewStats[String(item.product_id)] = item;
-          });
-        }
-      }
-
-      const categorySelect =
-        document.getElementById("gm-category-filter");
-
-      if (categorySelect) {
-        const previous = categorySelect.value;
-
-        const categories = [...new Set(
-          publicProducts.map(product => product.category).filter(Boolean)
-        )].sort();
-
-        categorySelect.innerHTML =
-          '<option value="">All Categories</option>' +
-          categories.map(category => `
-            <option value="${escapeHTML(category)}">
-              ${escapeHTML(category)}
-            </option>
-          `).join("");
-
-        categorySelect.value = previous;
-      }
-
-      renderPublicProducts();
-      renderCart();
-
-    } catch (error) {
-      console.error("GLOBAL MARKET public products error:", error);
-      container.textContent =
-        "Could not load products. Please refresh the page.";
-    }
+    currentUser = null;
+    currentProfile = null;
+    currentSeller = null;
   }
-  
+
+  document.body.classList.toggle(
+    "gm-account-active",
+    Boolean(currentUser)
+  );
+
+  const searchParams =
+    new URLSearchParams(window.location.search);
+
+  const hashParams =
+    new URLSearchParams(
+      window.location.hash.replace(/^#/, "")
+    );
+
+  const isRecovery =
+    recoveryMode ||
+    searchParams.get("type") === "recovery" ||
+    hashParams.get("type") === "recovery";
+
+  if (isRecovery) {
+    recoveryMode = true;
+    recoveryScreen();
+    return;
+  }
+
+  // Load public products.
+  try {
+    await withTimeout(loadPublicProducts(), 20000);
+  } catch (error) {
+    console.error("Products startup error:", error);
+  }
+
+  // Load account independently.
+  try {
+    await withTimeout(loadDashboard(), 20000);
+  } catch (error) {
+    console.error("Dashboard startup error:", error);
+  }
+
+  // Process Stripe return independently.
+  try {
+    await withTimeout(handleStripeReturn(), 15000);
+  } catch (error) {
+    console.error("Stripe return error:", error);
+  }
+}
+
 const selectedProductSizes = {};
 
 function selectProductSize(button) {
