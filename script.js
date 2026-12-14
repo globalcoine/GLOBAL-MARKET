@@ -445,22 +445,22 @@
     document.head.appendChild(style);
   }
 
-  
-  // -----------------------------------------------------
-  // PAGE HEADER
-  // -----------------------------------------------------
+ // -----------------------------------------------------
+// PAGE HEADER
+// -----------------------------------------------------
 
-  function header(title = "GLOBAL MARKET") {
-    return `
-      <header class="gm-header">
-        <div class="gm-brand-text">
+function header(title = "GLOBAL MARKET") {
+  return `
+    <header class="gm-page-header">
+      <div class="gm-row">
+        <div>
           <h1>${escapeHTML(title)}</h1>
           <p>Smart Global Marketplace</p>
         </div>
-      </header>
-    `;
-  }
-
+      </div>
+    </header>
+  `;
+}
 
   // -----------------------------------------------------
   // PUBLIC PRODUCT LOADING
