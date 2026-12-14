@@ -208,10 +208,17 @@ function header(title = "INTERNATIONAL GLOBAL MARKET") {
                 Marketplace
               </button>
 
-              <button type="button" data-action="seller-registration">
-                Become a Seller
-              </button>
-            `
+             <button type="button" data-action="seller-registration">
+  Become a Seller
+</button>
+
+<button
+  type="button"
+  class="gm-button"
+  data-action="login">
+  Sign In
+</button>
+`
         }
 
       </nav>
