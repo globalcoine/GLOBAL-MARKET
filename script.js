@@ -1929,63 +1929,82 @@
   // AUTHENTICATION, PROFILES, BUYER DASHBOARD AND REVIEWS
   // =====================================================
 
- 
-  // -----------------------------------------------------
-  // AUTH SCREEN
-  // -----------------------------------------------------
+ // -----------------------------------------------------
+// AUTH SCREEN
+// -----------------------------------------------------
+function authScreen() {
 
-  function authScreen() {
+  // Remove dashboard menus
+  document.getElementById("gm-seller-top-menu")?.remove();
+  document.getElementById("gm-buyer-top-menu")?.remove();
 
-    // Remove dashboard menus when showing Sign In
-    document.getElementById("gm-seller-top-menu")?.remove();
-    document.getElementById("gm-buyer-top-menu")?.remove();
+  app.innerHTML = `
+    ${header("Welcome to GLOBAL MARKET")}
 
-    app.innerHTML = `
-      ${header("Welcome to GLOBAL MARKET")}
+    <section class="gm-login-page">
 
-      <section class="gm-panel">
-        <h2>Sign In</h2>
+      <div class="gm-login-card">
 
-        <form id="gm-login-form">
-          <label>Email</label>
-          <input
-            type="email"
-            name="email"
-            required
-            autocomplete="email">
+        <div class="gm-login-heading">
+          <p class="gm-login-eyebrow">SMART GLOBAL MARKETPLACE</p>
+          <h2>Sign In</h2>
+          <p>Welcome back. Sign in to your account.</p>
+        </div>
 
-          <label>Password</label>
-          <input
-            type="password"
-            name="password"
-            required
-            autocomplete="current-password">
+        <form id="gm-login-form" class="gm-login-form">
 
-          <button type="submit" class="gm-button">
+          <label for="gm-login-email">
+            Email
+
+            <input
+              id="gm-login-email"
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              required
+              autocomplete="email">
+          </label>
+
+          <label for="gm-login-password">
+            Password
+
+            <input
+              id="gm-login-password"
+              type="password"
+              name="password"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password">
+          </label>
+
+          <button type="submit" class="gm-login-submit">
             Sign In
           </button>
+
         </form>
 
-        <p>
+        <div class="gm-login-links">
+
           <button
             type="button"
             data-action="show-register">
             Create an Account
           </button>
-        </p>
 
-        <p>
           <button
             type="button"
             data-action="show-password-reset">
             Forgot Password?
           </button>
-        </p>
-      </section>
-    `;
-  }
 
+        </div>
 
+      </div>
+
+    </section>
+  `;
+}
+ 
   // -----------------------------------------------------
   // REGISTRATION SCREEN
   // -----------------------------------------------------
