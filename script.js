@@ -5906,7 +5906,6 @@ async function handleAction(button, event) {
     }
   });
 
-
   // -----------------------------------------------------
   // CLICK HANDLER
   // -----------------------------------------------------
@@ -5921,11 +5920,24 @@ async function handleAction(button, event) {
 
     if (loginButton) {
       event.preventDefault();
-      authScreen();
 
-      document.getElementById("sell")?.scrollIntoView({
-        behavior: "smooth"
-      });
+      const app = document.getElementById("global-market-app");
+      const loginForm = document.getElementById("gm-login-form");
+
+      if (loginForm) {
+        app.innerHTML = "";
+
+        document.getElementById("home")?.scrollIntoView({
+          behavior: "smooth"
+        });
+
+      } else {
+        authScreen();
+
+        document.getElementById("sell")?.scrollIntoView({
+          behavior: "smooth"
+        });
+      }
 
       return;
     }
