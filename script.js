@@ -4994,8 +4994,9 @@ function authScreen() {
     }
   }
 
+ 
   // -----------------------------------------------------
-  // ADMIN PRODUCTS
+  // ADMIN PRODUCTS - DIAGNOSTIC
   // -----------------------------------------------------
 
   async function loadAdminProducts() {
@@ -5003,38 +5004,44 @@ function authScreen() {
       "gm-admin-products"
     );
 
-    if (!container) return;
+    if (!container) {
+      console.warn("Admin products container not found.");
+      return;
+    }
+
+    container.innerHTML = "<p>Loading products...</p>";
 
     try {
+      console.log("ADMIN PRODUCTS: Loading started.");
+
       const { data: products, error } = await supabase
         .from("products")
         .select("*")
         .order("created_at", { ascending: false });
 
-      if (error) throw error;
+      if (error) {
+        console.error("SUPABASE PRODUCTS ERROR:", error);
 
-      if (!products?.length) {
+        container.innerHTML = `
+          <p>Database error: ${escapeHTML(error.message)}</p>
+        `;
+        return;
+      }
+
+      console.log("ADMIN PRODUCTS RESULT:", products);
+
+      if (!Array.isArray(products) || products.length === 0) {
         container.innerHTML = "<p>No products found.</p>";
         return;
       }
 
       container.innerHTML = products.map(product => `
         <article class="gm-card">
-
           <h4>${escapeHTML(product.name || "Product")}</h4>
-
           <p>Price: ${money(product.price_eur ?? product.price)}</p>
           <p>Stock: ${safeNumber(product.stock)}</p>
-
-          <p>
-            Approval:
-            ${escapeHTML(product.approval_status || "pending")}
-          </p>
-
-          <p>
-            Visibility:
-            ${product.is_active ? "Active" : "Inactive"}
-          </p>
+          <p>Approval: ${escapeHTML(product.approval_status || "pending")}</p>
+          <p>Visibility: ${product.is_active ? "Active" : "Inactive"}</p>
 
           ${
             product.approval_status !== "approved"
@@ -5055,18 +5062,15 @@ function authScreen() {
             data-product-id="${escapeHTML(product.id)}">
             Delete Product
           </button>
-
         </article>
       `).join("");
 
     } catch (error) {
-      console.error(
-        "GLOBAL MARKET admin products error:",
-        error
-      );
+      console.error("GLOBAL MARKET admin products error:", error);
 
-      container.innerHTML =
-        "<p>Unable to load products.</p>";
+      container.innerHTML = `
+        <p>Unable to load products: ${escapeHTML(error.message || "Unknown error")}</p>
+      `;
     }
   }
 
