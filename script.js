@@ -5906,6 +5906,7 @@ async function handleAction(button, event) {
     }
   });
 
+
   // -----------------------------------------------------
   // CLICK HANDLER
   // -----------------------------------------------------
@@ -5914,6 +5915,20 @@ async function handleAction(button, event) {
     const target = event.target;
 
     if (!(target instanceof Element)) return;
+
+    // HEADER SIGN IN BUTTON
+    const loginButton = target.closest("#gm-open-login");
+
+    if (loginButton) {
+      event.preventDefault();
+      authScreen();
+
+      document.getElementById("sell")?.scrollIntoView({
+        behavior: "smooth"
+      });
+
+      return;
+    }
 
     const button = target.closest("[data-action]");
 
