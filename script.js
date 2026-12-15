@@ -4411,26 +4411,27 @@ function authScreen() {
     gmActiveFloatingPanel = null;
   }
 
-  
   // -----------------------------------------------------
   // TOGGLE FLOATING DASHBOARD PANELS
   // -----------------------------------------------------
 
   function toggleFloatingPanel(panelName, button = null) {
-    const panel = document.querySelector(
-      `[data-floating-panel="${CSS.escape(panelName)}"]`
+
+    const panel = Array.from(
+      document.querySelectorAll("[data-floating-panel]")
+    ).find(item =>
+      item.getAttribute("data-floating-panel") === panelName
     );
 
     if (!panel) {
-      console.warn(
-        "GLOBAL MARKET: Floating panel not found:",
+      console.error(
+        "GLOBAL MARKET: Panel not found:",
         panelName
       );
       return;
     }
 
-    const isAlreadyOpen =
-      panel.classList.contains("open");
+    const isAlreadyOpen = panel.classList.contains("open");
 
     closeFloatingPanels();
 
@@ -4439,14 +4440,26 @@ function authScreen() {
     }
 
     panel.classList.add("open");
+
+    panel.style.display = "block";
+
     gmActiveFloatingPanel = panelName;
 
     const matchingButton = button ||
-      document.querySelector(
-        `[data-panel="${CSS.escape(panelName)}"]`
+      Array.from(
+        document.querySelectorAll("[data-panel]")
+      ).find(item =>
+        item.getAttribute("data-panel") === panelName
       );
 
-    matchingButton?.classList.add("active");
+    if (matchingButton) {
+      matchingButton.classList.add("active");
+    }
+
+    console.log(
+      "GLOBAL MARKET: Panel opened:",
+      panelName
+    );
   }
 
   // -----------------------------------------------------
