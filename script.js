@@ -462,14 +462,33 @@ function header(title = "GLOBAL MARKET") {
   `;
 }
 
-  // -----------------------------------------------------
-  // PUBLIC PRODUCT LOADING - DIAGNOSTIC
+// -----------------------------------------------------
+  // PUBLIC PRODUCT LOADING
   // -----------------------------------------------------
 
   async function loadPublicProducts() {
     const { data, error } = await supabase
       .from("products")
-      .select("*")
+      .select(`
+        id,
+        seller_id,
+        name,
+        name_en,
+        description,
+        description_en,
+        price,
+        price_eur,
+        stock,
+        category,
+        image_url,
+        image_urls,
+        is_active,
+        approval_status,
+        created_at
+      `)
+      .eq("is_active", true)
+      .eq("approval_status", "approved")
+      .gt("stock", 0)
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -478,11 +497,8 @@ function header(title = "GLOBAL MARKET") {
         error
       );
 
-      alert("Products loading error: " + error.message);
       throw error;
     }
-
-    console.log("ALL PRODUCTS FROM SUPABASE:", data);
 
     publicProducts = Array.isArray(data) ? data : [];
 
@@ -492,6 +508,7 @@ function header(title = "GLOBAL MARKET") {
 
     return publicProducts;
   }
+
 
   // -----------------------------------------------------
   // PUBLIC REVIEW STATISTICS
