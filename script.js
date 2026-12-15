@@ -4566,8 +4566,11 @@ function authScreen() {
           </div>
         </div>
 
-      </section>
+           </section>
     `;
+
+    // Load admin products after dashboard is rendered
+    await loadAdminProducts();
   }
 
   // -----------------------------------------------------
