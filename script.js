@@ -2538,7 +2538,6 @@ function authScreen() {
     }
   }
 
- 
   // -----------------------------------------------------
   // BUYER DASHBOARD
   // -----------------------------------------------------
@@ -2659,14 +2658,27 @@ function authScreen() {
       </section>
     `;
 
-        renderBuyerTopMenu();
-
-    await loadMyOrders();
-
-    await loadPublicProducts();
+    renderBuyerTopMenu();
 
     renderFloatingCartButton();
+
+    // Load orders and products independently.
+    const ordersTask = loadMyOrders().catch(error => {
+      console.error("GLOBAL MARKET orders error:", error);
+      showMessage("Could not load your orders.", "error");
+    });
+
+    const productsTask = loadPublicProducts().catch(error => {
+      console.error("GLOBAL MARKET products error:", error);
+      showMessage("Could not load marketplace products.", "error");
+    });
+
+    await Promise.allSettled([
+      ordersTask,
+      productsTask
+    ]);
   }
+
   // -----------------------------------------------------
   // SUBMIT PRODUCT REVIEW
   // -----------------------------------------------------
