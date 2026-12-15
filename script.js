@@ -5158,9 +5158,8 @@ function toggleFloatingPanel(panelName, button = null) {
     }
   }
 
- 
   // -----------------------------------------------------
-  // ADMIN PRODUCTS - DIAGNOSTIC
+  // ADMIN PRODUCTS - SOFT DELETE
   // -----------------------------------------------------
 
   async function loadAdminProducts() {
@@ -5179,18 +5178,12 @@ function toggleFloatingPanel(panelName, button = null) {
       console.log("ADMIN PRODUCTS: Loading started.");
 
       const { data: products, error } = await supabase
-       .from("products")
-.select("*")
-.is("deleted_at", null)
-.order("created_at", { ascending: false });
-      if (error) {
-        console.error("SUPABASE PRODUCTS ERROR:", error);
+        .from("products")
+        .select("*")
+        .is("deleted_at", null)
+        .order("created_at", { ascending: false });
 
-        container.innerHTML = `
-          <p>Database error: ${escapeHTML(error.message)}</p>
-        `;
-        return;
-      }
+      if (error) throw error;
 
       console.log("ADMIN PRODUCTS RESULT:", products);
 
@@ -5201,11 +5194,26 @@ function toggleFloatingPanel(panelName, button = null) {
 
       container.innerHTML = products.map(product => `
         <article class="gm-card">
+
           <h4>${escapeHTML(product.name || "Product")}</h4>
-          <p>Price: ${money(product.price_eur ?? product.price)}</p>
-          <p>Stock: ${safeNumber(product.stock)}</p>
-          <p>Approval: ${escapeHTML(product.approval_status || "pending")}</p>
-          <p>Visibility: ${product.is_active ? "Active" : "Inactive"}</p>
+
+          <p>
+            Price: ${money(product.price_eur ?? product.price)}
+          </p>
+
+          <p>
+            Stock: ${safeNumber(product.stock)}
+          </p>
+
+          <p>
+            Approval:
+            ${escapeHTML(product.approval_status || "pending")}
+          </p>
+
+          <p>
+            Visibility:
+            ${product.is_active ? "Active" : "Inactive"}
+          </p>
 
           ${
             product.approval_status !== "approved"
@@ -5226,14 +5234,21 @@ function toggleFloatingPanel(panelName, button = null) {
             data-product-id="${escapeHTML(product.id)}">
             Delete Product
           </button>
+
         </article>
       `).join("");
 
     } catch (error) {
-      console.error("GLOBAL MARKET admin products error:", error);
+      console.error(
+        "GLOBAL MARKET admin products error:",
+        error
+      );
 
       container.innerHTML = `
-        <p>Unable to load products: ${escapeHTML(error.message || "Unknown error")}</p>
+        <p>
+          Unable to load products:
+          ${escapeHTML(error.message || "Unknown error")}
+        </p>
       `;
     }
   }
