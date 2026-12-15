@@ -3084,6 +3084,7 @@ function header(title = "GLOBAL MARKET") {
     `);
   }
 
+ 
   // -----------------------------------------------------
   // SELLER TOP MENU
   // -----------------------------------------------------
@@ -3092,55 +3093,77 @@ function header(title = "GLOBAL MARKET") {
     const topbarNav = document.querySelector(".topbar nav");
 
     if (!topbarNav) {
-      console.error("GLOBAL MARKET: Top navigation not found.");
+      console.error(
+        "GLOBAL MARKET: Top navigation not found."
+      );
       return;
     }
 
+    // Remove existing dashboard menus
     document.getElementById("gm-seller-top-menu")?.remove();
     document.getElementById("gm-buyer-top-menu")?.remove();
 
+    // Create seller dashboard menu
     topbarNav.insertAdjacentHTML("afterend", `
-      <nav id="gm-seller-top-menu"
-        aria-label="Seller dashboard menu">
+      <nav
+        id="gm-seller-top-menu"
+        aria-label="Seller dashboard menu"
+      >
 
-        <button type="button"
+        <button
+          type="button"
           data-action="toggle-panel"
-          data-panel="seller-summary">
+          data-panel="seller-summary"
+        >
           Dashboard
         </button>
 
-        <button type="button"
+        <button
+          type="button"
           data-action="toggle-panel"
-          data-panel="seller-orders">
+          data-panel="seller-orders"
+        >
           My Orders
         </button>
 
-        <button type="button"
+        <button
+          type="button"
           data-action="toggle-panel"
-          data-panel="seller-add-product">
+          data-panel="seller-add-product"
+        >
           Add Product
         </button>
 
-        <button type="button"
+        <button
+          type="button"
           data-action="toggle-panel"
-          data-panel="seller-products">
+          data-panel="seller-products"
+        >
           Products
         </button>
 
-        <button type="button"
+        <button
+          type="button"
           data-action="toggle-panel"
-          data-panel="seller-shipping">
+          data-panel="seller-shipping"
+        >
           Shipping
         </button>
 
-        <button type="button"
+        <button
+          type="button"
           data-action="toggle-panel"
-          data-panel="seller-reviews">
+          data-panel="seller-reviews"
+        >
           Reviews
         </button>
 
       </nav>
     `);
+
+    console.log(
+      "GLOBAL MARKET: Seller dashboard menu rendered."
+    );
   }
 
   // -----------------------------------------------------
@@ -4397,76 +4420,65 @@ function header(title = "GLOBAL MARKET") {
   // ADMIN, FLOATING MENUS, EVENTS AND STARTUP
   // =====================================================
 
-  // -----------------------------------------------------
-  // FLOATING PANEL CONTROLLER
-  // -----------------------------------------------------
+ 
+function closeFloatingPanels() {
+  document.querySelectorAll(
+    ".gm-floating-window"
+  ).forEach(panel => {
+    panel.classList.remove("open");
+    panel.style.display = "none";
+  });
 
-  function closeFloatingPanels() {
-    document.querySelectorAll(
-      ".gm-floating-window.open"
-    ).forEach(panel => {
-      panel.classList.remove("open");
-    });
+  document.querySelectorAll(
+    "[data-panel]"
+  ).forEach(button => {
+    button.classList.remove("active");
+  });
 
-    document.querySelectorAll(
-      ".gm-dock-button.active"
-    ).forEach(button => {
-      button.classList.remove("active");
-    });
+  gmActiveFloatingPanel = null;
+}
 
-    gmActiveFloatingPanel = null;
-  }
 
-  // -----------------------------------------------------
-  // TOGGLE FLOATING DASHBOARD PANELS
-  // -----------------------------------------------------
+  
+function toggleFloatingPanel(panelName, button = null) {
+  const panel = document.querySelector(
+    `[data-floating-panel="${panelName}"]`
+  );
 
-  function toggleFloatingPanel(panelName, button = null) {
-
-    const panel = Array.from(
-      document.querySelectorAll("[data-floating-panel]")
-    ).find(item =>
-      item.getAttribute("data-floating-panel") === panelName
-    );
-
-    if (!panel) {
-      console.error(
-        "GLOBAL MARKET: Panel not found:",
-        panelName
-      );
-      return;
-    }
-
-    const isAlreadyOpen = panel.classList.contains("open");
-
-    closeFloatingPanels();
-
-    if (isAlreadyOpen) {
-      return;
-    }
-
-    panel.classList.add("open");
-
-    panel.style.display = "block";
-
-    gmActiveFloatingPanel = panelName;
-
-    const matchingButton = button ||
-      Array.from(
-        document.querySelectorAll("[data-panel]")
-      ).find(item =>
-        item.getAttribute("data-panel") === panelName
-      );
-
-    if (matchingButton) {
-      matchingButton.classList.add("active");
-    }
-
-    console.log(
-      "GLOBAL MARKET: Panel opened:",
+  if (!panel) {
+    console.error(
+      "GLOBAL MARKET: Panel not found:",
       panelName
     );
+    return;
   }
+
+  const isAlreadyOpen =
+    panel.classList.contains("open");
+
+  closeFloatingPanels();
+
+  if (isAlreadyOpen) {
+    return;
+  }
+
+  panel.style.display = "block";
+  panel.classList.add("open");
+
+  gmActiveFloatingPanel = panelName;
+
+  const matchingButton = button ||
+    document.querySelector(
+      `[data-panel="${panelName}"]`
+    );
+
+  matchingButton?.classList.add("active");
+
+  console.log(
+    "GLOBAL MARKET: Panel opened:",
+    panelName
+  );
+}
 
   // -----------------------------------------------------
   // ADMIN DASHBOARD
