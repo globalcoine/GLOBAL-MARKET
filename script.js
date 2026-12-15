@@ -1281,21 +1281,12 @@ function header(title = "GLOBAL MARKET") {
     }
   }
 
+ 
   // -----------------------------------------------------
   // CHECKOUT FORM
   // -----------------------------------------------------
 
   function checkout() {
-    if (!currentUser) {
-      showMessage(
-        "Please sign in before checkout.",
-        "error"
-      );
-
-      authScreen();
-      return;
-    }
-
     const items = getCartItems();
 
     if (!items.length) {
@@ -1316,12 +1307,23 @@ function header(title = "GLOBAL MARKET") {
 
     if (!container) return;
 
+    const buyerEmail = currentUser?.email || "";
+
     container.innerHTML = `
       <hr>
 
       <h3>Delivery Details</h3>
 
       <form id="gm-checkout-form">
+
+        <label>Email Address *</label>
+        <input
+          name="buyer_email"
+          type="email"
+          value="${escapeHTML(buyerEmail)}"
+          required
+          maxlength="254"
+          autocomplete="email">
 
         <label>Recipient Name *</label>
         <input
@@ -1386,6 +1388,7 @@ function header(title = "GLOBAL MARKET") {
           data-action="cancel-checkout">
           Cancel
         </button>
+
       </form>
     `;
 
@@ -1398,27 +1401,29 @@ function header(title = "GLOBAL MARKET") {
     });
   }
 
-  function cancelCheckout() {
-    const container = document.getElementById(
-      "gm-checkout-container"
-    );
-
-    if (container) container.innerHTML = "";
-
-    renderCart();
-  }
-
+  
   // -----------------------------------------------------
   // SUBMIT CHECKOUT
   // -----------------------------------------------------
 
   async function submitCheckout(form) {
-    if (!currentUser) {
-      showMessage("Please sign in first.", "error");
+    const formData = new FormData(form);
+
+    const buyerEmail = String(
+      formData.get("buyer_email") || ""
+    ).trim().toLowerCase();
+
+    if (
+      !buyerEmail ||
+      buyerEmail.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(buyerEmail)
+    ) {
+      showMessage(
+        "Please enter a valid email address.",
+        "error"
+      );
       return;
     }
-
-    const formData = new FormData(form);
 
     const delivery = {
       recipient_name: String(
@@ -1498,6 +1503,12 @@ function header(title = "GLOBAL MARKET") {
       ...(item.size ? { size: item.size } : {})
     }));
 
+    const orderSignature = JSON.stringify({
+      items: orderItems,
+      delivery,
+      buyer_email: buyerEmail
+    });
+
     const submitButton = form.querySelector(
       'button[type="submit"]'
     );
@@ -1510,8 +1521,9 @@ function header(title = "GLOBAL MARKET") {
 
     try {
       let orderId = null;
+      let guestToken = null;
 
-      // Reuse a still-pending order if one exists.
+      // Read existing pending order.
       let pending = null;
 
       try {
@@ -1522,78 +1534,183 @@ function header(title = "GLOBAL MARKET") {
         pending = null;
       }
 
-      if (
-        pending &&
-        pending.user_id === currentUser.id &&
-        pending.order_id
-      ) {
-        const { data: oldOrder, error: oldOrderError } =
-          await supabase
+      // -------------------------------------------------
+      // REGISTERED CUSTOMER CHECKOUT
+      // -------------------------------------------------
+
+      if (currentUser) {
+        if (
+          pending &&
+          pending.guest !== true &&
+          pending.user_id === currentUser.id &&
+          pending.order_id
+        ) {
+          const {
+            data: oldOrder,
+            error: oldOrderError
+          } = await supabase
             .from("orders")
             .select("id,status,paid_at,expires_at")
             .eq("id", pending.order_id)
-            .eq("buyer_id", currentUser.id)
+            .eq("user_id", currentUser.id)
             .maybeSingle();
 
-        if (!oldOrderError && oldOrder) {
-          const expired =
-            oldOrder.expires_at &&
-            new Date(oldOrder.expires_at).getTime() < Date.now();
+          if (!oldOrderError && oldOrder) {
+            const expired =
+              oldOrder.expires_at &&
+              new Date(oldOrder.expires_at).getTime() < Date.now();
 
-          if (
-            !oldOrder.paid_at &&
-            !expired &&
-            ["pending"].includes(oldOrder.status)
-          ) {
-            orderId = oldOrder.id;
+            if (
+              !oldOrder.paid_at &&
+              !expired &&
+              oldOrder.status === "pending"
+            ) {
+              orderId = oldOrder.id;
+            }
           }
         }
-      }
 
-      if (!orderId) {
-        const { data: createdOrder, error: createError } =
-          await supabase.rpc("gm_create_order", {
+        if (!orderId) {
+          const {
+            data: createdOrder,
+            error: createError
+          } = await supabase.rpc("gm_create_order", {
             p_items: orderItems,
             p_delivery: delivery
           });
 
-        if (createError) throw createError;
+          if (createError) throw createError;
 
-        if (typeof createdOrder === "string") {
-          orderId = createdOrder;
-        } else {
-          orderId =
-            createdOrder?.order_id ||
-            createdOrder?.id ||
-            createdOrder?.[0]?.order_id ||
-            createdOrder?.[0]?.id;
+          if (typeof createdOrder === "string") {
+            orderId = createdOrder;
+          } else {
+            orderId =
+              createdOrder?.order_id ||
+              createdOrder?.id ||
+              createdOrder?.[0]?.order_id ||
+              createdOrder?.[0]?.id;
+          }
+
+          if (!orderId) {
+            throw new Error(
+              "Order was created but its ID was not returned."
+            );
+          }
         }
 
-        if (!orderId) {
-          throw new Error(
-            "Order was created but its ID was not returned."
+        localStorage.setItem(
+          PENDING_ORDER_KEY,
+          JSON.stringify({
+            order_id: orderId,
+            user_id: currentUser.id,
+            created_at: new Date().toISOString()
+          })
+        );
+      }
+
+      // -------------------------------------------------
+      // GUEST CUSTOMER CHECKOUT
+      // -------------------------------------------------
+
+      else {
+        const GUEST_CHECKOUT_KEY =
+          "global_market_guest_checkout";
+
+        let savedGuest = null;
+
+        try {
+          savedGuest = JSON.parse(
+            sessionStorage.getItem(GUEST_CHECKOUT_KEY) || "null"
+          );
+        } catch {
+          savedGuest = null;
+        }
+
+        const canReuseGuestOrder =
+          pending &&
+          pending.guest === true &&
+          pending.order_id &&
+          pending.order_signature === orderSignature &&
+          savedGuest &&
+          savedGuest.order_id === pending.order_id &&
+          typeof savedGuest.guest_token === "string" &&
+          savedGuest.guest_token.length > 0;
+
+        if (canReuseGuestOrder) {
+          orderId = pending.order_id;
+          guestToken = savedGuest.guest_token;
+        } else {
+          const {
+            data: guestData,
+            error: guestError
+          } = await supabase.functions.invoke(
+            "create-guest-order",
+            {
+              body: {
+                buyer_email: buyerEmail,
+                delivery,
+                items: orderItems
+              }
+            }
+          );
+
+          if (guestError) throw guestError;
+
+          if (
+            !guestData?.success ||
+            !guestData?.order_id ||
+            !guestData?.guest_token
+          ) {
+            throw new Error(
+              "Guest order could not be created."
+            );
+          }
+
+          orderId = guestData.order_id;
+          guestToken = guestData.guest_token;
+
+          // Keep the secret token in this browser tab only.
+          sessionStorage.setItem(
+            GUEST_CHECKOUT_KEY,
+            JSON.stringify({
+              order_id: orderId,
+              guest_token: guestToken
+            })
+          );
+
+          localStorage.setItem(
+            PENDING_ORDER_KEY,
+            JSON.stringify({
+              guest: true,
+              order_id: orderId,
+              order_signature: orderSignature,
+              created_at: new Date().toISOString()
+            })
           );
         }
       }
 
-      localStorage.setItem(
-        PENDING_ORDER_KEY,
-        JSON.stringify({
-          order_id: orderId,
-          user_id: currentUser.id,
-          created_at: new Date().toISOString()
-        })
-      );
+      // -------------------------------------------------
+      // CREATE STRIPE CHECKOUT SESSION
+      // -------------------------------------------------
 
-      const { data: checkoutData, error: checkoutError } =
-        await supabase.functions.invoke(
-          "create-checkout-session",
-          {
-            body: {
-              order_id: orderId
-            }
-          }
-        );
+      const checkoutBody = {
+        order_id: orderId
+      };
+
+      if (!currentUser) {
+        checkoutBody.guest_token = guestToken;
+      }
+
+      const {
+        data: checkoutData,
+        error: checkoutError
+      } = await supabase.functions.invoke(
+        "create-checkout-session",
+        {
+          body: checkoutBody
+        }
+      );
 
       if (checkoutError) throw checkoutError;
 
