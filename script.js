@@ -5179,10 +5179,10 @@ function toggleFloatingPanel(panelName, button = null) {
       console.log("ADMIN PRODUCTS: Loading started.");
 
       const { data: products, error } = await supabase
-        .from("products")
-        .select("*")
-        .order("created_at", { ascending: false });
-
+       .from("products")
+.select("*")
+.is("deleted_at", null)
+.order("created_at", { ascending: false });
       if (error) {
         console.error("SUPABASE PRODUCTS ERROR:", error);
 
@@ -5278,25 +5278,29 @@ function toggleFloatingPanel(panelName, button = null) {
       );
     }
   }
+
   // -----------------------------------------------------
-  // ADMIN DELETE PRODUCT
+  // ADMIN DELETE PRODUCT - SOFT DELETE
   // -----------------------------------------------------
 
   async function deleteAdminProduct(productId) {
     if (!confirm(
-      "Delete this product permanently?"
+      "Remove this product from the store and admin list? Previous orders will be preserved."
     )) return;
 
     try {
       const { error } = await supabase
         .from("products")
-        .delete()
+        .update({
+          deleted_at: new Date().toISOString(),
+          is_active: false
+        })
         .eq("id", productId);
 
       if (error) throw error;
 
       showMessage(
-        "Product deleted.",
+        "Product removed successfully. Previous orders are preserved.",
         "success"
       );
 
@@ -5310,7 +5314,7 @@ function toggleFloatingPanel(panelName, button = null) {
       );
 
       showMessage(
-        "This product may be linked to existing orders and cannot be deleted. " +
+        "Unable to remove this product. " +
         getErrorMessage(error),
         "error"
       );
