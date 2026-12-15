@@ -6177,10 +6177,17 @@ async function handleAction(button, event) {
           "error"
         );
       }
+  
     } else {
-      authScreen();
-    }
+      document.getElementById("gm-seller-top-menu")?.remove();
+      document.getElementById("gm-buyer-top-menu")?.remove();
 
+      setAccountPageVisibility(false);
+
+      app.innerHTML = "";
+
+      renderFloatingCartButton();
+    }
     // Finish loading public products.
     await publicProductsTask;
 
