@@ -1930,87 +1930,93 @@ function header(title = "GLOBAL MARKET") {
   // AUTHENTICATION, PROFILES, BUYER DASHBOARD AND REVIEWS
   // =====================================================
 
- // -----------------------------------------------------
-// AUTH SCREEN
-// -----------------------------------------------------
-function authScreen() {
+  // -----------------------------------------------------
+  // ACCOUNT PAGE VISIBILITY
+  // -----------------------------------------------------
 
-  // Remove dashboard menus
-  document.getElementById("gm-seller-top-menu")?.remove();
-  document.getElementById("gm-buyer-top-menu")?.remove();
+  function setAccountPageVisibility(active) {
+    document.body.classList.toggle(
+      "gm-account-active",
+      active
+    );
+  }
 
-  app.innerHTML = `
-    ${header("Welcome to GLOBAL MARKET")}
+  // -----------------------------------------------------
+  // AUTH SCREEN
+  // -----------------------------------------------------
 
-    <section class="gm-login-page">
+  function authScreen() {
 
-      <div class="gm-login-card">
+    setAccountPageVisibility(true);
 
-        <div class="gm-login-heading">
-          <p class="gm-login-eyebrow">SMART GLOBAL MARKETPLACE</p>
-          <h2>Sign In</h2>
-          <p>Welcome back. Sign in to your account.</p>
+    document.getElementById("gm-seller-top-menu")?.remove();
+    document.getElementById("gm-buyer-top-menu")?.remove();
+
+    closeFloatingPanels();
+
+    app.innerHTML = `
+      ${header("Welcome to GLOBAL MARKET")}
+
+      <section class="gm-login-page">
+        <div class="gm-login-card">
+
+          <div class="gm-login-heading">
+            <p class="gm-login-eyebrow">SMART GLOBAL MARKETPLACE</p>
+            <h2>Sign In</h2>
+            <p>Welcome back. Sign in to your account.</p>
+          </div>
+
+          <form id="gm-login-form" class="gm-login-form">
+
+            <label for="gm-login-email">
+              Email
+              <input
+                id="gm-login-email"
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+                autocomplete="email">
+            </label>
+
+            <label for="gm-login-password">
+              Password
+              <input
+                id="gm-login-password"
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password">
+            </label>
+
+            <button type="submit" class="gm-login-submit">
+              Sign In
+            </button>
+          </form>
+
+          <div class="gm-login-links">
+
+            <button type="button" data-action="show-register">
+              Create an Account
+            </button>
+
+            <button type="button" data-action="show-password-reset">
+              Forgot Password?
+            </button>
+
+          </div>
         </div>
+      </section>
+    `;
+  }
 
-        <form id="gm-login-form" class="gm-login-form">
-
-          <label for="gm-login-email">
-            Email
-
-            <input
-              id="gm-login-email"
-              type="email"
-              name="email"
-              placeholder="Enter your email"
-              required
-              autocomplete="email">
-          </label>
-
-          <label for="gm-login-password">
-            Password
-
-            <input
-              id="gm-login-password"
-              type="password"
-              name="password"
-              placeholder="Enter your password"
-              required
-              autocomplete="current-password">
-          </label>
-
-          <button type="submit" class="gm-login-submit">
-            Sign In
-          </button>
-
-        </form>
-
-        <div class="gm-login-links">
-
-          <button
-            type="button"
-            data-action="show-register">
-            Create an Account
-          </button>
-
-          <button
-            type="button"
-            data-action="show-password-reset">
-            Forgot Password?
-          </button>
-
-        </div>
-
-      </div>
-
-    </section>
-  `;
-}
- 
   // -----------------------------------------------------
   // REGISTRATION SCREEN
   // -----------------------------------------------------
 
   function registerScreen() {
+    setAccountPageVisibility(true);
     app.innerHTML = `
       ${header("Create Your Account")}
 
@@ -2060,6 +2066,7 @@ function authScreen() {
   // -----------------------------------------------------
 
   function passwordResetScreen() {
+    setAccountPageVisibility(true);
     app.innerHTML = `
       ${header("Reset Password")}
 
@@ -2411,10 +2418,7 @@ function authScreen() {
 
       gmActiveFloatingPanel = null;
 
-      document.body.classList.remove(
-        "gm-account-active"
-      );
-
+    
       authScreen();
 
       showMessage(
@@ -2543,6 +2547,7 @@ function authScreen() {
   // -----------------------------------------------------
 
   async function buyerScreen() {
+    setAccountPageVisibility(true);
     app.innerHTML = `
       ${header("Buyer Dashboard")}
 
@@ -3143,6 +3148,7 @@ function authScreen() {
   // -----------------------------------------------------
 
   async function sellerScreen() {
+    setAccountPageVisibility(true);
     const active = sellerSubscriptionIsActive();
 
     const approved = Boolean(
@@ -4467,6 +4473,7 @@ function authScreen() {
   // -----------------------------------------------------
 
   async function adminScreen() {
+    setAccountPageVisibility(true);
     app.innerHTML = `
       ${header("Admin Dashboard")}
 
