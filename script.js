@@ -6101,3 +6101,23 @@ async function handleAction(button, event) {
   });
 
 })();
+// -----------------------------------------------------
+// BUTTON LOADING
+// -----------------------------------------------------
+
+function setButtonLoading(button, loading, text = "") {
+  if (!button) return;
+
+  if (loading) {
+    button.dataset.originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = text || "Please wait...";
+  } else {
+    button.disabled = false;
+    button.textContent =
+      button.dataset.originalText ||
+      "Continue to Secure Payment";
+
+    delete button.dataset.originalText;
+  }
+}
