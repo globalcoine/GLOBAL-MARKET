@@ -5121,24 +5121,28 @@ function toggleFloatingPanel(panelName, button = null) {
     }
   }
 
-  // -----------------------------------------------------
+   // -----------------------------------------------------
   // ADMIN APPROVE PRODUCT
   // -----------------------------------------------------
 
   async function approveProduct(productId) {
     try {
+      if (!productId) {
+        throw new Error("Product ID is missing.");
+      }
+
       const { error } = await supabase.rpc(
         "gm_admin_set_product_approval",
         {
           p_product_id: productId,
-          p_approval_status: "approved"
+          p_status: "approved"
         }
       );
 
       if (error) throw error;
 
       showMessage(
-        "Product approved.",
+        "Product approved successfully.",
         "success"
       );
 
@@ -5151,10 +5155,12 @@ function toggleFloatingPanel(panelName, button = null) {
         error
       );
 
-      showMessage(getErrorMessage(error), "error");
+      showMessage(
+        getErrorMessage(error),
+        "error"
+      );
     }
   }
-
   // -----------------------------------------------------
   // ADMIN DELETE PRODUCT
   // -----------------------------------------------------
