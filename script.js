@@ -5713,7 +5713,7 @@ async function handleAction(button, event) {
   // FORM SUBMISSION HANDLER
   // -----------------------------------------------------
 
-  app.addEventListener("submit", async event => {
+  document.addEventListener("submit", async event => {
     const form = event.target;
 
     if (!(form instanceof HTMLFormElement)) return;
