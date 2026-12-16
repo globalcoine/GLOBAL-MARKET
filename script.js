@@ -313,15 +313,15 @@
    GLOBAL MARKET — ADD PRODUCT MODAL
 ========================================= */
 
-
 .gm-product-modal-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(10, 20, 17, 0.62);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
-  z-index: 9998;
+  z-index: 1000000;
 }
+
 
 
 [data-floating-panel="seller-add-product"] {
@@ -340,7 +340,7 @@
   border: 1px solid #dce7e1;
   border-radius: 20px;
   box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
-  z-index: 9999;
+  z-index: 1000001;
   box-sizing: border-box;
 }
 
@@ -394,12 +394,22 @@
 
 @media (max-width: 600px) {
   [data-floating-panel="seller-add-product"] {
-    width: calc(100vw - 24px);
-    max-height: calc(100vh - 24px);
-    max-height: calc(100dvh - 24px);
-    padding: 17px;
-    border-radius: 16px;
-  }
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  bottom: auto;
+  transform: translate(-50%, -50%);
+
+  width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+
+  padding: 17px;
+  border-radius: 16px;
+
+  z-index: 1000001;
 }
 
       .gm-floating-window-header {
