@@ -2257,3 +2257,55 @@ body.gm-account-active .gm-public-home > #sell > .section-heading {
     background: #fff !important;
   }
 }
+
+/* Registration form alignment fix */
+
+.gm-register-panel {
+  width: 100%;
+  max-width: 460px;
+  margin: 24px auto;
+  box-sizing: border-box;
+}
+
+.gm-register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.gm-register-field {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.gm-register-field label {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+
+.gm-register-field input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+}
+
+.gm-register-form .gm-button {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .gm-register-panel {
+    max-width: 100%;
+    margin: 16px auto;
+  }
+}
