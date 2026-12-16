@@ -2240,32 +2240,45 @@ function header(title = "GLOBAL MARKET") {
     app.innerHTML = `
       ${header("Create Your Account")}
 
-      <section class="gm-panel">
+      <section class="gm-panel gm-register-panel">
         <h2>Register</h2>
 
-        <form id="gm-register-form">
+        <form id="gm-register-form" class="gm-register-form">
 
-          <label>Full Name</label>
-          <input
-            name="full_name"
-            required
-            maxlength="120"
-            autocomplete="name">
+          <div class="gm-register-field">
+            <label for="gm-register-name">Full Name</label>
+            <input
+              id="gm-register-name"
+              type="text"
+              name="full_name"
+              placeholder="Enter your full name"
+              required
+              maxlength="120"
+              autocomplete="name">
+          </div>
 
-          <label>Email</label>
-          <input
-            type="email"
-            name="email"
-            required
-            autocomplete="email">
+          <div class="gm-register-field">
+            <label for="gm-register-email">Email</label>
+            <input
+              id="gm-register-email"
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              required
+              autocomplete="email">
+          </div>
 
-          <label>Password</label>
-          <input
-            type="password"
-            name="password"
-            required
-            minlength="8"
-            autocomplete="new-password">
+          <div class="gm-register-field">
+            <label for="gm-register-password">Password</label>
+            <input
+              id="gm-register-password"
+              type="password"
+              name="password"
+              placeholder="At least 8 characters"
+              required
+              minlength="8"
+              autocomplete="new-password">
+          </div>
 
           <button type="submit" class="gm-button">
             Create Account
@@ -2280,7 +2293,6 @@ function header(title = "GLOBAL MARKET") {
       </section>
     `;
   }
-
   // -----------------------------------------------------
   // PASSWORD RESET SCREEN
   // -----------------------------------------------------
