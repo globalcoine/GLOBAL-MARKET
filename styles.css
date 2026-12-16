@@ -2207,3 +2207,53 @@ body.gm-account-active .gm-public-home > #sell > .section-heading {
     height: 190px;
   }
 }
+
+/* =========================================
+   GLOBAL MARKET — FIX ADD PRODUCT MODAL
+   MOBILE OVERLAY AND LAYOUT
+========================================= */
+
+.gm-product-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 1000000 !important;
+}
+
+[data-floating-panel="seller-add-product"] {
+  z-index: 1000001 !important;
+}
+
+@media (max-width: 700px) {
+
+  [data-floating-panel="seller-add-product"] {
+    position: fixed !important;
+
+    top: max(12px, env(safe-area-inset-top)) !important;
+    bottom: max(12px, env(safe-area-inset-bottom)) !important;
+
+    left: 12px !important;
+    right: 12px !important;
+
+    width: auto !important;
+    height: auto !important;
+    max-height: none !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+
+    transform: none !important;
+
+    border-radius: 20px !important;
+
+    z-index: 1000001 !important;
+  }
+
+  [data-floating-panel="seller-add-product"]
+  .gm-floating-window-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10 !important;
+    background: #fff !important;
+  }
+}
