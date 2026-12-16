@@ -2534,8 +2534,10 @@ function header(title = "GLOBAL MARKET") {
     setButtonLoading(button, true, "Sending...");
 
     try {
-      const redirectTo = window.location.origin +
-        window.location.pathname;
+      const redirectTo =
+  window.location.origin +
+  window.location.pathname +
+  "?gm_recovery=1";
 
       const { error } = await supabase.auth.resetPasswordForEmail(
         email,
@@ -6336,18 +6338,28 @@ async function handleAction(button, event) {
       window.location.hash.replace(/^#/, "")
     );
 
-    const isRecovery =
-      recoveryMode ||
-      searchParams.get("type") === "recovery" ||
-      hashParams.get("type") === "recovery";
-
+  const isRecovery =
+  recoveryMode ||
+  searchParams.get("gm_recovery") === "1" ||
+  searchParams.get("type") === "recovery" ||
+  hashParams.get("type") === "recovery";
     if (isRecovery) {
-      recoveryMode = true;
-      recoveryScreen();
+  recoveryMode = true;
 
-      await publicProductsTask;
-      return;
-    }
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete("gm_recovery");
+
+  window.history.replaceState(
+    {},
+    document.title,
+    cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+  );
+
+  recoveryScreen();
+
+  await publicProductsTask;
+  return;
+}
 
     // Load account independently.
     if (currentUser) {
