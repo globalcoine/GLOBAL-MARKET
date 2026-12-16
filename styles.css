@@ -2443,3 +2443,34 @@ body:has(#gm-password-reset-form) .gm-public-home {
     padding: 22px 18px !important;
   }
 }
+
+/* PRODUCT REVIEW STARS */
+
+.gm-product-rating {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 10px 0;
+  font-size: 14px;
+}
+
+.gm-rating-stars {
+  display: inline-flex;
+  gap: 2px;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.gm-star-filled {
+  color: #f5a623 !important;
+}
+
+.gm-star-empty {
+  color: #c8c8c8 !important;
+}
+
+.gm-rating-empty {
+  color: #b8b8b8;
+}
