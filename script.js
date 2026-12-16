@@ -2293,6 +2293,8 @@ function header(title = "GLOBAL MARKET") {
       </section>
     `;
   }
+
+
   // -----------------------------------------------------
   // PASSWORD RESET SCREEN
   // -----------------------------------------------------
@@ -2302,22 +2304,29 @@ function header(title = "GLOBAL MARKET") {
     app.innerHTML = `
       ${header("Reset Password")}
 
-      <section class="gm-panel">
+      <section class="gm-panel gm-reset-panel">
         <h2>Forgot your password?</h2>
 
-        <p>
+        <p class="gm-reset-description">
           Enter your email address and we will send
           you a password reset link.
         </p>
 
-        <form id="gm-password-reset-form">
-          <label>Email</label>
+        <form
+          id="gm-password-reset-form"
+          class="gm-reset-form">
 
-          <input
-            type="email"
-            name="email"
-            required
-            autocomplete="email">
+          <div class="gm-reset-field">
+            <label for="gm-reset-email">Email</label>
+
+            <input
+              id="gm-reset-email"
+              type="email"
+              name="email"
+              placeholder="Enter your email"
+              required
+              autocomplete="email">
+          </div>
 
           <button type="submit" class="gm-button">
             Send Reset Link
