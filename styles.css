@@ -2327,3 +2327,61 @@ body:has(#gm-register-form) #global-market-app {
     padding: 22px 18px !important;
   }
 }
+
+/* =========================================
+   PASSWORD RESET — CENTERED LAYOUT
+   ========================================= */
+
+body:has(#gm-password-reset-form) .gm-public-home {
+  display: none !important;
+}
+
+.gm-reset-panel {
+  display: block !important;
+  width: calc(100% - 32px) !important;
+  max-width: 460px !important;
+  margin: 45px auto !important;
+  padding: 28px !important;
+  box-sizing: border-box !important;
+}
+
+.gm-reset-form {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 14px !important;
+}
+
+.gm-reset-field {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 7px !important;
+}
+
+.gm-reset-field input {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 48px;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.gm-reset-form .gm-button {
+  width: 100% !important;
+  margin-top: 8px;
+}
+
+.gm-reset-description {
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 480px) {
+  .gm-reset-panel {
+    margin: 25px auto !important;
+    padding: 22px 18px !important;
+  }
+}
