@@ -747,13 +747,30 @@ function header(title = "GLOBAL MARKET") {
             : ""
         }
 
-        <p class="gm-product-rating">
-          ${
-            stats.count
-              ? `${stats.average.toFixed(1)} / 5 (${stats.count} reviews)`
-              : "No reviews yet"
-          }
-        </p>
+       
+<p class="gm-product-rating">
+  ${
+    stats.count
+      ? `
+        <span class="gm-rating-stars"
+          aria-label="${stats.average.toFixed(1)} out of 5 stars">
+          ${Array.from({ length: 5 }, (_, index) =>
+            `<span class="${index < Math.round(stats.average) ? "gm-star-filled" : "gm-star-empty"}">${index < Math.round(stats.average) ? "★" : "☆"}</span>`
+          ).join("")}
+        </span>
+
+        <strong>${stats.average.toFixed(1)} / 5</strong>
+        <span>(${stats.count} reviews)</span>
+      `
+      : `
+        <span class="gm-rating-stars gm-rating-empty">
+          ☆☆☆☆☆
+        </span>
+        <span>No reviews yet</span>
+      `
+  }
+</p>
+
 
         <div class="gm-row">
           <button
