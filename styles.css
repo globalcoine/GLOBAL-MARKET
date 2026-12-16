@@ -2258,29 +2258,47 @@ body.gm-account-active .gm-public-home > #sell > .section-heading {
   }
 }
 
-/* Registration form alignment fix */
+/* =========================================
+   GLOBAL MARKET — REGISTRATION PAGE FIX
+   ========================================= */
 
-.gm-register-panel {
-  width: 100%;
-  max-width: 460px;
-  margin: 24px auto;
-  box-sizing: border-box;
+/* Hide homepage while registration is open */
+body:has(#gm-register-form) .gm-public-home {
+  display: none !important;
 }
 
-.gm-register-form {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+/* Center registration panel */
+body:has(#gm-register-form) #global-market-app {
   width: 100%;
-  box-sizing: border-box;
+}
+
+.gm-register-panel {
+  display: block !important;
+  position: relative !important;
+  float: none !important;
+  width: calc(100% - 32px) !important;
+  max-width: 460px !important;
+  margin: 45px auto !important;
+  padding: 28px !important;
+  box-sizing: border-box !important;
+  left: auto !important;
+  right: auto !important;
+}
+
+/* Registration form fields */
+.gm-register-form {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 14px !important;
 }
 
 .gm-register-field {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 6px;
-  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  gap: 7px !important;
 }
 
 .gm-register-field label {
@@ -2290,53 +2308,22 @@ body.gm-account-active .gm-public-home > #sell > .section-heading {
 }
 
 .gm-register-field input {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  margin: 0;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 48px;
+  margin: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .gm-register-form .gm-button {
-  width: 100%;
-  box-sizing: border-box;
+  width: 100% !important;
   margin-top: 8px;
 }
 
 @media (max-width: 480px) {
   .gm-register-panel {
-    max-width: 100%;
-    margin: 16px auto;
+    margin: 25px auto !important;
+    padding: 22px 18px !important;
   }
-}
-/* CENTER REGISTRATION SCREEN */
-
-.gm-register-panel {
-  width: calc(100% - 32px);
-  max-width: 460px;
-  margin: 45px auto !important;
-  padding: 28px;
-  box-sizing: border-box;
-  position: relative;
-  left: auto;
-  right: auto;
-}
-
-.gm-register-form {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  gap: 14px;
-}
-
-.gm-register-field {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.gm-register-field input {
-  width: 100%;
-  box-sizing: border-box;
 }
