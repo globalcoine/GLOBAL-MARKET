@@ -2385,3 +2385,61 @@ body:has(#gm-password-reset-form) .gm-public-home {
     padding: 22px 18px !important;
   }
 }
+
+/* =========================================
+   PASSWORD RECOVERY — CENTERED LAYOUT
+   ========================================= */
+
+.gm-recovery-panel {
+  display: block !important;
+  position: relative !important;
+  float: none !important;
+  width: calc(100% - 32px) !important;
+  max-width: 460px !important;
+  margin: 45px auto !important;
+  padding: 28px !important;
+  box-sizing: border-box !important;
+}
+
+.gm-recovery-form {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 16px !important;
+}
+
+.gm-recovery-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 7px !important;
+}
+
+.gm-recovery-field label {
+  display: block !important;
+  width: 100% !important;
+  text-align: left !important;
+}
+
+.gm-recovery-field input {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.gm-recovery-form .gm-button {
+  width: 100% !important;
+  margin-top: 8px !important;
+}
+
+@media (max-width: 480px) {
+  .gm-recovery-panel {
+    margin: 25px auto !important;
+    padding: 22px 18px !important;
+  }
+}
