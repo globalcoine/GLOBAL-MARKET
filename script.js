@@ -309,6 +309,99 @@
         display: block;
       }
 
+/* =========================================
+   GLOBAL MARKET — ADD PRODUCT MODAL
+========================================= */
+
+
+.gm-product-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 17, 0.62);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 9998;
+}
+
+
+[data-floating-panel="seller-add-product"] {
+  display: none;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(620px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #dce7e1;
+  border-radius: 20px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+  z-index: 9999;
+  box-sizing: border-box;
+}
+
+[data-floating-panel="seller-add-product"].open {
+  display: block;
+}
+
+[data-floating-panel="seller-add-product"] .gm-floating-window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e5eee9;
+}
+
+[data-floating-panel="seller-add-product"] #gm-add-product-form label {
+  display: block;
+  margin: 15px 0 7px;
+  font-weight: 600;
+  color: #263b33;
+}
+
+[data-floating-panel="seller-add-product"] #gm-add-product-form input,
+[data-floating-panel="seller-add-product"] #gm-add-product-form textarea,
+[data-floating-panel="seller-add-product"] #gm-add-product-form select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #d5e2db;
+  border-radius: 10px;
+  background: #fbfdfb;
+  font-size: 15px;
+}
+
+[data-floating-panel="seller-add-product"] #gm-add-product-form textarea {
+  min-height: 100px;
+}
+
+[data-floating-panel="seller-add-product"] #gm-add-product-form .gm-button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px;
+  border-radius: 11px;
+  background: #147d62;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  [data-floating-panel="seller-add-product"] {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 17px;
+    border-radius: 16px;
+  }
+}
+
       .gm-floating-window-header {
         display: flex;
         justify-content: space-between;
@@ -4552,11 +4645,15 @@ function closeFloatingPanels() {
     button.classList.remove("active");
   });
 
+  // Remove Add Product backdrop
+  document.querySelector(
+    ".gm-product-modal-backdrop"
+  )?.remove();
+
   gmActiveFloatingPanel = null;
 }
 
 
-  
 function toggleFloatingPanel(panelName, button = null) {
   const panel = document.querySelector(
     `[data-floating-panel="${panelName}"]`
@@ -4579,6 +4676,21 @@ function toggleFloatingPanel(panelName, button = null) {
     return;
   }
 
+  // Create backdrop only for Add Product
+  if (panelName === "seller-add-product") {
+    const backdrop = document.createElement("div");
+
+    backdrop.className =
+      "gm-product-modal-backdrop";
+
+    backdrop.addEventListener(
+      "click",
+      closeFloatingPanels
+    );
+
+    document.body.appendChild(backdrop);
+  }
+
   panel.style.display = "block";
   panel.classList.add("open");
 
@@ -4596,6 +4708,7 @@ function toggleFloatingPanel(panelName, button = null) {
     panelName
   );
 }
+
 
   // -----------------------------------------------------
   // ADMIN DASHBOARD
