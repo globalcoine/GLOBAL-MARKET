@@ -2342,45 +2342,52 @@ function header(title = "GLOBAL MARKET") {
     `;
   }
 
-  // -----------------------------------------------------
-  // PASSWORD RECOVERY SCREEN
-  // -----------------------------------------------------
+// -----------------------------------------------------
+// PASSWORD RECOVERY SCREEN
+// -----------------------------------------------------
 
-  function recoveryScreen() {
-    recoveryMode = true;
+function recoveryScreen() {
+  recoveryMode = true;
 
-    app.innerHTML = `
-      ${header("Choose a New Password")}
+  app.innerHTML = `
+    ${header("Choose a New Password")}
 
-      <section class="gm-panel">
-        <h2>Update Password</h2>
+    <section class="gm-panel gm-recovery-panel">
+      <h2>Update Password</h2>
 
-        <form id="gm-recovery-form">
-          <label>New Password</label>
+      <form id="gm-recovery-form" class="gm-recovery-form">
 
+        <div class="gm-recovery-field">
+          <label for="gm-new-password">New Password</label>
           <input
+            id="gm-new-password"
             type="password"
             name="password"
+            placeholder="Enter your new password"
             required
             minlength="8"
             autocomplete="new-password">
+        </div>
 
-          <label>Confirm New Password</label>
-
+        <div class="gm-recovery-field">
+          <label for="gm-confirm-password">Confirm New Password</label>
           <input
+            id="gm-confirm-password"
             type="password"
             name="confirm_password"
+            placeholder="Confirm your new password"
             required
             minlength="8"
             autocomplete="new-password">
+        </div>
 
-          <button type="submit" class="gm-button">
-            Save New Password
-          </button>
-        </form>
-      </section>
-    `;
-  }
+        <button type="submit" class="gm-button">
+          Save New Password
+        </button>
+      </form>
+    </section>
+  `;
+}
 
   // -----------------------------------------------------
   // SIGN IN
