@@ -1433,6 +1433,7 @@ if (Array.isArray(product.colors) && product.colors.length) {
     `;
   }
 
+ 
   // -----------------------------------------------------
   // FLOATING CART BUTTON
   // -----------------------------------------------------
@@ -1449,22 +1450,22 @@ if (Array.isArray(product.colors) && product.colors.length) {
       button.className = "gm-floating-cart-button";
       button.dataset.action = "toggle-cart";
 
-      button.style.cssText = `
-        position: fixed;
-        right: 18px;
-        bottom: 20px;
-        z-index: 9990;
-        width: 160px;
-        height: 150px;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        cursor: pointer;
-        overflow: visible;
-      `;
-
       document.body.appendChild(button);
     }
+
+    button.style.cssText = `
+      position: fixed;
+      right: 18px;
+      bottom: 20px;
+      z-index: 9990;
+      width: 128px;
+      height: 120px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      overflow: visible;
+    `;
 
     const count = getCartItems().reduce(
       (total, item) => total + item.quantity,
@@ -1475,22 +1476,24 @@ if (Array.isArray(product.colors) && product.colors.length) {
       <span style="
         position:absolute;
         top:0;
-        left:14px;
-        width:132px;
-        height:132px;
+        left:11px;
+        width:106px;
+        height:106px;
         border-radius:50%;
         background:#147d62;
+        pointer-events:none;
       "></span>
 
       <svg
         viewBox="0 0 100 100"
         style="
           position:absolute;
-          top:25px;
-          left:29px;
-          width:102px;
-          height:92px;
+          top:20px;
+          left:23px;
+          width:82px;
+          height:74px;
           z-index:2;
+          pointer-events:none;
         "
         aria-hidden="true"
       >
@@ -1517,30 +1520,31 @@ if (Array.isArray(product.colors) && product.colors.length) {
 
       <span style="
         position:absolute;
-        top:105px;
+        top:84px;
         left:0;
-        width:160px;
-        height:42px;
+        width:128px;
+        height:34px;
         display:flex;
         align-items:center;
         justify-content:center;
         background:#147d62;
-        border-radius:7px;
+        border-radius:6px;
         color:#ffffff;
-        font-size:17px;
+        font-size:14px;
         font-weight:900;
-        letter-spacing:.5px;
+        letter-spacing:.3px;
         white-space:nowrap;
         z-index:3;
+        pointer-events:none;
       ">FREE SHIPPING</span>
 
       <span style="
         position:absolute;
-        top:5px;
-        right:7px;
-        min-width:25px;
-        height:25px;
-        padding:0 5px;
+        top:3px;
+        right:5px;
+        min-width:22px;
+        height:22px;
+        padding:0 4px;
         display:flex;
         align-items:center;
         justify-content:center;
@@ -1548,9 +1552,10 @@ if (Array.isArray(product.colors) && product.colors.length) {
         color:#147d62;
         border:2px solid #147d62;
         border-radius:50px;
-        font-size:12px;
+        font-size:11px;
         font-weight:800;
         z-index:4;
+        pointer-events:none;
       ">${count}</span>
     `;
 
@@ -1583,7 +1588,6 @@ if (Array.isArray(product.colors) && product.colors.length) {
 
     panel.style.display = gmCartOpen ? "block" : "none";
   }
-
 
   // -----------------------------------------------------
   // CHECKOUT FORM
