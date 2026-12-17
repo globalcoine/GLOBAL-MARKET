@@ -1185,9 +1185,10 @@ if (Array.isArray(product.colors) && product.colors.length) {
     }
 
     const existing = cart.find(item =>
-      String(item.product_id) === String(productId) &&
-      String(item.size || "") === String(size || "")
-    );
+  String(item.product_id) === String(productId) &&
+  String(item.size || "") === String(size || "") &&
+  String(item.color || "") === String(color || "")
+);
 
     if (existing) {
       existing.quantity =
@@ -2099,6 +2100,11 @@ if (Array.isArray(product.colors) && product.colors.length) {
                         ${
                           item.size
                             ? `<p>Size: ${escapeHTML(item.size)}</p>`
+                            : ""
+                        }
+                                                ${
+                          item.color
+                            ? `<p>Color: ${escapeHTML(item.color)}</p>`
                             : ""
                         }
 
@@ -3678,8 +3684,22 @@ function recoveryScreen() {
                     <option value="Sports">Sports</option>
                     <option value="Other">Other</option>
                   </select>
+<label>Available Colors (Optional)</label>
+<div class="gm-product-color-checkboxes">
+  <label><input type="checkbox" name="colors" value="Black"> Black</label>
+  <label><input type="checkbox" name="colors" value="White"> White</label>
+  <label><input type="checkbox" name="colors" value="Red"> Red</label>
+  <label><input type="checkbox" name="colors" value="Blue"> Blue</label>
+  <label><input type="checkbox" name="colors" value="Green"> Green</label>
+  <label><input type="checkbox" name="colors" value="Yellow"> Yellow</label>
+  <label><input type="checkbox" name="colors" value="Pink"> Pink</label>
+  <label><input type="checkbox" name="colors" value="Gray"> Gray</label>
+  <label><input type="checkbox" name="colors" value="Brown"> Brown</label>
+  <label><input type="checkbox" name="colors" value="Purple"> Purple</label>
+  <label><input type="checkbox" name="colors" value="Orange"> Orange</label>
 
-                  <label>Product Images (up to 5)</label>
+</div>
+           <label>Product Images (up to 5)</label>
                   <input
                     type="file"
                     name="images"
@@ -3816,7 +3836,6 @@ function recoveryScreen() {
       loadSellerOrders()
     ]);
   }
-
   // -----------------------------------------------------
   // LOAD SELLER PRODUCTS
   // -----------------------------------------------------
@@ -3933,7 +3952,13 @@ function recoveryScreen() {
     const category = String(
       data.get("category") || ""
     ).trim();
-
+    const colors = [
+  ...new Set(
+    data.getAll("colors")
+      .map(color => String(color).trim())
+      .filter(Boolean)
+  )
+];
     const files = Array.from(
       form.querySelector('[name="images"]')?.files || []
     );
@@ -4030,6 +4055,7 @@ function recoveryScreen() {
         price_eur: price,
         stock,
         category,
+        colors,
         image_url: imageUrls[0] || null,
         image_urls: imageUrls,
         weight_kg: 0.5,
@@ -4733,13 +4759,31 @@ function recoveryScreen() {
 
             <h4>Your items in this order</h4>
 
-            ${ownItems.map(item => `
-              <p>
-                ${escapeHTML(
-                  productNames[item.product_id] || "Product"
-                )}
-                × ${safeNumber(item.quantity)}
-              </p>
+                        ${ownItems.map(item => `
+              <div class="gm-order-item">
+
+                <p>
+                  <strong>
+                    ${escapeHTML(
+                      productNames[item.product_id] || "Product"
+                    )}
+                  </strong>
+                  × ${safeNumber(item.quantity)}
+                </p>
+
+                ${
+                  item.size
+                    ? `<p>Size: ${escapeHTML(item.size)}</p>`
+                    : ""
+                }
+
+                ${
+                  item.color
+                    ? `<p>Color: ${escapeHTML(item.color)}</p>`
+                    : ""
+                }
+
+              </div>
             `).join("")}
 
           </article>
