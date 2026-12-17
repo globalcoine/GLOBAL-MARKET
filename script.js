@@ -44,7 +44,7 @@
   let gmLightboxIndex = 0;
 
   const selectedProductSizes = {};
-
+    const selectedProductColors = {};
   const ORDER_STATUSES = [
     "pending",
     "paid",
@@ -583,6 +583,7 @@ function header(title = "GLOBAL MARKET") {
         price_eur,
         stock,
         category,
+        colors,
         image_url,
         image_urls,
         is_active,
@@ -726,7 +727,36 @@ function header(title = "GLOBAL MARKET") {
         <p>
           Stock: ${safeNumber(product.stock)}
         </p>
+        ${
+          Array.isArray(product.colors) && product.colors.length
+            ? `
+              <div class="gm-color-options"
+                data-product-colors="${escapeHTML(product.id)}">
 
+                <p><strong>Select Color:</strong></p>
+
+                ${product.colors.map(color => `
+                  <button
+                    type="button"
+                    class="gm-color-option"
+                    data-action="select-product-color"
+                    data-product-id="${escapeHTML(product.id)}"
+                    data-color="${escapeHTML(color)}"
+                    aria-pressed="false"
+                    title="${escapeHTML(color)}">
+
+                    <span class="gm-color-dot"
+                      data-color-name="${escapeHTML(color)}">
+                    </span>
+
+                    ${escapeHTML(color)}
+                  </button>
+                `).join("")}
+
+              </div>
+            `
+            : ""
+        }
         ${
           fashion
             ? `
@@ -1000,6 +1030,7 @@ function header(title = "GLOBAL MARKET") {
         product_id: productId,
         product,
         size: item.size || null,
+        color: item.color || null,
         quantity: Math.max(1, safeNumber(item.quantity, 1)),
         price_eur: getProductPrice(product)
       };
@@ -1053,7 +1084,39 @@ function header(title = "GLOBAL MARKET") {
       );
     });
   }
+// -----------------------------------------------------
+// PRODUCT COLOR SELECTION
+// -----------------------------------------------------
 
+function selectProductColor(button) {
+  const productId = button.dataset.productId;
+  const color = button.dataset.color;
+
+  if (!productId || !color) return;
+
+  const product = publicProducts.find(
+    item => String(item.id) === String(productId)
+  );
+
+  if (!product || !Array.isArray(product.colors)) return;
+  if (!product.colors.includes(color)) return;
+
+  selectedProductColors[productId] = color;
+
+  const card = button.closest(".gm-product-card");
+
+  card?.querySelectorAll(
+    "[data-action='select-product-color']"
+  ).forEach(item => {
+    const active = item.dataset.color === color;
+
+    item.classList.toggle("active", active);
+    item.setAttribute(
+      "aria-pressed",
+      active ? "true" : "false"
+    );
+  });
+}
   // -----------------------------------------------------
   // ADD TO CART
   // -----------------------------------------------------
@@ -1088,7 +1151,19 @@ function header(title = "GLOBAL MARKET") {
         return;
       }
     }
+let color = null;
 
+if (Array.isArray(product.colors) && product.colors.length) {
+  color = selectedProductColors[productId];
+
+  if (!color || !product.colors.includes(color)) {
+    showMessage(
+      "Please select a color before adding this product.",
+      "error"
+    );
+    return;
+  }
+}
     const cart = getCart();
 
     const existingQuantity = cart
@@ -1121,6 +1196,7 @@ function header(title = "GLOBAL MARKET") {
       cart.push({
         product_id: String(productId),
         size,
+        color,
         quantity: 1
       });
     }
@@ -1240,7 +1316,11 @@ function header(title = "GLOBAL MARKET") {
                 ? `<p>Size: ${escapeHTML(item.size)}</p>`
                 : ""
             }
-
+            ${
+              item.color
+                ? `<p>Color: ${escapeHTML(item.color)}</p>`
+                : ""
+            }
             <p>
               ${money(item.price_eur)}
               × ${item.quantity}
@@ -1618,10 +1698,11 @@ function header(title = "GLOBAL MARKET") {
     }
 
     const orderItems = items.map(item => ({
-      product_id: item.product_id,
-      quantity: item.quantity,
-      ...(item.size ? { size: item.size } : {})
-    }));
+  product_id: item.product_id,
+  quantity: item.quantity,
+  ...(item.size ? { size: item.size } : {}),
+  ...(item.color ? { color: item.color } : {})
+}));
 
     const orderSignature = JSON.stringify({
       items: orderItems,
@@ -5900,7 +5981,9 @@ async function handleAction(button, event) {
       case "select-product-size":
         selectProductSize(button);
         break;
-
+      case "select-product-color":
+        selectProductColor(button);
+        break;
       case "select-product-image":
         selectProductImage(button);
         break;
