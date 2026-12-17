@@ -665,6 +665,21 @@ function header(title = "GLOBAL MARKET") {
 
     const fashion = isFashionProduct(product);
 
+    const colorMap = {
+      black: "#000000",
+      white: "#ffffff",
+      red: "#e53935",
+      blue: "#2196f3",
+      green: "#159447",
+      yellow: "#ffeb3b",
+      pink: "#f48fb1",
+      gray: "#808080",
+      grey: "#808080",
+      brown: "#795548",
+      purple: "#9c27b0",
+      orange: "#ff9800"
+    };
+
     return `
       <article class="gm-card gm-product-card"
         data-product-id="${escapeHTML(product.id)}">
@@ -727,6 +742,7 @@ function header(title = "GLOBAL MARKET") {
         <p>
           Stock: ${safeNumber(product.stock)}
         </p>
+
         ${
           Array.isArray(product.colors) && product.colors.length
             ? `
@@ -735,28 +751,40 @@ function header(title = "GLOBAL MARKET") {
 
                 <p><strong>Select Color:</strong></p>
 
-                ${product.colors.map(color => `
-                  <button
-                    type="button"
-                    class="gm-color-option"
-                    data-action="select-product-color"
-                    data-product-id="${escapeHTML(product.id)}"
-                    data-color="${escapeHTML(color)}"
-                    aria-pressed="false"
-                    title="${escapeHTML(color)}">
+                ${product.colors.map(color => {
+                  const colorName = String(color).trim();
+                  const colorKey = colorName.toLowerCase();
+                  const swatch = colorMap[colorKey] || colorName;
+                  const selected =
+                    selectedProductColors[product.id] === colorName;
 
-                    <span class="gm-color-dot"
-                      data-color-name="${escapeHTML(color)}">
-                    </span>
+                  return `
+                    <button
+                      type="button"
+                      class="gm-color-option ${selected ? "active" : ""}"
+                      data-action="select-product-color"
+                      data-product-id="${escapeHTML(product.id)}"
+                      data-color="${escapeHTML(colorName)}"
+                      aria-pressed="${selected ? "true" : "false"}"
+                      title="${escapeHTML(colorName)}">
 
-                    ${escapeHTML(color)}
-                  </button>
-                `).join("")}
+                      <span
+                        class="gm-color-dot"
+                        style="background-color: ${escapeHTML(swatch)}">
+                      </span>
+
+                      <span class="gm-color-label">
+                        ${escapeHTML(colorName)}
+                      </span>
+                    </button>
+                  `;
+                }).join("")}
 
               </div>
             `
             : ""
         }
+
         ${
           fashion
             ? `
@@ -777,30 +805,28 @@ function header(title = "GLOBAL MARKET") {
             : ""
         }
 
-       
-<p class="gm-product-rating">
-  ${
-    stats.count
-      ? `
-        <span class="gm-rating-stars"
-          aria-label="${stats.average.toFixed(1)} out of 5 stars">
-          ${Array.from({ length: 5 }, (_, index) =>
-            `<span class="${index < Math.round(stats.average) ? "gm-star-filled" : "gm-star-empty"}">${index < Math.round(stats.average) ? "★" : "☆"}</span>`
-          ).join("")}
-        </span>
+        <p class="gm-product-rating">
+          ${
+            stats.count
+              ? `
+                <span class="gm-rating-stars"
+                  aria-label="${stats.average.toFixed(1)} out of 5 stars">
+                  ${Array.from({ length: 5 }, (_, index) =>
+                    `<span class="${index < Math.round(stats.average) ? "gm-star-filled" : "gm-star-empty"}">${index < Math.round(stats.average) ? "★" : "☆"}</span>`
+                  ).join("")}
+                </span>
 
-        <strong>${stats.average.toFixed(1)} / 5</strong>
-        <span>(${stats.count} reviews)</span>
-      `
-      : `
-        <span class="gm-rating-stars gm-rating-empty">
-          ☆☆☆☆☆
-        </span>
-        <span>No reviews yet</span>
-      `
-  }
-</p>
-
+                <strong>${stats.average.toFixed(1)} / 5</strong>
+                <span>(${stats.count} reviews)</span>
+              `
+              : `
+                <span class="gm-rating-stars gm-rating-empty">
+                  ☆☆☆☆☆
+                </span>
+                <span>No reviews yet</span>
+              `
+          }
+        </p>
 
         <div class="gm-row">
           <button
@@ -1084,6 +1110,7 @@ function header(title = "GLOBAL MARKET") {
       );
     });
   }
+
 // -----------------------------------------------------
 // PRODUCT COLOR SELECTION
 // -----------------------------------------------------
@@ -1101,22 +1128,29 @@ function selectProductColor(button) {
   if (!product || !Array.isArray(product.colors)) return;
   if (!product.colors.includes(color)) return;
 
+  // Save selected product color
   selectedProductColors[productId] = color;
 
   const card = button.closest(".gm-product-card");
 
-  card?.querySelectorAll(
+  if (!card) return;
+
+  // Update selected color buttons
+  card.querySelectorAll(
     "[data-action='select-product-color']"
   ).forEach(item => {
-    const active = item.dataset.color === color;
+    const active =
+      item.dataset.color.toLowerCase() === color.toLowerCase();
 
     item.classList.toggle("active", active);
+
     item.setAttribute(
       "aria-pressed",
       active ? "true" : "false"
     );
   });
 }
+
   // -----------------------------------------------------
   // ADD TO CART
   // -----------------------------------------------------
