@@ -2803,7 +2803,7 @@ function recoveryScreen() {
       currentUser = null;
       currentProfile = null;
       currentSeller = null;
-
+updateHeaderAuthButton();
       gmActiveFloatingPanel = null;
 
     
@@ -2870,11 +2870,31 @@ function recoveryScreen() {
   }
 
   // -----------------------------------------------------
-  // LOAD ACCOUNT DASHBOARD
+  // UPDATE HEADER AUTH BUTTON
   // -----------------------------------------------------
 
-  async function loadDashboard() {
+  function updateHeaderAuthButton() {
+    const button = document.getElementById("gm-open-login");
+
+    if (!button) return;
+
+    if (currentUser) {
+      button.innerHTML = 'Sign Out <span>→</span>';
+      button.setAttribute("aria-label", "Sign Out");
+    } else {
+      button.innerHTML = 'Sign In <span>→</span>';
+      button.setAttribute("aria-label", "Sign In");
+    }
+  }
+
+  // -----------------------------------------------------
+  // LOAD ACCOUNT DASHBOARD
+  // -----------------------------------------------------
+async function loadDashboard() {
+    updateHeaderAuthButton();
+
     if (!currentUser) {
+  
       app.innerHTML = "";
       currentProfile = null;
       currentSeller = null;
@@ -6259,29 +6279,22 @@ async function handleAction(button, event) {
 
     if (!(target instanceof Element)) return;
 
-    // HEADER SIGN IN BUTTON
+    // HEADER SIGN IN / SIGN OUT BUTTON
     const loginButton = target.closest("#gm-open-login");
 
     if (loginButton) {
       event.preventDefault();
 
-      const app = document.getElementById("global-market-app");
-      const loginForm = document.getElementById("gm-login-form");
-
-      if (loginForm) {
-        app.innerHTML = "";
-
-        document.getElementById("home")?.scrollIntoView({
-          behavior: "smooth"
-        });
-
-      } else {
-        authScreen();
-
-        document.getElementById("sell")?.scrollIntoView({
-          behavior: "smooth"
-        });
+      if (currentUser) {
+        await signOut();
+        return;
       }
+
+      authScreen();
+
+      document.getElementById("sell")?.scrollIntoView({
+        behavior: "smooth"
+      });
 
       return;
     }
