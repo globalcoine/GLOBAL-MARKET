@@ -586,6 +586,7 @@ function header(title = "GLOBAL MARKET") {
         colors,
         image_url,
         image_urls,
+        video_url,
         is_active,
         approval_status,
         created_at
@@ -724,7 +725,30 @@ function header(title = "GLOBAL MARKET") {
             `
             : ""
         }
-
+${
+  product.video_url
+    ? `
+      <div class="gm-product-video">
+        <video
+          controls
+          playsinline
+          preload="metadata"
+          style="
+            width: 100%;
+            max-height: 280px;
+            border-radius: 12px;
+            background: #000;
+            margin: 12px 0;
+          ">
+          <source
+            src="${escapeHTML(product.video_url)}"
+            type="video/mp4">
+          Your browser does not support video playback.
+        </video>
+      </div>
+    `
+    : ""
+}
         <h3>${escapeHTML(product.name || "Product")}</h3>
 
         <p>
