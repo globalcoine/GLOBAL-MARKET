@@ -2670,17 +2670,18 @@ body:has(#gm-password-reset-form) .gm-public-home {
   border-color: #10664f !important;
 }
 
-/* YELLOW VIEW REVIEWS BUTTON */
+
+/* PREMIUM GOLD VIEW REVIEWS BUTTON */
 
 .gm-product-card button[data-action="view-product-reviews"] {
-  background: #ffeb3b !important;
-  color: #14221f !important;
-  border: 1px solid #e6c928 !important;
+  background: linear-gradient(135deg, #f6d778, #d4a83f) !important;
+  color: #3d2c0b !important;
+  border: 1px solid #c49a36 !important;
   border-radius: 8px;
   font-weight: 700;
+  box-shadow: 0 2px 5px rgba(160, 120, 30, 0.18);
 }
 
 .gm-product-card button[data-action="view-product-reviews"]:hover {
-  background: #fdd835 !important;
-  border-color: #e6c928 !important;
+  background: linear-gradient(135deg, #eac45c, #c99a2e) !important;
 }
