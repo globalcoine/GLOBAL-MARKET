@@ -2474,3 +2474,67 @@ body:has(#gm-password-reset-form) .gm-public-home {
 .gm-rating-empty {
   color: #b8b8b8;
 }
+
+/* =========================================
+   GLOBAL MARKET — PRODUCT COLOR SELECTOR
+   ========================================= */
+
+.gm-color-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.gm-color-option {
+  position: relative;
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+  padding: 0;
+  margin: 0 !important;
+  border: 2px solid #dce5df;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.gm-color-option:hover {
+  transform: scale(1.12);
+  border-color: var(--green);
+}
+
+.gm-color-option.selected,
+.gm-color-option.active {
+  border: 3px solid var(--green) !important;
+  box-shadow: 0 0 0 3px rgba(20, 125, 98, .18);
+  transform: scale(1.08);
+}
+
+.gm-color-option.selected::after,
+.gm-color-option.active::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  text-shadow: 0 1px 3px rgba(0,0,0,.7);
+}
+
+.gm-color-option:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+  .gm-color-option {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+}
