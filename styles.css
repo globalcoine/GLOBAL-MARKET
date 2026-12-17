@@ -2669,3 +2669,18 @@ body:has(#gm-password-reset-form) .gm-public-home {
   background: #10664f !important;
   border-color: #10664f !important;
 }
+
+/* YELLOW VIEW REVIEWS BUTTON */
+
+.gm-product-card button[data-action="view-product-reviews"] {
+  background: #ffeb3b !important;
+  color: #14221f !important;
+  border: 1px solid #e6c928 !important;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.gm-product-card button[data-action="view-product-reviews"]:hover {
+  background: #fdd835 !important;
+  border-color: #e6c928 !important;
+}
