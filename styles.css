@@ -2654,3 +2654,19 @@ body:has(#gm-password-reset-form) .gm-public-home {
     font-size: 11px;
   }
 }
+/* =========================================
+   PRODUCT CARD — ADD TO CART GREEN BUTTON
+   ========================================= */
+
+.product-card button[data-action="add-cart"] {
+  background: #147d62 !important;
+  color: #ffffff !important;
+  border: 1px solid #147d62 !important;
+  border-radius: 8px;
+  font-weight: 700;
+}
+
+.product-card button[data-action="add-cart"]:hover {
+  background: #10664f !important;
+  border-color: #10664f !important;
+}
