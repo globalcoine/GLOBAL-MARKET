@@ -1335,7 +1335,7 @@ if (Array.isArray(product.colors) && product.colors.length) {
           <article class="gm-cart-item">
             <div class="gm-row">
               <strong>
-                ${escapeHTML(item.product.name || "Product")}
+              ${escapeHTML(item.product?.name || item.name || "Product")}
               </strong>
 
               <button
