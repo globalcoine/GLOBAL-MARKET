@@ -2474,51 +2474,63 @@ body:has(#gm-password-reset-form) .gm-public-home {
 .gm-rating-empty {
   color: #b8b8b8;
 }
+
 /* =========================================
-   GLOBAL MARKET - REAL PRODUCT COLORS
+   GLOBAL MARKET - COMPACT COLOR SELECTOR
    ========================================= */
 
 .gm-color-options {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid !important;
+  grid-template-columns: repeat(6, 36px);
+  gap: 8px !important;
   align-items: center;
-  gap: 10px;
-  margin: 12px 0;
+  justify-content: start;
+  margin: 10px 0 !important;
 }
 
 .gm-color-options > p {
-  width: 100%;
-  margin: 0 0 4px;
+  grid-column: 1 / -1;
+  margin: 0 0 3px !important;
+  font-size: 13px;
 }
 
 .gm-color-option {
-  display: inline-flex;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 3px !important;
+  margin: 0 !important;
+  display: flex !important;
   align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border: 2px solid #dce5df;
-  border-radius: 22px;
-  background: #fff;
-  color: #333;
-  cursor: pointer;
-  transition: .2s ease;
+  justify-content: center;
+  border: 2px solid #dce5df !important;
+  border-radius: 50% !important;
+  background: #fff !important;
 }
 
 .gm-color-dot {
-  display: inline-block;
-  width: 23px;
-  height: 23px;
-  min-width: 23px;
-  border: 1px solid #aaa;
-  border-radius: 50%;
+  width: 25px !important;
+  height: 25px !important;
+  min-width: 25px !important;
+  border-radius: 50% !important;
+  display: block;
+}
+
+.gm-color-label {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
 }
 
 .gm-color-option.active {
   border: 3px solid #147d62 !important;
   box-shadow: 0 0 0 2px rgba(20,125,98,.18);
-}
-
-.gm-color-option:hover {
   transform: scale(1.05);
 }
 
@@ -2526,8 +2538,3 @@ body:has(#gm-password-reset-form) .gm-public-home {
   outline: 2px solid #147d62;
   outline-offset: 3px;
 }
-
-.gm-color-option.active .gm-color-dot {
-  border-color: #147d62;
-}
-
