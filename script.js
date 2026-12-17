@@ -3587,13 +3587,7 @@ function recoveryScreen() {
               Manage your store and products.
             </p>
           </div>
-
-          <button
-            type="button"
-            data-action="logout"
-            class="gm-button secondary">
-            Sign Out
-          </button>
+          
         </div>
 
         <div class="gm-floating-window"
