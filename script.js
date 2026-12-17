@@ -3847,6 +3847,13 @@ async function loadDashboard() {
                     multiple>
 
                   <div id="gm-product-image-preview"></div>
+                 <label>Product Video (Optional)</label>
+                  <input
+                  type="file"
+                  name="video"
+                   accept="video/mp4,video/quicktime">
+
+                  <small>MP4 or MOV — Maximum 30 MB</small>
 
                   <button type="submit" class="gm-button">
                     Add Product
