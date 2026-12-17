@@ -1448,18 +1448,20 @@ if (Array.isArray(product.colors) && product.colors.length) {
       button.id = "gm-floating-cart-button";
       button.type = "button";
       button.className = "gm-floating-cart-button";
-      button.dataset.action = "toggle-cart";
 
       document.body.appendChild(button);
     }
+
+    // Always preserve the cart click action.
+    button.dataset.action = "toggle-cart";
 
     button.style.cssText = `
       position: fixed;
       right: 18px;
       bottom: 20px;
       z-index: 9990;
-      width: 128px;
-      height: 120px;
+      width: 108px;
+      height: 102px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -1476,9 +1478,9 @@ if (Array.isArray(product.colors) && product.colors.length) {
       <span style="
         position:absolute;
         top:0;
-        left:11px;
-        width:106px;
-        height:106px;
+        left:9px;
+        width:90px;
+        height:90px;
         border-radius:50%;
         background:#147d62;
         pointer-events:none;
@@ -1488,10 +1490,10 @@ if (Array.isArray(product.colors) && product.colors.length) {
         viewBox="0 0 100 100"
         style="
           position:absolute;
-          top:20px;
-          left:23px;
-          width:82px;
-          height:74px;
+          top:17px;
+          left:19px;
+          width:70px;
+          height:63px;
           z-index:2;
           pointer-events:none;
         "
@@ -1520,19 +1522,19 @@ if (Array.isArray(product.colors) && product.colors.length) {
 
       <span style="
         position:absolute;
-        top:84px;
+        top:71px;
         left:0;
-        width:128px;
-        height:34px;
+        width:108px;
+        height:29px;
         display:flex;
         align-items:center;
         justify-content:center;
         background:#147d62;
-        border-radius:6px;
+        border-radius:5px;
         color:#ffffff;
-        font-size:14px;
+        font-size:12px;
         font-weight:900;
-        letter-spacing:.3px;
+        letter-spacing:.2px;
         white-space:nowrap;
         z-index:3;
         pointer-events:none;
@@ -1540,11 +1542,11 @@ if (Array.isArray(product.colors) && product.colors.length) {
 
       <span style="
         position:absolute;
-        top:3px;
-        right:5px;
-        min-width:22px;
-        height:22px;
-        padding:0 4px;
+        top:2px;
+        right:3px;
+        min-width:20px;
+        height:20px;
+        padding:0 3px;
         display:flex;
         align-items:center;
         justify-content:center;
@@ -1552,7 +1554,7 @@ if (Array.isArray(product.colors) && product.colors.length) {
         color:#147d62;
         border:2px solid #147d62;
         border-radius:50px;
-        font-size:11px;
+        font-size:10px;
         font-weight:800;
         z-index:4;
         pointer-events:none;
@@ -1589,6 +1591,7 @@ if (Array.isArray(product.colors) && product.colors.length) {
     panel.style.display = gmCartOpen ? "block" : "none";
   }
 
+ 
   // -----------------------------------------------------
   // CHECKOUT FORM
   // -----------------------------------------------------
