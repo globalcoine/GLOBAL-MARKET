@@ -4071,6 +4071,7 @@ async function loadDashboard() {
     }
   }
 
+ 
   // -----------------------------------------------------
   // ADD SELLER PRODUCT
   // -----------------------------------------------------
@@ -4096,20 +4097,27 @@ async function loadDashboard() {
 
     const price = safeNumber(data.get("price_eur"), -1);
     const stock = safeNumber(data.get("stock"), -1);
+
     const category = String(
       data.get("category") || ""
     ).trim();
+
     const colors = [
-  ...new Set(
-    data.getAll("colors")
-      .map(color => String(color).trim())
-      .filter(Boolean)
-  )
-];
+      ...new Set(
+        data.getAll("colors")
+          .map(color => String(color).trim())
+          .filter(Boolean)
+      )
+    ];
+
     const files = Array.from(
       form.querySelector('[name="images"]')?.files || []
     );
 
+    const videoFile =
+      form.querySelector('[name="video"]')?.files?.[0] || null;
+
+    // Validate required fields
     if (!name || price <= 0 || stock < 0 || !category) {
       showMessage(
         "Please complete all required product fields correctly.",
@@ -4118,6 +4126,7 @@ async function loadDashboard() {
       return;
     }
 
+    // Validate images
     if (files.length > 5) {
       showMessage(
         "You can upload a maximum of 5 images.",
@@ -4126,14 +4135,14 @@ async function loadDashboard() {
       return;
     }
 
-    const allowedTypes = [
+    const allowedImageTypes = [
       "image/jpeg",
       "image/png",
       "image/webp"
     ];
 
     for (const file of files) {
-      if (!allowedTypes.includes(file.type)) {
+      if (!allowedImageTypes.includes(file.type)) {
         showMessage(
           "Only JPG, PNG and WEBP images are allowed.",
           "error"
@@ -4150,17 +4159,43 @@ async function loadDashboard() {
       }
     }
 
+    // Validate optional video
+    if (videoFile) {
+      const allowedVideoTypes = [
+        "video/mp4",
+        "video/quicktime"
+      ];
+
+      if (!allowedVideoTypes.includes(videoFile.type)) {
+        showMessage(
+          "Only MP4 and MOV videos are allowed.",
+          "error"
+        );
+        return;
+      }
+
+      if (videoFile.size > 30 * 1024 * 1024) {
+        showMessage(
+          "The product video must be smaller than 30 MB.",
+          "error"
+        );
+        return;
+      }
+    }
+
     const button = form.querySelector(
       'button[type="submit"]'
     );
 
     setButtonLoading(button, true, "Uploading product...");
 
-    const uploadedPaths = [];
+    const uploadedImagePaths = [];
+    const uploadedVideoPaths = [];
 
     try {
       const imageUrls = [];
 
+      // Upload product images
       for (const file of files) {
         const safeName = file.name.replace(
           /[^a-zA-Z0-9._-]/g,
@@ -4180,7 +4215,7 @@ async function loadDashboard() {
 
         if (uploadError) throw uploadError;
 
-        uploadedPaths.push(path);
+        uploadedImagePaths.push(path);
 
         const { data: publicUrlData } = supabase
           .storage
@@ -4192,6 +4227,43 @@ async function loadDashboard() {
         }
       }
 
+      // Upload optional product video
+      let videoUrl = null;
+
+      if (videoFile) {
+        const safeVideoName = videoFile.name.replace(
+          /[^a-zA-Z0-9._-]/g,
+          "-"
+        );
+
+        const videoPath =
+          `${currentUser.id}/${Date.now()}-${safeVideoName}`;
+
+        const { error: videoUploadError } = await supabase
+          .storage
+          .from("product-videos")
+          .upload(videoPath, videoFile, {
+            cacheControl: "3600",
+            upsert: false
+          });
+
+        if (videoUploadError) throw videoUploadError;
+
+        uploadedVideoPaths.push(videoPath);
+
+        const { data: videoPublicUrlData } = supabase
+          .storage
+          .from("product-videos")
+          .getPublicUrl(videoPath);
+
+        videoUrl = videoPublicUrlData?.publicUrl || null;
+
+        if (!videoUrl) {
+          throw new Error("Could not generate product video URL.");
+        }
+      }
+
+      // Create product record
       const product = {
         seller_id: currentSeller.id,
         name,
@@ -4205,6 +4277,7 @@ async function loadDashboard() {
         colors,
         image_url: imageUrls[0] || null,
         image_urls: imageUrls,
+        video_url: videoUrl,
         weight_kg: 0.5,
         is_active: true,
         approval_status: "pending"
@@ -4217,7 +4290,7 @@ async function loadDashboard() {
       if (error) throw error;
 
       showMessage(
-        "Product submitted. It may require admin approval before appearing in the marketplace.",
+        "Product submitted successfully. It may require admin approval before appearing in the marketplace.",
         "success"
       );
 
@@ -4238,16 +4311,32 @@ async function loadDashboard() {
         error
       );
 
-      if (uploadedPaths.length) {
+      // Clean up uploaded images
+      if (uploadedImagePaths.length) {
         const { error: cleanupError } = await supabase
           .storage
           .from("product-images")
-          .remove(uploadedPaths);
+          .remove(uploadedImagePaths);
 
         if (cleanupError) {
           console.error(
             "Product image cleanup error:",
             cleanupError
+          );
+        }
+      }
+
+      // Clean up uploaded video
+      if (uploadedVideoPaths.length) {
+        const { error: videoCleanupError } = await supabase
+          .storage
+          .from("product-videos")
+          .remove(uploadedVideoPaths);
+
+        if (videoCleanupError) {
+          console.error(
+            "Product video cleanup error:",
+            videoCleanupError
           );
         }
       }
