@@ -1456,11 +1456,10 @@ if (Array.isArray(product.colors) && product.colors.length) {
     button.dataset.action = "toggle-cart";
 
     button.style.cssText = `
-      position: absolute;
-      right: 18px;
-      bottom: auto;
-      top: 0;
-      z-index: 9990;
+    position: fixed;
+    right: 18px;
+     bottom: 20px;
+     z-index: 9990;
       width: 108px;
       height: 102px;
       padding: 0;
