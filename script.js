@@ -1593,6 +1593,23 @@ if (Array.isArray(product.colors) && product.colors.length) {
 
  
   // -----------------------------------------------------
+  // TOGGLE CART
+  // -----------------------------------------------------
+
+  function toggleCart() {
+    gmCartOpen = !gmCartOpen;
+
+    renderFloatingCartButton();
+
+    if (gmCartOpen) {
+      document.getElementById("gm-cart-panel")?.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+  }
+
+  // -----------------------------------------------------
   // CHECKOUT FORM
   // -----------------------------------------------------
 
