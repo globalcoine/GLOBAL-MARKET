@@ -1454,14 +1454,13 @@ if (Array.isArray(product.colors) && product.colors.length) {
         right: 18px;
         bottom: 20px;
         z-index: 9990;
+        width: 160px;
+        height: 150px;
+        padding: 0;
         border: 0;
-        border-radius: 50px;
-        padding: 13px 18px;
-        background: #147d62;
-        color: #ffffff;
-        font-weight: 700;
-        box-shadow: 0 5px 20px rgba(0,0,0,.2);
+        background: transparent;
         cursor: pointer;
+        overflow: visible;
       `;
 
       document.body.appendChild(button);
@@ -1472,7 +1471,88 @@ if (Array.isArray(product.colors) && product.colors.length) {
       0
     );
 
-    button.textContent = `Cart (${count})`;
+    button.innerHTML = `
+      <span style="
+        position:absolute;
+        top:0;
+        left:14px;
+        width:132px;
+        height:132px;
+        border-radius:50%;
+        background:#147d62;
+      "></span>
+
+      <svg
+        viewBox="0 0 100 100"
+        style="
+          position:absolute;
+          top:25px;
+          left:29px;
+          width:102px;
+          height:92px;
+          z-index:2;
+        "
+        aria-hidden="true"
+      >
+        <path
+          d="M8 15 H22 L35 66 Q37 73 46 73 H78
+             Q85 73 88 65 L98 35 H29"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M37 45 H89 M41 55 H85
+             M52 35 L56 66 M72 35 L72 66"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <circle cx="48" cy="83" r="6" fill="#ffffff"/>
+        <circle cx="80" cy="83" r="6" fill="#ffffff"/>
+      </svg>
+
+      <span style="
+        position:absolute;
+        top:105px;
+        left:0;
+        width:160px;
+        height:42px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#147d62;
+        border-radius:7px;
+        color:#ffffff;
+        font-size:17px;
+        font-weight:900;
+        letter-spacing:.5px;
+        white-space:nowrap;
+        z-index:3;
+      ">FREE SHIPPING</span>
+
+      <span style="
+        position:absolute;
+        top:5px;
+        right:7px;
+        min-width:25px;
+        height:25px;
+        padding:0 5px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        background:#ffffff;
+        color:#147d62;
+        border:2px solid #147d62;
+        border-radius:50px;
+        font-size:12px;
+        font-weight:800;
+        z-index:4;
+      ">${count}</span>
+    `;
 
     let panel = document.getElementById("gm-cart-panel");
 
@@ -1504,19 +1584,7 @@ if (Array.isArray(product.colors) && product.colors.length) {
     panel.style.display = gmCartOpen ? "block" : "none";
   }
 
-  function toggleCart() {
-    gmCartOpen = !gmCartOpen;
 
-    renderFloatingCartButton();
-
-    if (gmCartOpen) {
-      document.getElementById(
-        "gm-cart-panel"
-      )?.scrollTo({ top: 0 });
-    }
-  }
-
- 
   // -----------------------------------------------------
   // CHECKOUT FORM
   // -----------------------------------------------------
