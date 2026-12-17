@@ -2548,3 +2548,109 @@ body:has(#gm-password-reset-form) .gm-public-home {
     grid-template-columns: repeat(4, 36px) !important;
   }
 }
+
+/* =========================================
+   GLOBAL MARKET - COMPACT HEADER
+   ========================================= */
+
+.topbar.gm-compact-topbar {
+  min-height: 58px !important;
+  padding: 8px 16px !important;
+  gap: 12px !important;
+  align-items: center !important;
+}
+
+.gm-compact-topbar .brand {
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.gm-compact-topbar .brand-mark {
+  width: 36px;
+  height: 36px;
+  font-size: 21px;
+}
+
+.gm-compact-topbar .brand-name {
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.gm-compact-topbar nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gm-compact-topbar nav a {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+
+.gm-compact-topbar .sign-in {
+  padding: 8px 13px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Dashboard menus */
+
+#gm-buyer-top-menu,
+#gm-seller-top-menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  margin: 0;
+}
+
+#gm-buyer-top-menu button,
+#gm-seller-top-menu button {
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+/* Mobile header */
+
+@media (max-width: 700px) {
+  .topbar.gm-compact-topbar {
+    padding: 7px 10px !important;
+    gap: 7px !important;
+    flex-wrap: wrap;
+  }
+
+  .gm-compact-topbar .brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
+  .gm-compact-topbar .brand-name {
+    font-size: 9px;
+  }
+
+  .gm-compact-topbar nav {
+    width: 100%;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .gm-compact-topbar nav a {
+    padding: 5px 6px;
+    font-size: 11px;
+  }
+
+  #gm-buyer-top-menu,
+  #gm-seller-top-menu {
+    gap: 4px;
+    padding: 6px 8px;
+  }
+
+  #gm-buyer-top-menu button,
+  #gm-seller-top-menu button {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+}
