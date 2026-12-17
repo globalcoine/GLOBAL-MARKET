@@ -2476,33 +2476,46 @@ body:has(#gm-password-reset-form) .gm-public-home {
 }
 
 /* =========================================
-   GLOBAL MARKET - COMPACT COLOR SELECTOR
+   GLOBAL MARKET - 3 ROW PRODUCT COLORS
    ========================================= */
 
 .gm-color-options {
   display: grid !important;
-  grid-template-columns: repeat(6, 36px);
-  gap: 8px !important;
+  grid-template-columns: repeat(4, 36px) !important;
+  grid-auto-rows: 36px;
+  gap: 9px !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+
+  grid-column: 1 / -1 !important;
+  justify-self: stretch !important;
+  clear: both;
+
+  margin: 12px 0 !important;
   align-items: center;
   justify-content: start;
-  margin: 10px 0 !important;
 }
 
 .gm-color-options > p {
-  grid-column: 1 / -1;
+  grid-column: 1 / -1 !important;
   margin: 0 0 3px !important;
   font-size: 13px;
 }
 
 .gm-color-option {
+  position: relative !important;
   width: 36px !important;
   height: 36px !important;
   min-width: 36px !important;
   padding: 3px !important;
   margin: 0 !important;
+
   display: flex !important;
   align-items: center;
   justify-content: center;
+
   border: 2px solid #dce5df !important;
   border-radius: 50% !important;
   background: #fff !important;
@@ -2512,29 +2525,26 @@ body:has(#gm-password-reset-form) .gm-public-home {
   width: 25px !important;
   height: 25px !important;
   min-width: 25px !important;
-  border-radius: 50% !important;
   display: block;
+  border-radius: 50% !important;
 }
 
 .gm-color-label {
   position: absolute !important;
   width: 1px !important;
   height: 1px !important;
-  padding: 0 !important;
-  margin: -1px !important;
   overflow: hidden !important;
   clip: rect(0, 0, 0, 0) !important;
   white-space: nowrap !important;
-  border: 0 !important;
 }
 
 .gm-color-option.active {
   border: 3px solid #147d62 !important;
   box-shadow: 0 0 0 2px rgba(20,125,98,.18);
-  transform: scale(1.05);
 }
 
-.gm-color-option:focus-visible {
-  outline: 2px solid #147d62;
-  outline-offset: 3px;
+@media (max-width: 700px) {
+  .gm-color-options {
+    grid-template-columns: repeat(4, 36px) !important;
+  }
 }
