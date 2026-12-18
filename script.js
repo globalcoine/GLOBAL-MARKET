@@ -6324,7 +6324,14 @@ async function handleAction(button, event) {
       case "logout":
         await signOut();
         break;
+case "become-seller":
+  if (!currentUser) {
+    registerScreen();
+    break;
+  }
 
+  await loadSellerDashboard();
+  break;
       case "go-home":
         closeFloatingPanels();
         document.getElementById("home")?.scrollIntoView({
