@@ -3691,6 +3691,101 @@ async function loadDashboard() {
   }
 
   // -----------------------------------------------------
+  // SELLER PRODUCT AUTO-SAVE DRAFT
+  // -----------------------------------------------------
+
+  let sellerProductDraft = {
+    name: "",
+    description: "",
+    price_eur: "",
+    stock: "",
+    category: "",
+    colors: [],
+    images: [],
+    video: null
+  };
+
+  function saveSellerProductDraft() {
+    const form = document.getElementById("gm-add-product-form");
+    if (!form) return;
+
+    sellerProductDraft.name = form.elements.name.value;
+    sellerProductDraft.description = form.elements.description.value;
+    sellerProductDraft.price_eur = form.elements.price_eur.value;
+    sellerProductDraft.stock = form.elements.stock.value;
+    sellerProductDraft.category = form.elements.category.value;
+
+    sellerProductDraft.colors = Array.from(
+      form.querySelectorAll('[name="colors"]:checked')
+    ).map(input => input.value);
+
+    sellerProductDraft.images = Array.from(
+      form.querySelector('[name="images"]')?.files || []
+    );
+
+    sellerProductDraft.video =
+      form.querySelector('[name="video"]')?.files?.[0] || null;
+  }
+
+  function restoreSellerProductDraft() {
+    const form = document.getElementById("gm-add-product-form");
+    if (!form) return;
+
+    const draft = sellerProductDraft;
+
+    form.elements.name.value = draft.name;
+    form.elements.description.value = draft.description;
+    form.elements.price_eur.value = draft.price_eur;
+    form.elements.stock.value = draft.stock;
+    form.elements.category.value = draft.category;
+
+    form.querySelectorAll('[name="colors"]').forEach(input => {
+      input.checked = draft.colors.includes(input.value);
+    });
+
+    try {
+      if (typeof DataTransfer !== "undefined") {
+        const imageTransfer = new DataTransfer();
+
+        draft.images.forEach(file => imageTransfer.items.add(file));
+
+        const imageInput = form.querySelector('[name="images"]');
+
+        if (imageInput) imageInput.files = imageTransfer.files;
+
+        const videoTransfer = new DataTransfer();
+
+        if (draft.video) {
+          videoTransfer.items.add(draft.video);
+        }
+
+        const videoInput = form.querySelector('[name="video"]');
+
+        if (videoInput) videoInput.files = videoTransfer.files;
+      }
+    } catch (error) {
+      console.warn("Could not restore selected files:", error);
+    }
+
+    const preview = document.getElementById(
+      "gm-product-image-preview"
+    );
+
+    if (preview) {
+      preview.innerHTML = draft.images.map(file => {
+        const url = URL.createObjectURL(file);
+
+        return `
+          <img
+            src="${url}"
+            alt="Image preview"
+            style="width:75px;height:75px;object-fit:cover;border-radius:8px;margin:4px;">
+        `;
+      }).join("");
+    }
+  }
+
+  // -----------------------------------------------------
   // SELLER DASHBOARD SCREEN
   // -----------------------------------------------------
 
@@ -3997,7 +4092,7 @@ async function loadDashboard() {
     `;
 
     renderSellerTopMenu();
-
+    restoreSellerProductDraft();
     renderFloatingCartButton();
 
     await Promise.allSettled([
@@ -4319,7 +4414,16 @@ async function loadDashboard() {
       );
 
       form.reset();
-
+      sellerProductDraft = {
+        name: "",
+        description: "",
+        price_eur: "",
+        stock: "",
+        category: "",
+        colors: [],
+        images: [],
+        video: null
+      };
       const preview = document.getElementById(
         "gm-product-image-preview"
       );
@@ -6604,6 +6708,22 @@ async function handleAction(button, event) {
           ">
       `;
     }).join("");
+  });
+
+  // -----------------------------------------------------
+  // AUTO-SAVE SELLER PRODUCT FORM
+  // -----------------------------------------------------
+
+  app.addEventListener("input", event => {
+    if (event.target.closest("#gm-add-product-form")) {
+      saveSellerProductDraft();
+    }
+  });
+
+  app.addEventListener("change", event => {
+    if (event.target.closest("#gm-add-product-form")) {
+      saveSellerProductDraft();
+    }
   });
 
   // -----------------------------------------------------
