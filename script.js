@@ -873,69 +873,66 @@ ${
   }
 
   // -----------------------------------------------------
-  // PUBLIC PRODUCT RENDERING
-  // Handles duplicate product container IDs safely.
-  // -----------------------------------------------------
+// PUBLIC PRODUCT RENDERING
+// -----------------------------------------------------
 
-  function renderPublicProducts() {
-    const containers = document.querySelectorAll(
-      "#gm-public-products"
+function renderPublicProducts() {
+  const containers = document.querySelectorAll(
+    "#gm-public-products"
+  );
+
+  if (!containers.length) return;
+
+  const searchInput =
+    document.getElementById("gm-search");
+
+  const search = (
+    searchInput?.value || ""
+  ).trim().toLowerCase();
+
+  const activeCategoryButton =
+    document.querySelector(
+      "#gm-category-buttons .gm-category-button.active"
     );
 
-    if (!containers.length) {
-      console.warn(
-        "GLOBAL MARKET: Public product container not found."
-      );
-      return;
-    }
+  const category = (
+    activeCategoryButton?.dataset.category || "all"
+  ).trim().toLowerCase();
 
-    const searchInput =
-      document.getElementById("gm-search");
+  const filtered = publicProducts.filter(product => {
+    const searchable = [
+      product.name,
+      product.name_en,
+      product.description,
+      product.description_en,
+      product.category
+    ].join(" ").toLowerCase();
 
-    const categorySelect =
-      document.getElementById("gm-category-filter");
+    const matchesSearch =
+      !search || searchable.includes(search);
 
-    const search = (
-      searchInput?.value || ""
-    ).trim().toLowerCase();
+    const productCategory =
+      String(product.category || "").trim().toLowerCase();
 
-    const category = (
-      categorySelect?.value || ""
-    ).trim().toLowerCase();
+    const matchesCategory =
+      category === "all" ||
+      productCategory === category;
 
-    const filtered = publicProducts.filter(product => {
-      const searchable = [
-        product.name,
-        product.name_en,
-        product.description,
-        product.description_en,
-        product.category
-      ].join(" ").toLowerCase();
+    return matchesSearch && matchesCategory;
+  });
 
-      const matchesSearch =
-        !search || searchable.includes(search);
+  const html = filtered.length
+    ? filtered.map(productCard).join("")
+    : `
+      <div class="gm-card">
+        <p>No products found.</p>
+      </div>
+    `;
 
-      const matchesCategory =
-        !category ||
-        category === "all" ||
-        String(product.category || "").toLowerCase() === category;
-
-      return matchesSearch && matchesCategory;
-    });
-
-    const html = filtered.length
-      ? filtered.map(productCard).join("")
-      : `
-        <div class="gm-card">
-          <p>No products found.</p>
-        </div>
-      `;
-
-    containers.forEach(container => {
-      container.innerHTML = html;
-    });
-  }
-
+  containers.forEach(container => {
+    container.innerHTML = html;
+  });
+}
   // -----------------------------------------------------
   // PRODUCT IMAGE GALLERY
   // -----------------------------------------------------
@@ -3130,13 +3127,44 @@ await buyerScreen();
               type="search"
               placeholder="Search products...">
 
-            <select id="gm-category-filter">
-              <option value="all">All Categories</option>
-              <option value="Electronics">Electronics</option>
-              <option value="Fashion">Fashion</option>
-              <option value="Home & living">Home & living</option>
-              <option value="Sports">Sports</option>
-            </select>
+            <div class="gm-category-buttons" id="gm-category-buttons">
+
+  <button type="button"
+    class="gm-category-button active"
+    data-category="all">
+    <span class="gm-category-icon">🌍</span>
+    <span>All Categories</span>
+  </button>
+
+  <button type="button"
+    class="gm-category-button"
+    data-category="Electronics">
+    <span class="gm-category-icon">📱</span>
+    <span>Electronics</span>
+  </button>
+
+  <button type="button"
+    class="gm-category-button"
+    data-category="Fashion">
+    <span class="gm-category-icon">👕</span>
+    <span>Fashion</span>
+  </button>
+
+  <button type="button"
+    class="gm-category-button"
+    data-category="Home & living">
+    <span class="gm-category-icon">🏠</span>
+    <span>Home & Living</span>
+  </button>
+
+  <button type="button"
+    class="gm-category-button"
+    data-category="Sports">
+    <span class="gm-category-icon">⚽</span>
+    <span>Sports</span>
+  </button>
+
+</div>
           </div>
 
           <div id="gm-public-products"
@@ -6662,12 +6690,39 @@ case "become-seller":
   // -----------------------------------------------------
   // CLICK HANDLER
   // -----------------------------------------------------
-
+// MARKETPLACE SEARCH FILTER
+document.addEventListener("input", event => {
+  if (
+    event.target instanceof Element &&
+    event.target.id === "gm-search"
+  ) {
+    renderPublicProducts();
+  }
+});
   document.addEventListener("click", async event => {
     const target = event.target;
 
     if (!(target instanceof Element)) return;
+// MARKETPLACE CATEGORY FILTER
+const categoryButton = target.closest(
+  "#gm-category-buttons .gm-category-button"
+);
 
+if (categoryButton) {
+  event.preventDefault();
+
+  document.querySelectorAll(
+    "#gm-category-buttons .gm-category-button"
+  ).forEach(button => {
+    button.classList.remove("active");
+  });
+
+  categoryButton.classList.add("active");
+
+  renderPublicProducts();
+
+  return;
+}
     // HEADER SIGN IN / SIGN OUT BUTTON
     const loginButton = target.closest("#gm-open-login");
 
