@@ -33,6 +33,7 @@
   let currentSeller = null;
 let sellerSignupMode = false;
   let publicProducts = [];
+  let selectedPublicCategory = "all";
   let reviewStats = {};
   let currentOrders = [];
 
@@ -890,14 +891,7 @@ function renderPublicProducts() {
     searchInput?.value || ""
   ).trim().toLowerCase();
 
-  const activeCategoryButton =
-    document.querySelector(
-      "#gm-category-buttons .gm-category-button.active"
-    );
-
-  const category = (
-    activeCategoryButton?.dataset.category || "all"
-  ).trim().toLowerCase();
+  const category = selectedPublicCategory.trim().toLowerCase();
 
   const filtered = publicProducts.filter(product => {
     const searchable = [
@@ -6695,43 +6689,50 @@ case "become-seller":
       );
     }
   });
-
   // -----------------------------------------------------
   // CLICK HANDLER
   // -----------------------------------------------------
-// MARKETPLACE SEARCH FILTER
-document.addEventListener("input", event => {
-  if (
-    event.target instanceof Element &&
-    event.target.id === "gm-search"
-  ) {
-    renderPublicProducts();
-  }
-});
+
+  // MARKETPLACE SEARCH FILTER
+  document.addEventListener("input", event => {
+    if (
+      event.target instanceof Element &&
+      event.target.id === "gm-search"
+    ) {
+      renderPublicProducts();
+    }
+  });
+
   document.addEventListener("click", async event => {
     const target = event.target;
 
     if (!(target instanceof Element)) return;
-// MARKETPLACE CATEGORY FILTER
-const categoryButton = target.closest(
-  "#gm-category-buttons .gm-category-button"
-);
 
-if (categoryButton) {
-  event.preventDefault();
+    // MARKETPLACE CATEGORY FILTER
+    const categoryButton = target.closest(
+      ".gm-category-buttons .gm-category-button"
+    );
 
-  document.querySelectorAll(
-    "#gm-category-buttons .gm-category-button"
-  ).forEach(button => {
-    button.classList.remove("active");
-  });
+    if (categoryButton) {
+      event.preventDefault();
 
-  categoryButton.classList.add("active");
+      selectedPublicCategory = (
+        categoryButton.dataset.category || "all"
+      ).trim();
 
-  renderPublicProducts();
+      document.querySelectorAll(
+        ".gm-category-buttons .gm-category-button"
+      ).forEach(button => {
+        button.classList.toggle(
+          "active",
+          button.dataset.category === selectedPublicCategory
+        );
+      });
 
-  return;
-}
+      renderPublicProducts();
+      return;
+    }
+
     // HEADER SIGN IN / SIGN OUT BUTTON
     const loginButton = target.closest("#gm-open-login");
 
@@ -6752,6 +6753,7 @@ if (categoryButton) {
       return;
     }
 
+    // GENERAL ACTION HANDLER
     const button = target.closest("[data-action]");
 
     if (!button) return;
