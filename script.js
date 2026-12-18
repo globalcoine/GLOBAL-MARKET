@@ -914,9 +914,18 @@ function renderPublicProducts() {
     const productCategory =
       String(product.category || "").trim().toLowerCase();
 
-    const matchesCategory =
-      category === "all" ||
-      productCategory === category;
+    const categoryAliases = {
+  "electronics": ["electronic", "electronics"],
+  "fashion": ["fashion"],
+  "home & living": ["home", "home & living"],
+  "sports": ["sport", "sports"]
+};
+
+const matchesCategory =
+  category === "all" ||
+  (
+    categoryAliases[category] || [category]
+  ).includes(productCategory);
 
     return matchesSearch && matchesCategory;
   });
