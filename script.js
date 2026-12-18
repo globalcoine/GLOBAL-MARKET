@@ -31,7 +31,7 @@
   let currentUser = null;
   let currentProfile = null;
   let currentSeller = null;
-
+let sellerSignupMode = false;
   let publicProducts = [];
   let reviewStats = {};
   let currentOrders = [];
@@ -2733,14 +2733,17 @@ function recoveryScreen() {
           email,
           password,
           options: {
-            data: {
-              full_name: fullName
-            }
-          }
-        });
+  data: {
+    full_name: fullName,
+    ...(sellerSignupMode
+      ? { registration_type: "seller" }
+      : {})
+  }
+}
+});
 
       if (error) throw error;
-
+      sellerSignupMode = false;
       if (result.user && result.session) {
         currentUser = result.user;
 
@@ -3042,16 +3045,24 @@ async function loadDashboard() {
         .maybeSingle();
 
       if (error) throw error;
+if (seller) {
+  currentSeller = seller;
+  await loadSellerDashboard();
+  return;
+}
 
-      if (seller) {
-        currentSeller = seller;
-        await loadSellerDashboard();
-        return;
-      }
+currentSeller = null;
 
-      currentSeller = null;
-      await buyerScreen();
+// Continue seller registration after email confirmation.
+if (
+  currentUser.user_metadata?.registration_type === "seller"
+) {
+  sellerRegistrationScreen();
+  return;
+}
 
+await buyerScreen();
+      
     } catch (error) {
       console.error(
         "GLOBAL MARKET dashboard error:",
@@ -6312,10 +6323,11 @@ async function handleAction(button, event) {
       case "show-login":
         authScreen();
         break;
-
-      case "show-register":
-        registerScreen();
-        break;
+case "show-register":
+  sellerSignupMode = false;
+  registerScreen();
+  break;
+      
 
       case "show-password-reset":
         passwordResetScreen();
@@ -6328,6 +6340,7 @@ case "become-seller":
   event.preventDefault();
 
   if (!currentUser) {
+    sellerSignupMode = true;
     registerScreen();
     break;
   }
