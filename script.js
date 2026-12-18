@@ -6325,12 +6325,19 @@ async function handleAction(button, event) {
         await signOut();
         break;
 case "become-seller":
+  event.preventDefault();
+
   if (!currentUser) {
     registerScreen();
     break;
   }
 
-  await loadSellerDashboard();
+  try {
+    await loadSellerDashboard();
+  } catch (error) {
+    console.error("Become a Seller error:", error);
+    showMessage(getErrorMessage(error), "error");
+  }
   break;
       case "go-home":
         closeFloatingPanels();
