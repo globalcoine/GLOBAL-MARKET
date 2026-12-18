@@ -5446,10 +5446,9 @@ function toggleFloatingPanel(panelName, button = null) {
            </section>
     `;
 
-    // Load admin products after dashboard is rendered
-    await loadAdminProducts();
-  }
-
+    // Load admin data after dashboard is rendered
+await loadAdminProducts();
+await loadAdminSellers();
   // -----------------------------------------------------
   // ADMIN ORDERS
   // -----------------------------------------------------
