@@ -3484,20 +3484,25 @@ await buyerScreen();
     await sellerScreen();
   }
 
-  // -----------------------------------------------------
-  // SELLER SUBSCRIPTION STATUS
-  // -----------------------------------------------------
 
-  function sellerSubscriptionIsActive() {
-    if (!currentSeller) return false;
+function sellerSubscriptionIsActive() {
+  if (!currentSeller) return false;
 
-    if (
-      !currentSeller.is_approved ||
-      currentSeller.subscription_status !== "active"
-    ) {
-      return false;
-    }
+  if (
+    !currentSeller.is_approved ||
+    currentSeller.account_status !== "active" ||
+    currentSeller.subscription_status !== "active"
+  ) {
+    return false;
+  }
 
+  // Free sellers have no expiration date.
+  if (currentSeller.subscription_type === "free") {
+    return !currentSeller.subscription_expires_at;
+  }
+
+  // Paid sellers must have a valid expiration date.
+  if (currentSeller.subscription_type === "paid") {
     const expiresAt =
       currentSeller.subscription_expires_at ||
       currentSeller.expires_at;
@@ -3506,6 +3511,10 @@ await buyerScreen();
 
     return new Date(expiresAt).getTime() > Date.now();
   }
+
+  return false;
+}
+
 
   // -----------------------------------------------------
   // START SELLER SUBSCRIPTION CHECKOUT
@@ -3850,16 +3859,48 @@ await buyerScreen();
             </strong>
           </p>
 
-          <p>
-            Subscription:
-            <strong>
-              ${escapeHTML(
-                currentSeller?.subscription_status || "pending"
-              )}
-            </strong>
-          </p>
+          
+<p>
+  Account status:
+  <strong>
+    ${escapeHTML(
+      currentSeller?.account_status || "active"
+    )}
+  </strong>
+</p>
 
-          <p>Monthly subscription: €10</p>
+<p>
+  Subscription:
+  <strong>
+    ${
+      currentSeller?.subscription_type === "free"
+        ? "Free — Active"
+        : escapeHTML(
+            currentSeller?.subscription_status || "pending"
+          )
+    }
+  </strong>
+</p>
+${
+  currentSeller?.account_status === "suspended"
+    ? `
+      <p style="color:#c0392b;font-weight:600;">
+        Your seller account has been suspended by the administrator.
+      </p>
+    `
+    : ""
+}
+<p>
+  Monthly subscription:
+  <strong>
+    ${
+      currentSeller?.subscription_type === "free"
+        ? "Free — €0"
+        : "€10"
+    }
+  </strong>
+</p>
+
           <p>Marketplace commission: 3%</p>
 
           ${
@@ -3871,7 +3912,10 @@ await buyerScreen();
           }
 
           ${
-            approved && !active
+            approved &&
+!active &&
+currentSeller?.subscription_type !== "free" &&
+currentSeller?.account_status !== "suspended"
               ? `
                 <button
                   type="button"
@@ -3992,10 +4036,12 @@ await buyerScreen();
               `
               : `
                 <p>
-                  Product listing is disabled until your
-                  seller account is approved and your
-                  €10 monthly subscription is active.
-                </p>
+  ${
+    currentSeller?.account_status === "suspended"
+      ? "Your seller account is suspended. Please contact the administrator."
+      : "Product listing is disabled until your seller account is approved and your subscription is active."
+  }
+</p>
               `
           }
         </div>
