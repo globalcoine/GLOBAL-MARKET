@@ -2695,4 +2695,50 @@ body:has(#gm-password-reset-form) .gm-public-home {
 .gm-product-card .gm-size-options button[aria-pressed="true"] {
   color: #000000 !important;
 }
+/* MARKETPLACE CATEGORY BUTTONS */
 
+.gm-category-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.gm-category-button {
+  min-height: 105px;
+  padding: 12px 8px;
+  border: 1px solid #dfe8e3;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #263b32;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.gm-category-icon {
+  font-size: 29px;
+  line-height: 1;
+}
+
+.gm-category-button.active {
+  background: #e8f4ef;
+  border: 2px solid #147d62;
+  color: #147d62;
+}
+
+.gm-category-button:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 480px) {
+  .gm-category-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
