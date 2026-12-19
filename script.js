@@ -566,7 +566,8 @@ function header(title = "GLOBAL MARKET") {
   `;
 }
 
-// -----------------------------------------------------
+
+  // -----------------------------------------------------
   // PUBLIC PRODUCT LOADING
   // -----------------------------------------------------
 
@@ -602,11 +603,53 @@ function header(title = "GLOBAL MARKET") {
         "GLOBAL MARKET products error:",
         error
       );
-
       throw error;
     }
 
     publicProducts = Array.isArray(data) ? data : [];
+
+    // LOAD PUBLIC SELLER BANNERS
+    const sellerIds = [
+      ...new Set(
+        publicProducts
+          .map(product => product.seller_id)
+          .filter(Boolean)
+      )
+    ];
+
+    const sellerMap = {};
+
+    if (sellerIds.length) {
+      const {
+        data: sellers,
+        error: sellersError
+      } = await supabase
+        .from("public_seller_storefronts")
+        .select("id, store_name, store_banner_url")
+        .in("id", sellerIds);
+
+      if (sellersError) {
+        console.error(
+          "GLOBAL MARKET seller banners error:",
+          sellersError
+        );
+      } else {
+        (sellers || []).forEach(seller => {
+          sellerMap[seller.id] = seller;
+        });
+      }
+    }
+
+    // ATTACH SELLER STORE INFORMATION TO PRODUCTS
+    publicProducts = publicProducts.map(product => {
+      const seller = sellerMap[product.seller_id];
+
+      return {
+        ...product,
+        seller_store_name: seller?.store_name || "",
+        seller_banner_url: seller?.store_banner_url || ""
+      };
+    });
 
     await loadPublicReviewStats();
 
@@ -614,7 +657,6 @@ function header(title = "GLOBAL MARKET") {
 
     return publicProducts;
   }
-
 
   // -----------------------------------------------------
   // PUBLIC REVIEW STATISTICS
@@ -873,7 +915,6 @@ ${
     `;
   }
 
- 
   // -----------------------------------------------------
   // PUBLIC PRODUCT RENDERING
   // -----------------------------------------------------
@@ -928,13 +969,66 @@ ${
       return matchesSearch && matchesCategory;
     });
 
-    const html = filtered.length
-      ? filtered.map(productCard).join("")
-      : `
+    let html = "";
+
+    if (!filtered.length) {
+      html = `
         <div class="gm-card">
           <p>No products found.</p>
         </div>
       `;
+    } else {
+      const sellerGroups = new Map();
+
+      filtered.forEach(product => {
+        const sellerId = product.seller_id || "unknown";
+
+        if (!sellerGroups.has(sellerId)) {
+          sellerGroups.set(sellerId, []);
+        }
+
+        sellerGroups.get(sellerId).push(product);
+      });
+
+      sellerGroups.forEach(products => {
+        const firstProduct = products[0];
+
+        const storeName =
+          firstProduct.seller_store_name ||
+          "GLOBAL MARKET Store";
+
+        const bannerUrl =
+          firstProduct.seller_banner_url || "";
+
+        html += `
+          <section class="gm-public-seller-store">
+
+            ${
+              bannerUrl
+                ? `
+                  <div class="gm-public-store-banner">
+                    <img
+                      src="${escapeHTML(bannerUrl)}"
+                      alt="${escapeHTML(storeName)} banner"
+                      loading="lazy"
+                    >
+                  </div>
+                `
+                : ""
+            }
+
+            <h2 class="gm-public-store-name">
+              ${escapeHTML(storeName)}
+            </h2>
+
+            <div class="gm-public-store-products">
+              ${products.map(productCard).join("")}
+            </div>
+
+          </section>
+        `;
+      });
+    }
 
     containers.forEach(container => {
       container.innerHTML = html;
