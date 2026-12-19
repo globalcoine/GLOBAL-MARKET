@@ -2784,3 +2784,25 @@ body:has(#gm-password-reset-form) .gm-public-home {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* SELLER DASHBOARD — CENTERED MOBILE HEADER */
+
+@media (max-width: 700px) {
+
+  .gm-seller-dashboard > .gm-row {
+    justify-content: center !important;
+    text-align: center !important;
+    width: 100%;
+  }
+
+  .gm-seller-dashboard > .gm-row > div {
+    width: 100%;
+    text-align: center !important;
+  }
+
+  .gm-seller-dashboard > .gm-row h2,
+  .gm-seller-dashboard > .gm-row p {
+    text-align: center !important;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
