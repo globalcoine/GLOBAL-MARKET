@@ -3360,12 +3360,13 @@ await buyerScreen();
   // SELLER REGISTRATION SCREEN
   // -----------------------------------------------------
 
- function sellerRegistrationScreen() {
-  setAccountPageVisibility(true);
+  function sellerRegistrationScreen() {
+    setAccountPageVisibility(true);
+
     app.innerHTML = `
       ${header("Become a Seller")}
 
-    <section class="gm-panel gm-seller-registration-panel">
+      <section class="gm-panel gm-seller-registration-panel">
         <h2>Open Your Store</h2>
 
         <p>
@@ -3373,8 +3374,8 @@ await buyerScreen();
           Your store must be approved before selling.
         </p>
 
-     <form id="gm-seller-registration-form"
-  class="gm-seller-registration-form">
+        <form id="gm-seller-registration-form"
+          class="gm-seller-registration-form">
 
           <label>Store Name *</label>
           <input
@@ -3399,7 +3400,58 @@ await buyerScreen();
         </form>
       </section>
     `;
+
+    // RESTORE SELLER REGISTRATION DRAFT
+    const form = document.getElementById(
+      "gm-seller-registration-form"
+    );
+
+    const draftKey =
+      "global_market_seller_registration_draft";
+
+    try {
+      const savedDraft = JSON.parse(
+        localStorage.getItem(draftKey) || "{}"
+      );
+
+      form.elements.namedItem("store_name").value =
+        savedDraft.store_name || "";
+
+      form.elements.namedItem("country").value =
+        savedDraft.country || "Hungary";
+
+      form.elements.namedItem("description").value =
+        savedDraft.description || "";
+
+    } catch (error) {
+      console.error("Seller draft restore error:", error);
+    }
+
+    // AUTO SAVE FORM WHILE TYPING
+    form.addEventListener("input", () => {
+      try {
+        const draft = {
+          store_name:
+            form.elements.namedItem("store_name").value,
+
+          country:
+            form.elements.namedItem("country").value,
+
+          description:
+            form.elements.namedItem("description").value
+        };
+
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify(draft)
+        );
+
+      } catch (error) {
+        console.error("Seller draft save error:", error);
+      }
+    });
   }
+
 
   // -----------------------------------------------------
   // SUBMIT SELLER REGISTRATION
@@ -3450,6 +3502,10 @@ await buyerScreen();
       if (checkError) throw checkError;
 
       if (existing) {
+        localStorage.removeItem(
+          "global_market_seller_registration_draft"
+        );
+
         showMessage(
           "You already have a seller application.",
           "info"
@@ -3474,6 +3530,11 @@ await buyerScreen();
 
       if (error) throw error;
 
+      // CLEAR DRAFT ONLY AFTER SUCCESSFUL INSERT
+      localStorage.removeItem(
+        "global_market_seller_registration_draft"
+      );
+
       showMessage(
         "Your seller application has been submitted.",
         "success"
@@ -3495,6 +3556,7 @@ await buyerScreen();
       setButtonLoading(button, false);
     }
   }
+
 
   // -----------------------------------------------------
   // LOAD SELLER DASHBOARD
