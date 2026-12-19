@@ -2858,8 +2858,11 @@ body:has(#gm-seller-registration-form) .gm-public-home {
 /* PUBLIC SELLER STORE BANNERS */
 
 .gm-public-seller-store {
+  display: block;
   width: 100%;
+  max-width: 100%;
   margin: 28px 0;
+  box-sizing: border-box;
 }
 
 .gm-public-store-banner {
@@ -2877,15 +2880,25 @@ body:has(#gm-seller-registration-form) .gm-public-home {
 }
 
 .gm-public-store-name {
+  width: 100%;
   margin: 12px 0;
   text-align: left;
 }
 
 .gm-public-store-products {
   display: grid;
+  width: 100%;
+  max-width: 100%;
   grid-template-columns:
-    repeat(auto-fill, minmax(230px, 1fr));
+    repeat(auto-fit, minmax(230px, 1fr));
   gap: 16px;
+  box-sizing: border-box;
+}
+
+.gm-public-store-products .gm-product-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 @media (max-width: 600px) {
