@@ -3360,7 +3360,8 @@ await buyerScreen();
   // SELLER REGISTRATION SCREEN
   // -----------------------------------------------------
 
-  function sellerRegistrationScreen() {
+ function sellerRegistrationScreen() {
+  setAccountPageVisibility(true);
     app.innerHTML = `
       ${header("Become a Seller")}
 
