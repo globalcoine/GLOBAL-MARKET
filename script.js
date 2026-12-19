@@ -5879,7 +5879,7 @@ function toggleFloatingPanel(panelName, button = null) {
         "gm_admin_set_seller_approval",
         {
           p_seller_id: sellerId,
-          p_is_approved: Boolean(approved)
+          p_approved: Boolean(approved)
         }
       );
 
