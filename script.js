@@ -3861,7 +3861,7 @@ function sellerSubscriptionIsActive() {
     app.innerHTML = `
       ${header("Seller Dashboard")}
 
-      <section class="gm-panel">
+    <section class="gm-panel gm-seller-dashboard">
 
         <div class="gm-row">
           <div>
