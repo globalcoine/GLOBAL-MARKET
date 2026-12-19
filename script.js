@@ -7611,48 +7611,4 @@ function setButtonLoading(button, loading, text = "") {
   }
 }
 
-/* FIX: FULL WIDTH MARKETPLACE SELLER SECTIONS */
 
-#gm-public-products {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  grid-template-columns: none !important;
-  box-sizing: border-box !important;
-}
-
-.gm-public-seller-store {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  margin: 30px 0 !important;
-}
-
-.gm-public-store-products {
-  display: grid !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 18px !important;
-  box-sizing: border-box !important;
-}
-
-.gm-public-store-products .gm-product-card {
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-}
-
-@media (max-width: 900px) {
-  .gm-public-store-products {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  }
-}
-
-@media (max-width: 600px) {
-  .gm-public-store-products {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 10px !important;
-  }
-}
