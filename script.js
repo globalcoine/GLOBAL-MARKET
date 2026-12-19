@@ -3365,7 +3365,7 @@ await buyerScreen();
     app.innerHTML = `
       ${header("Become a Seller")}
 
-      <section class="gm-panel">
+    <section class="gm-panel gm-seller-registration-panel">
         <h2>Open Your Store</h2>
 
         <p>
@@ -3373,7 +3373,8 @@ await buyerScreen();
           Your store must be approved before selling.
         </p>
 
-        <form id="gm-seller-registration-form">
+     <form id="gm-seller-registration-form"
+  class="gm-seller-registration-form">
 
           <label>Store Name *</label>
           <input
