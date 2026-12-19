@@ -2806,3 +2806,51 @@ body:has(#gm-password-reset-form) .gm-public-home {
     margin-right: auto;
   }
 }
+/* SELLER REGISTRATION — CENTERED LAYOUT */
+
+body:has(#gm-seller-registration-form) .gm-public-home {
+  display: none !important;
+}
+
+.gm-seller-registration-panel {
+  display: block !important;
+  width: calc(100% - 32px) !important;
+  max-width: 520px !important;
+  margin: 35px auto !important;
+  padding: 28px !important;
+  float: none !important;
+  box-sizing: border-box !important;
+}
+
+.gm-seller-registration-form {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  gap: 12px !important;
+}
+
+.gm-seller-registration-form label {
+  display: block !important;
+  width: 100% !important;
+}
+
+.gm-seller-registration-form input,
+.gm-seller-registration-form textarea {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.gm-seller-registration-form button {
+  width: 100% !important;
+}
+
+@media (max-width: 600px) {
+  .gm-seller-registration-panel {
+    width: calc(100% - 24px) !important;
+    margin: 20px auto !important;
+    padding: 20px 16px !important;
+  }
+}
