@@ -1454,64 +1454,102 @@ if (Array.isArray(product.colors) && product.colors.length) {
     const items = getCartItems();
 
     const cartHTML = items.length
-      ? items.map((item, index) => `
-          <article class="gm-cart-item">
-            <div class="gm-row">
-              <strong>
-              ${escapeHTML(item.product?.name || item.name || "Product")}
-              </strong>
+      ? items.map((item, index) => {
+          const product = item.product || item;
 
-              <button
-                type="button"
-                data-action="remove-cart-item"
-                data-cart-index="${index}">
-                Remove
-              </button>
-            </div>
+          const image =
+            product.image_urls?.[0] ||
+            product.image_url ||
+            item.image_url ||
+            "";
 
-            ${
-              item.size
-                ? `<p>Size: ${escapeHTML(item.size)}</p>`
-                : ""
-            }
-            ${
-              item.color
-                ? `<p>Color: ${escapeHTML(item.color)}</p>`
-                : ""
-            }
-            <p>
-              ${money(item.price_eur)}
-              × ${item.quantity}
-            </p>
+          return `
+            <article class="gm-cart-item">
 
-            <div class="gm-row">
-              <button
-                type="button"
-                data-action="change-cart-quantity"
-                data-cart-index="${index}"
-                data-change="-1">
-                −
-              </button>
+              <div class="gm-cart-item-layout">
 
-              <strong>${item.quantity}</strong>
+                ${
+                  image
+                    ? `
+                      <img
+                        src="${escapeHTML(image)}"
+                        alt="${escapeHTML(product.name || item.name || "Product")}"
+                        class="gm-cart-product-image"
+                        loading="lazy"
+                      >
+                    `
+                    : `
+                      <div class="gm-cart-product-image gm-cart-no-image">
+                        No image
+                      </div>
+                    `
+                }
 
-              <button
-                type="button"
-                data-action="change-cart-quantity"
-                data-cart-index="${index}"
-                data-change="1">
-                +
-              </button>
-            </div>
+                <div class="gm-cart-product-details">
 
-            <p>
-              Subtotal:
-              <strong>
-                ${money(item.price_eur * item.quantity)}
-              </strong>
-            </p>
-          </article>
-        `).join("")
+                  <div class="gm-row">
+                    <strong>
+                      ${escapeHTML(product.name || item.name || "Product")}
+                    </strong>
+
+                    <button
+                      type="button"
+                      data-action="remove-cart-item"
+                      data-cart-index="${index}">
+                      Remove
+                    </button>
+                  </div>
+
+                  ${
+                    item.size
+                      ? `<p>Size: ${escapeHTML(item.size)}</p>`
+                      : ""
+                  }
+
+                  ${
+                    item.color
+                      ? `<p>Color: ${escapeHTML(item.color)}</p>`
+                      : ""
+                  }
+
+                  <p>
+                    ${money(item.price_eur)}
+                    × ${item.quantity}
+                  </p>
+
+                  <div class="gm-row">
+                    <button
+                      type="button"
+                      data-action="change-cart-quantity"
+                      data-cart-index="${index}"
+                      data-change="-1">
+                      −
+                    </button>
+
+                    <strong>${item.quantity}</strong>
+
+                    <button
+                      type="button"
+                      data-action="change-cart-quantity"
+                      data-cart-index="${index}"
+                      data-change="1">
+                      +
+                    </button>
+                  </div>
+
+                  <p>
+                    Subtotal:
+                    <strong>
+                      ${money(item.price_eur * item.quantity)}
+                    </strong>
+                  </p>
+
+                </div>
+              </div>
+
+            </article>
+          `;
+        }).join("")
       : `<p>Your cart is empty.</p>`;
 
     const existingCheckout = panel.querySelector(
@@ -1556,7 +1594,6 @@ if (Array.isArray(product.colors) && product.colors.length) {
     `;
   }
 
- 
   // -----------------------------------------------------
   // FLOATING CART BUTTON
   // -----------------------------------------------------
