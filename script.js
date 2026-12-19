@@ -3905,360 +3905,692 @@ function sellerSubscriptionIsActive() {
     }
   }
 
-  // -----------------------------------------------------
-  // SELLER DASHBOARD SCREEN
-  // -----------------------------------------------------
+function getSellerBannerPath(publicUrl) {
+  if (!publicUrl) return null;
 
-  async function sellerScreen() {
-    setAccountPageVisibility(true);
-    const active = sellerSubscriptionIsActive();
+  try {
+    const url = new URL(publicUrl);
+    const marker = "/storage/v1/object/public/seller-banners/";
 
-    const approved = Boolean(
-      currentSeller?.is_approved
+    const index = url.pathname.indexOf(marker);
+    if (index === -1) return null;
+
+    return decodeURIComponent(
+      url.pathname.slice(index + marker.length)
     );
+  } catch {
+    return null;
+  }
+}
 
-    const expiresAt =
-      currentSeller?.subscription_expires_at ||
-      currentSeller?.expires_at;
 
-    app.innerHTML = `
-      ${header("Seller Dashboard")}
+async function uploadSellerBanner(file) {
+  if (!currentUser || !currentSeller) {
+    showMessage("Please sign in to manage your store banner.", "error");
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    showMessage("Please select a JPG, PNG, or WEBP image.", "error");
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    showMessage("The banner image must be smaller than 5 MB.", "error");
+    return;
+  }
+
+  const extension = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp"
+  }[file.type];
+
+  const path =
+    `${currentUser.id}/${Date.now()}-store-banner.${extension}`;
+
+  const oldBannerUrl = currentSeller.store_banner_url;
+  const oldBannerPath = getSellerBannerPath(oldBannerUrl);
+
+  const input = document.getElementById("gm-store-banner-file");
+
+  if (input) input.disabled = true;
+
+  try {
+    const { error: uploadError } = await supabase.storage
+      .from("seller-banners")
+      .upload(path, file, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: publicUrlData } = supabase.storage
+      .from("seller-banners")
+      .getPublicUrl(path);
+
+    const publicUrl = publicUrlData?.publicUrl;
+
+    if (!publicUrl) {
+      throw new Error("Could not create the banner image URL.");
+    }
+
+    const { data, error } = await supabase
+      .from("sellers")
+      .update({
+        store_banner_url: publicUrl
+      })
+      .eq("id", currentSeller.id)
+      .eq("user_id", currentUser.id)
+      .select("id, store_banner_url")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error("The store banner could not be saved.");
+    }
+
+    currentSeller.store_banner_url = publicUrl;
+
+    const preview = document.getElementById("gm-store-banner-preview");
+
+    if (preview) {
+      preview.src = publicUrl;
+      preview.style.display = "block";
+    }
+
+    if (oldBannerPath && oldBannerPath !== path) {
+      const { error: removeError } = await supabase.storage
+        .from("seller-banners")
+        .remove([oldBannerPath]);
+
+      if (removeError) {
+        console.warn("Old banner cleanup failed:", removeError);
+      }
+    }
+
+    showMessage("Store banner updated successfully.", "success");
+
+  } catch (error) {
+    console.error("Store banner upload error:", error);
+
+    await supabase.storage
+      .from("seller-banners")
+      .remove([path]);
+
+    showMessage(getErrorMessage(error), "error");
+
+  } finally {
+    if (input) {
+      input.disabled = false;
+      input.value = "";
+    }
+  }
+}
+
+
+async function removeSellerBanner() {
+  if (!currentUser || !currentSeller) return;
+
+  const oldBannerUrl = currentSeller.store_banner_url;
+
+  if (!oldBannerUrl) {
+    showMessage("There is no store banner to remove.", "error");
+    return;
+  }
+
+  const oldBannerPath = getSellerBannerPath(oldBannerUrl);
+
+  try {
+    const { data, error } = await supabase
+      .from("sellers")
+      .update({
+        store_banner_url: null
+      })
+      .eq("id", currentSeller.id)
+      .eq("user_id", currentUser.id)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      throw new Error("The store banner could not be removed.");
+    }
+
+    currentSeller.store_banner_url = null;
+
+    if (oldBannerPath) {
+      const { error: removeError } = await supabase.storage
+        .from("seller-banners")
+        .remove([oldBannerPath]);
+
+      if (removeError) {
+        console.warn("Banner storage cleanup failed:", removeError);
+      }
+    }
+
+    const preview = document.getElementById("gm-store-banner-preview");
+
+    if (preview) {
+      preview.removeAttribute("src");
+      preview.style.display = "none";
+    }
+
+    showMessage("Store banner removed successfully.", "success");
+
+  } catch (error) {
+    console.error("Store banner removal error:", error);
+    showMessage(getErrorMessage(error), "error");
+  }
+}
+
+// -----------------------------------------------------
+// SELLER DASHBOARD SCREEN
+// -----------------------------------------------------
+
+async function sellerScreen() {
+  setAccountPageVisibility(true);
+
+  const active = sellerSubscriptionIsActive();
+
+  const approved = Boolean(
+    currentSeller?.is_approved
+  );
+
+  const expiresAt =
+    currentSeller?.subscription_expires_at ||
+    currentSeller?.expires_at;
+
+  app.innerHTML = `
+    ${header("Seller Dashboard")}
 
     <section class="gm-panel gm-seller-dashboard">
 
-        <div class="gm-row">
-          <div>
-            <h2>
-              ${escapeHTML(
-                currentSeller?.store_name || "Your Store"
-              )}
-            </h2>
+      <!-- STORE BANNER -->
+      <div class="gm-store-banner-section">
 
-            <p>
-              Manage your store and products.
-            </p>
-          </div>
-          
-        </div>
+        <h3>Store Banner</h3>
 
-        <div class="gm-floating-window"
-          data-floating-panel="seller-summary">
+        <p>
+          Upload a banner image to make your store stand out.
+          JPG, PNG or WEBP. Maximum size: 5 MB.
+        </p>
 
-          <div class="gm-floating-window-header">
-            <h3>Seller Account</h3>
+        <img
+          id="gm-store-banner-preview"
+          src="${escapeHTML(currentSeller?.store_banner_url || "")}"
+          alt="Store banner"
+          style="
+            display: ${currentSeller?.store_banner_url ? "block" : "none"};
+            width: 100%;
+            max-height: 260px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 12px 0;
+          "
+        >
 
-            <button type="button"
-              class="gm-floating-close"
-              data-action="close-floating-panel">×</button>
-          </div>
+        <label
+          for="gm-store-banner-file"
+          class="gm-button"
+        >
+          Upload / Change Banner
+        </label>
+
+        <input
+          type="file"
+          id="gm-store-banner-file"
+          accept="image/jpeg,image/png,image/webp"
+          style="display:none;"
+        >
+
+        <button
+          type="button"
+          id="gm-remove-store-banner"
+          class="gm-button"
+          style="background:#b42318; margin-left:8px;"
+        >
+          Remove Banner
+        </button>
+
+      </div>
+
+      <!-- STORE NAME -->
+      <div class="gm-row">
+
+        <div>
+          <h2>
+            ${escapeHTML(
+              currentSeller?.store_name || "Your Store"
+            )}
+          </h2>
 
           <p>
-            Approval:
-            <strong>
-              ${approved ? "Approved" : "Pending approval"}
-            </strong>
+            Manage your store and products.
           </p>
+        </div>
 
-          
-<p>
-  Account status:
-  <strong>
-    ${escapeHTML(
-      currentSeller?.account_status || "active"
-    )}
-  </strong>
-</p>
+      </div>
 
-<p>
-  Subscription:
-  <strong>
-    ${
-      currentSeller?.subscription_type === "free"
-        ? "Free — Active"
-        : escapeHTML(
-            currentSeller?.subscription_status || "pending"
-          )
-    }
-  </strong>
-</p>
-${
-  currentSeller?.account_status === "suspended"
-    ? `
-      <p style="color:#c0392b;font-weight:600;">
-        Your seller account has been suspended by the administrator.
-      </p>
-    `
-    : ""
-}
-<p>
-  Monthly subscription:
-  <strong>
-    ${
-      currentSeller?.subscription_type === "free"
-        ? "Free — €0"
-        : "€10"
-    }
-  </strong>
-</p>
+      <!-- SELLER ACCOUNT -->
+      <div
+        class="gm-floating-window"
+        data-floating-panel="seller-summary"
+      >
 
-          <p>Marketplace commission: 3%</p>
+        <div class="gm-floating-window-header">
+          <h3>Seller Account</h3>
 
-          ${
-            expiresAt
-              ? `<p>Subscription expires: ${escapeHTML(
+          <button
+            type="button"
+            class="gm-floating-close"
+            data-action="close-floating-panel"
+          >×</button>
+        </div>
+
+        <p>
+          Approval:
+          <strong>
+            ${approved ? "Approved" : "Pending approval"}
+          </strong>
+        </p>
+
+        <p>
+          Account status:
+          <strong>
+            ${escapeHTML(
+              currentSeller?.account_status || "active"
+            )}
+          </strong>
+        </p>
+
+        <p>
+          Subscription:
+          <strong>
+            ${
+              currentSeller?.subscription_type === "free"
+                ? "Free — Active"
+                : escapeHTML(
+                    currentSeller?.subscription_status || "pending"
+                  )
+            }
+          </strong>
+        </p>
+
+        ${
+          currentSeller?.account_status === "suspended"
+            ? `
+              <p style="color:#c0392b;font-weight:600;">
+                Your seller account has been suspended by the administrator.
+              </p>
+            `
+            : ""
+        }
+
+        <p>
+          Monthly subscription:
+          <strong>
+            ${
+              currentSeller?.subscription_type === "free"
+                ? "Free — €0"
+                : "€10"
+            }
+          </strong>
+        </p>
+
+        <p>Marketplace commission: 3%</p>
+
+        ${
+          expiresAt
+            ? `
+              <p>
+                Subscription expires:
+                ${escapeHTML(
                   new Date(expiresAt).toLocaleDateString()
-                )}</p>`
-              : ""
-          }
+                )}
+              </p>
+            `
+            : ""
+        }
 
-          ${
-            approved &&
-!active &&
-currentSeller?.subscription_type !== "free" &&
-currentSeller?.account_status !== "suspended"
-              ? `
-                <button
-                  type="button"
-                  class="gm-button"
-                  data-action="seller-subscription">
-                  Pay €10 Monthly Subscription
-                </button>
-              `
-              : ""
-          }
+        ${
+          approved &&
+          !active &&
+          currentSeller?.subscription_type !== "free" &&
+          currentSeller?.account_status !== "suspended"
+            ? `
+              <button
+                type="button"
+                class="gm-button"
+                data-action="seller-subscription"
+              >
+                Pay €10 Monthly Subscription
+              </button>
+            `
+            : ""
+        }
 
-          ${
-            !approved
-              ? `<p>Your store is waiting for admin approval.</p>`
-              : ""
-          }
+        ${
+          !approved
+            ? `<p>Your store is waiting for admin approval.</p>`
+            : ""
+        }
+
+      </div>
+
+      <!-- SELLER ORDERS -->
+      <div
+        class="gm-floating-window"
+        data-floating-panel="seller-orders"
+      >
+
+        <div class="gm-floating-window-header">
+          <h3>My Orders</h3>
+
+          <button
+            type="button"
+            class="gm-floating-close"
+            data-action="close-floating-panel"
+          >×</button>
         </div>
 
-        <div class="gm-floating-window"
-          data-floating-panel="seller-orders">
-
-          <div class="gm-floating-window-header">
-            <h3>My Orders</h3>
-
-            <button type="button"
-              class="gm-floating-close"
-              data-action="close-floating-panel">×</button>
-          </div>
-
-          <div id="gm-seller-orders">
-            <p>Loading seller orders...</p>
-          </div>
+        <div id="gm-seller-orders">
+          <p>Loading seller orders...</p>
         </div>
 
-        <div class="gm-floating-window"
-          data-floating-panel="seller-add-product">
+      </div>
 
-          <div class="gm-floating-window-header">
-            <h3>Add Product</h3>
+      <!-- ADD PRODUCT -->
+      <div
+        class="gm-floating-window"
+        data-floating-panel="seller-add-product"
+      >
 
-            <button type="button"
-              class="gm-floating-close"
-              data-action="close-floating-panel">×</button>
-          </div>
+        <div class="gm-floating-window-header">
+          <h3>Add Product</h3>
 
-          ${
-            active
-              ? `
-                <form id="gm-add-product-form">
+          <button
+            type="button"
+            class="gm-floating-close"
+            data-action="close-floating-panel"
+          >×</button>
+        </div>
 
-                  <label>Product Name *</label>
-                  <input name="name" required maxlength="180">
+        ${
+          active
+            ? `
+              <form id="gm-add-product-form">
 
-                  <label>Description</label>
-                  <textarea name="description"
-                    maxlength="5000"></textarea>
+                <label>Product Name *</label>
+                <input
+                  name="name"
+                  required
+                  maxlength="180"
+                >
 
-                  <label>Price (EUR) *</label>
-                  <input
-                    type="number"
-                    name="price_eur"
-                    min="0.01"
-                    step="0.01"
-                    required>
+                <label>Description</label>
+                <textarea
+                  name="description"
+                  maxlength="5000"
+                ></textarea>
 
-                  <label>Stock *</label>
-                  <input
-                    type="number"
-                    name="stock"
-                    min="0"
-                    step="1"
-                    required>
+                <label>Price (EUR) *</label>
+                <input
+                  type="number"
+                  name="price_eur"
+                  min="0.01"
+                  step="0.01"
+                  required
+                >
 
-                  <label>Category *</label>
-                  <select name="category" required>
-                    <option value="">Select category</option>
-                    <option value="Electronics">Electronics</option>
-                    <option value="Fashion">Fashion</option>
-                    <option value="Home & living">Home & living</option>
-                    <option value="Sports">Sports</option>
-                    <option value="Other">Other</option>
-                  </select>
-<label>Available Colors (Optional)</label>
-<div class="gm-product-color-checkboxes">
-  <label><input type="checkbox" name="colors" value="Black"> Black</label>
-  <label><input type="checkbox" name="colors" value="White"> White</label>
-  <label><input type="checkbox" name="colors" value="Red"> Red</label>
-  <label><input type="checkbox" name="colors" value="Blue"> Blue</label>
-  <label><input type="checkbox" name="colors" value="Green"> Green</label>
-  <label><input type="checkbox" name="colors" value="Yellow"> Yellow</label>
-  <label><input type="checkbox" name="colors" value="Pink"> Pink</label>
-  <label><input type="checkbox" name="colors" value="Gray"> Gray</label>
-  <label><input type="checkbox" name="colors" value="Brown"> Brown</label>
-  <label><input type="checkbox" name="colors" value="Purple"> Purple</label>
-  <label><input type="checkbox" name="colors" value="Orange"> Orange</label>
+                <label>Stock *</label>
+                <input
+                  type="number"
+                  name="stock"
+                  min="0"
+                  step="1"
+                  required
+                >
 
-</div>
-           <label>Product Images (up to 5)</label>
-                  <input
-                    type="file"
-                    name="images"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple>
+                <label>Category *</label>
+                <select name="category" required>
+                  <option value="">Select category</option>
+                  <option value="Electronics">Electronics</option>
+                  <option value="Fashion">Fashion</option>
+                  <option value="Home & living">Home & living</option>
+                  <option value="Sports">Sports</option>
+                  <option value="Other">Other</option>
+                </select>
 
-                  <div id="gm-product-image-preview"></div>
-                 <label>Product Video (Optional)</label>
-                  <input
+                <label>Available Colors (Optional)</label>
+
+                <div class="gm-product-color-checkboxes">
+                  <label><input type="checkbox" name="colors" value="Black"> Black</label>
+                  <label><input type="checkbox" name="colors" value="White"> White</label>
+                  <label><input type="checkbox" name="colors" value="Red"> Red</label>
+                  <label><input type="checkbox" name="colors" value="Blue"> Blue</label>
+                  <label><input type="checkbox" name="colors" value="Green"> Green</label>
+                  <label><input type="checkbox" name="colors" value="Yellow"> Yellow</label>
+                  <label><input type="checkbox" name="colors" value="Pink"> Pink</label>
+                  <label><input type="checkbox" name="colors" value="Gray"> Gray</label>
+                  <label><input type="checkbox" name="colors" value="Brown"> Brown</label>
+                  <label><input type="checkbox" name="colors" value="Purple"> Purple</label>
+                  <label><input type="checkbox" name="colors" value="Orange"> Orange</label>
+                </div>
+
+                <label>Product Images (up to 5)</label>
+
+                <input
+                  type="file"
+                  name="images"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                >
+
+                <div id="gm-product-image-preview"></div>
+
+                <label>Product Video (Optional)</label>
+
+                <input
                   type="file"
                   name="video"
-                   accept="video/mp4,video/quicktime">
+                  accept="video/mp4,video/quicktime"
+                >
 
-                  <small>MP4 or MOV — Maximum 30 MB</small>
+                <small>MP4 or MOV — Maximum 30 MB</small>
 
-                  <button type="submit" class="gm-button">
-                    Add Product
-                  </button>
-                </form>
-              `
-              : `
-                <p>
-  ${
-    currentSeller?.account_status === "suspended"
-      ? "Your seller account is suspended. Please contact the administrator."
-      : "Product listing is disabled until your seller account is approved and your subscription is active."
-  }
-</p>
-              `
-          }
+                <button type="submit" class="gm-button">
+                  Add Product
+                </button>
+
+              </form>
+            `
+            : `
+              <p>
+                ${
+                  currentSeller?.account_status === "suspended"
+                    ? "Your seller account is suspended. Please contact the administrator."
+                    : "Product listing is disabled until your seller account is approved and your subscription is active."
+                }
+              </p>
+            `
+        }
+
+      </div>
+
+      <!-- MY PRODUCTS -->
+      <div
+        class="gm-floating-window"
+        data-floating-panel="seller-products"
+      >
+
+        <div class="gm-floating-window-header">
+          <h3>My Products</h3>
+
+          <button
+            type="button"
+            class="gm-floating-close"
+            data-action="close-floating-panel"
+          >×</button>
         </div>
 
-        <div class="gm-floating-window"
-          data-floating-panel="seller-products">
-
-          <div class="gm-floating-window-header">
-            <h3>My Products</h3>
-
-            <button type="button"
-              class="gm-floating-close"
-              data-action="close-floating-panel">×</button>
-          </div>
-
-          <div id="gm-seller-products">
-            <p>Loading products...</p>
-          </div>
+        <div id="gm-seller-products">
+          <p>Loading products...</p>
         </div>
 
-        <div class="gm-floating-window"
-          data-floating-panel="seller-shipping">
+      </div>
 
-          <div class="gm-floating-window-header">
-            <h3>Shipping Rates</h3>
+      <!-- SHIPPING -->
+      <div
+        class="gm-floating-window"
+        data-floating-panel="seller-shipping"
+      >
 
-            <button type="button"
-              class="gm-floating-close"
-              data-action="close-floating-panel">×</button>
-          </div>
+        <div class="gm-floating-window-header">
+          <h3>Shipping Rates</h3>
 
-          ${
-            active
-              ? `
-                <form id="gm-shipping-rate-form">
-
-                  <label>Country Code (ISO 2 letters)</label>
-                  <input
-                    name="country_code"
-                    required
-                    maxlength="2"
-                    placeholder="HU">
-
-                  <label>Minimum Weight (kg)</label>
-                  <input
-                    type="number"
-                    name="min_weight_kg"
-                    min="0"
-                    step="0.01"
-                    value="0"
-                    required>
-
-                  <label>Maximum Weight (kg)</label>
-                  <input
-                    type="number"
-                    name="max_weight_kg"
-                    min="0.01"
-                    step="0.01"
-                    required>
-
-                  <label>Shipping Fee (EUR)</label>
-                  <input
-                    type="number"
-                    name="shipping_fee_eur"
-                    min="0"
-                    step="0.01"
-                    required>
-
-                  <label>Delivery Days</label>
-                  <input
-                    type="number"
-                    name="delivery_days"
-                    min="1"
-                    step="1"
-                    required>
-
-                  <button type="submit">
-                    Save Shipping Rate
-                  </button>
-                </form>
-              `
-              : `<p>Activate your subscription to manage shipping rates.</p>`
-          }
-
-          <div id="gm-seller-shipping-rates"></div>
+          <button
+            type="button"
+            class="gm-floating-close"
+            data-action="close-floating-panel"
+          >×</button>
         </div>
 
-        <div class="gm-floating-window"
-          data-floating-panel="seller-reviews">
+        ${
+          active
+            ? `
+              <form id="gm-shipping-rate-form">
 
-          <div class="gm-floating-window-header">
-            <h3>Customer Reviews</h3>
+                <label>Country Code (ISO 2 letters)</label>
+                <input
+                  name="country_code"
+                  required
+                  maxlength="2"
+                  placeholder="HU"
+                >
 
-            <button type="button"
-              class="gm-floating-close"
-              data-action="close-floating-panel">×</button>
-          </div>
+                <label>Minimum Weight (kg)</label>
+                <input
+                  type="number"
+                  name="min_weight_kg"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                  required
+                >
 
-          <div id="gm-seller-reviews">
-            <p>Loading reviews...</p>
-          </div>
+                <label>Maximum Weight (kg)</label>
+                <input
+                  type="number"
+                  name="max_weight_kg"
+                  min="0.01"
+                  step="0.01"
+                  required
+                >
+
+                <label>Shipping Fee (EUR)</label>
+                <input
+                  type="number"
+                  name="shipping_fee_eur"
+                  min="0"
+                  step="0.01"
+                  required
+                >
+
+                <label>Delivery Days</label>
+                <input
+                  type="number"
+                  name="delivery_days"
+                  min="1"
+                  step="1"
+                  required
+                >
+
+                <button type="submit">
+                  Save Shipping Rate
+                </button>
+
+              </form>
+            `
+            : `
+              <p>
+                Activate your subscription to manage shipping rates.
+              </p>
+            `
+        }
+
+        <div id="gm-seller-shipping-rates"></div>
+
+      </div>
+
+      <!-- CUSTOMER REVIEWS -->
+      <div
+        class="gm-floating-window"
+        data-floating-panel="seller-reviews"
+      >
+
+        <div class="gm-floating-window-header">
+          <h3>Customer Reviews</h3>
+
+          <button
+            type="button"
+            class="gm-floating-close"
+            data-action="close-floating-panel"
+          >×</button>
         </div>
 
-      </section>
-    `;
+        <div id="gm-seller-reviews">
+          <p>Loading reviews...</p>
+        </div>
 
-    renderSellerTopMenu();
-    restoreSellerProductDraft();
-    renderFloatingCartButton();
+      </div>
 
-    await Promise.allSettled([
-      loadSellerProducts(),
-      loadSellerReviews(),
-      loadSellerShippingRates(),
-      loadSellerOrders()
-    ]);
-  }
+    </section>
+  `;
+
+  // STORE BANNER UPLOAD
+  const bannerInput = document.getElementById(
+    "gm-store-banner-file"
+  );
+
+  bannerInput?.addEventListener("change", async event => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    await uploadSellerBanner(file);
+  });
+
+  // STORE BANNER REMOVE
+  document
+    .getElementById("gm-remove-store-banner")
+    ?.addEventListener("click", async () => {
+      await removeSellerBanner();
+    });
+
+  renderSellerTopMenu();
+
+  restoreSellerProductDraft();
+
+  renderFloatingCartButton();
+
+  await Promise.allSettled([
+    loadSellerProducts(),
+    loadSellerReviews(),
+    loadSellerShippingRates(),
+    loadSellerOrders()
+  ]);
+}
+
   // -----------------------------------------------------
   // LOAD SELLER PRODUCTS
   // -----------------------------------------------------
