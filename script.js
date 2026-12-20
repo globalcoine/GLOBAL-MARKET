@@ -4783,49 +4783,53 @@ async function sellerScreen() {
                   <small class="gm-size-helper">Customers will only see the sizes selected here.</small>
                 </section>
 
-                <label>Available Colors</label>
+                <details class="gm-color-builder" style="margin:12px 0;border:1px solid #dce7e1;border-radius:12px;background:#fff;padding:10px;">
+                  <summary style="display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-weight:700;list-style:none;">
+                    <span>Available Colors</span>
+                    <small style="font-weight:500;color:#66756e;">Tap to choose colors ▾</small>
+                  </summary>
 
-<p style="font-size:13px;color:#66756e;">
-  Select product images first, then use AI to detect visible colors.
-  Confirm only colors that are actually available in your stock.
-</p>
+                  <p style="font-size:12px;color:#66756e;margin:8px 0;">
+                    Select product images first, then use AI to detect colors. Confirm only colors available in stock.
+                  </p>
 
-<button
-  type="button"
-  class="gm-button"
-  data-action="detect-product-colors"
-  style="margin:10px 0;background:#245caa;"
->
-  AI Detect Colors
-</button>
+                  <button
+                    type="button"
+                    class="gm-button"
+                    data-action="detect-product-colors"
+                    style="margin:6px 0 8px;background:#245caa;padding:8px 12px;font-size:13px;"
+                  >
+                    AI Detect Colors
+                  </button>
 
-<div
-  id="gm-ai-color-status"
-  style="margin:10px 0;font-size:13px;"
-></div>
+                  <div
+                    id="gm-ai-color-status"
+                    style="margin:6px 0;font-size:12px;"
+                  ></div>
 
-<div
-  id="gm-product-color-checkboxes"
-  class="gm-product-color-checkboxes"
-></div>
+                  <div
+                    id="gm-product-color-checkboxes"
+                    class="gm-product-color-checkboxes"
+                  ></div>
 
-<div
-  id="gm-manual-product-colors"
-  style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;"
->
-  ${["Black","White","Brown","Pink","Gray","Blue","Red","Green","Beige","Yellow","Orange","Purple","Navy","Cream"].map(color => `
-    <label style="display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #dce7e1;border-radius:9px;background:#fff;">
-      <input
-        type="checkbox"
-        name="colors"
-        form="gm-add-product-form"
-        value="${color}"
-        style="width:auto;"
-      >
-      <span>${color}</span>
-    </label>
-  `).join("")}
-</div>
+                  <div
+                    id="gm-manual-product-colors"
+                    style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0;"
+                  >
+                    ${["Black","White","Brown","Pink","Gray","Blue","Red","Green","Beige","Yellow","Orange","Purple","Navy","Cream"].map(color => `
+                      <label style="display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:6px 5px;border:1px solid #dce7e1;border-radius:8px;background:#fff;font-size:11px;min-width:0;">
+                        <input
+                          type="checkbox"
+                          name="colors"
+                          form="gm-add-product-form"
+                          value="${color}"
+                          style="width:14px;height:14px;min-width:14px;margin:0;"
+                        >
+                        <span>${color}</span>
+                      </label>
+                    `).join("")}
+                  </div>
+                </details>
 
                 
 
