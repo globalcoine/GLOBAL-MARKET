@@ -4675,6 +4675,14 @@ async function sellerScreen() {
             `
         }
 
+      <div class="gm-bulk-import-section" style="margin-top:18px;padding-top:16px;border-top:1px solid #dce7e1;">
+        <h3>Import Multiple Products</h3>
+        <p style="font-size:13px;color:#66756e;">Paste one JSON list containing up to 50 products. Each product will be submitted for admin approval. Use only product images you are authorized to publish.</p>
+        <form id="gm-bulk-product-form">
+          <label for="gm-bulk-products-json">Products JSON</label>
+          <textarea id="gm-bulk-products-json" name="products_json" rows="10" required spellcheck="false" placeholder='[{"name":"Product name","description":"Description","price_eur":12.99,"stock":10,"category":"Fashion","colors":["Black"],"image_urls":["https://example.com/image.jpg"],"weight_kg":0.5}]' style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #d5e2db;border-radius:10px;font:12px/1.5 monospace;"></textarea>
+          <button type="submit" class="gm-button" style="width:100%;margin-top:12px;">Import Products</button>
+        </form>
       </div>
 
       <!-- MY PRODUCTS -->
@@ -5482,6 +5490,107 @@ async function detectProductColors(button) {
         "error"
       );
 
+    } finally {
+      setButtonLoading(button, false);
+    }
+  }
+
+  // -----------------------------------------------------
+  // BULK IMPORT SELLER PRODUCTS (JSON)
+  // -----------------------------------------------------
+
+  async function bulkAddSellerProducts(form) {
+    if (!currentSeller || !sellerSubscriptionIsActive()) {
+      showMessage("An approved seller account with an active subscription is required.", "error");
+      return;
+    }
+
+    const textarea = form.querySelector('[name="products_json"]');
+    const button = form.querySelector('button[type="submit"]');
+    let products;
+
+    try {
+      products = JSON.parse(textarea?.value || "");
+    } catch (error) {
+      showMessage("The JSON is not valid. Please check brackets, commas and quotation marks.", "error");
+      return;
+    }
+
+    if (!Array.isArray(products) || products.length < 1 || products.length > 50) {
+      showMessage("Enter a JSON list containing between 1 and 50 products.", "error");
+      return;
+    }
+
+    const allowedCategories = ["Electronics", "Fashion", "Home & living", "Sports", "Other"];
+    const rows = [];
+
+    for (let index = 0; index < products.length; index++) {
+      const item = products[index] || {};
+      const name = String(item.name || "").trim();
+      const description = String(item.description || "").trim();
+      const price = safeNumber(item.price_eur, -1);
+      const stock = safeNumber(item.stock, -1);
+      const category = String(item.category || "").trim();
+      const colors = Array.isArray(item.colors)
+        ? [...new Set(item.colors.map(value => String(value).trim()).filter(Boolean))]
+        : [];
+      const imageUrls = Array.isArray(item.image_urls)
+        ? [...new Set(item.image_urls.map(value => String(value).trim()).filter(Boolean))]
+        : [];
+      const weight = safeNumber(item.weight_kg, 0.5);
+
+      if (!name || name.length > 180 || !description || description.length > 5000 ||
+          price <= 0 || stock < 0 || !Number.isInteger(stock) ||
+          !allowedCategories.includes(category) || weight <= 0) {
+        showMessage("Product " + (index + 1) + " has missing or invalid name, description, price, stock, category or weight.", "error");
+        return;
+      }
+
+      if (colors.length > 30 || imageUrls.length > 20 ||
+          imageUrls.some(url => !/^https:\/\//i.test(url))) {
+        showMessage("Product " + (index + 1) + " has too many colors/images or an image link that is not HTTPS.", "error");
+        return;
+      }
+
+      rows.push({
+        seller_id: currentSeller.id,
+        name,
+        name_en: name,
+        description,
+        description_en: description,
+        price,
+        price_eur: price,
+        stock,
+        category,
+        colors,
+        color_images: {},
+        image_url: imageUrls[0] || null,
+        image_urls: imageUrls,
+        video_url: null,
+        weight_kg: weight,
+        is_active: true,
+        approval_status: "pending"
+      });
+    }
+
+    setButtonLoading(button, true, "Importing " + rows.length + " products...");
+
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .insert(rows)
+        .select("id");
+
+      if (error) throw error;
+
+      const importedCount = Array.isArray(data) ? data.length : rows.length;
+      showMessage(importedCount + " products submitted for admin approval.", "success");
+      form.reset();
+      await loadSellerProducts();
+      await loadPublicProducts();
+    } catch (error) {
+      console.error("GLOBAL MARKET bulk product import error:", error);
+      showMessage(getErrorMessage(error), "error");
     } finally {
       setButtonLoading(button, false);
     }
@@ -7728,6 +7837,11 @@ function toggleFloatingPanel(panelName, button = null) {
         case "gm-add-product-form":
           event.preventDefault();
           await addSellerProduct(form);
+          break;
+
+        case "gm-bulk-product-form":
+          event.preventDefault();
+          await bulkAddSellerProducts(form);
           break;
 
         case "gm-edit-product-form":
