@@ -4969,31 +4969,61 @@ async function detectProductColors(button) {
     "AI is analyzing your product images. Please wait.";
 
   try {
-    const images = await Promise.all(
-      files.map(productImageToDataURL)
-    );
+    const detectedColors = new Map();
 
-    const { data, error } = await supabase.functions.invoke(
-      "detect-product-colors",
-      {
-        body: { images }
-      }
-    );
+    // Analyze images in small batches to avoid oversized AI requests.
+    for (let offset = 0; offset < files.length; offset += 5) {
+      const batch = files.slice(offset, offset + 5);
 
-    if (error) throw error;
+      status.textContent =
+        "AI is analyzing images " +
+        (offset + 1) +
+        "–" +
+        Math.min(offset + batch.length, files.length) +
+        " of " +
+        files.length +
+        ".";
 
-    if (!data?.success || !Array.isArray(data.colors)) {
-      throw new Error(
-        data?.error || "Color detection failed."
+      const images = await Promise.all(
+        batch.map(productImageToDataURL)
       );
+
+      const { data, error } = await supabase.functions.invoke(
+        "detect-product-colors",
+        {
+          body: { images }
+        }
+      );
+
+      if (error) throw error;
+
+      if (!data?.success || !Array.isArray(data.colors)) {
+        throw new Error(
+          data?.error || "Color detection failed."
+        );
+      }
+
+      for (const color of data.colors) {
+        if (
+          !color ||
+          typeof color.name !== "string" ||
+          !/^#[0-9a-f]{6}$/i.test(color.hex || "") ||
+          !color.name.trim()
+        ) continue;
+
+        const key = color.name.trim().toLowerCase();
+        const previous = detectedColors.get(key);
+
+        if (
+          !previous ||
+          Number(color.confidence || 0) > Number(previous.confidence || 0)
+        ) {
+          detectedColors.set(key, color);
+        }
+      }
     }
 
-    const validColors = data.colors.filter(color =>
-      color &&
-      typeof color.name === "string" &&
-      /^#[0-9a-f]{6}$/i.test(color.hex || "") &&
-      color.name.trim()
-    );
+    const validColors = Array.from(detectedColors.values());
 
     if (!validColors.length) {
       status.textContent = "No reliable colors were detected.";
@@ -5241,7 +5271,11 @@ async function detectProductColors(button) {
       // Link each selected color to one of the images already uploaded above.
       for (const input of colorImageInputs) {
         const colorName = String(input.dataset.colorName || "").trim();
-        const imageIndex = Number(input.value);
+        const selectedImage = String(input.value || "").trim();
+
+        if (!selectedImage) continue;
+
+        const imageIndex = Number(selectedImage);
 
         if (
           !colorName ||
