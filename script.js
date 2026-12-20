@@ -5138,12 +5138,27 @@ async function detectProductColors(button) {
       data.get("category") || ""
     ).trim();
 
-    const colors = [
-      ...new Set(
-        data.getAll("colors")
-          .map(color => String(color).trim())
+    // Read confirmed AI colors directly from the live form controls.
+    // Keep the draft as a fallback in case the dashboard re-renders the form.
+    const checkedColorInputs = Array.from(
+      form.querySelectorAll('input[name="colors"]:checked')
+    );
+
+    const submittedColors = checkedColorInputs
+      .map(input => String(input.value || "").trim())
+      .filter(Boolean);
+
+    const draftColors = Array.isArray(sellerProductDraft?.colors)
+      ? sellerProductDraft.colors
+          .map(color => String(color || "").trim())
           .filter(Boolean)
-      )
+      : [];
+
+    const colors = [
+      ...new Map(
+        (submittedColors.length ? submittedColors : draftColors)
+          .map(color => [color.toLowerCase(), color])
+      ).values()
     ];
 
     const files = Array.from(
