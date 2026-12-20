@@ -111,13 +111,43 @@ let sellerSignupMode = false;
   };
 
   const getColorImage = (product, color) => {
-    if (!color || !product?.color_images || typeof product.color_images !== "object") return "";
+    if (!color) return "";
+
     const wanted = String(color).trim().toLowerCase();
-    const match = Object.entries(product.color_images).find(([key]) =>
-      String(key).trim().toLowerCase() === wanted
-    );
-    const url = match?.[1];
-    return typeof url === "string" && /^https?:\/\//i.test(url) ? url : "";
+    const mappings = product?.color_images;
+
+    if (mappings && typeof mappings === "object") {
+      const match = Object.entries(mappings).find(([key]) =>
+        String(key).trim().toLowerCase() === wanted
+      );
+      const url = match?.[1];
+      if (typeof url === "string" && /^https?:\/\//i.test(url)) {
+        return url;
+      }
+    }
+
+    // If the seller uploaded exactly one image per color, use the same order.
+    const colors = Array.isArray(product?.colors)
+      ? product.colors.map(raw => {
+          const value = String(raw).trim();
+          const separator = value.lastIndexOf("|");
+          return separator >= 0 ? value.slice(0, separator).trim() : value;
+        })
+      : [];
+    const images = Array.isArray(product?.image_urls)
+      ? product.image_urls.filter(url =>
+          typeof url === "string" && /^https?:\/\//i.test(url)
+        )
+      : [];
+
+    if (colors.length > 0 && colors.length === images.length) {
+      const index = colors.findIndex(item =>
+        item.toLowerCase() === wanted
+      );
+      if (index >= 0) return images[index];
+    }
+
+    return "";
   };
 
   const isFashionProduct = product =>
@@ -850,15 +880,9 @@ ${
                       aria-pressed="${selected ? "true" : "false"}"
                       title="${escapeHTML(colorName)}">
 
-                      <span
-                        class="gm-color-dot"
-                        style="background-color: ${escapeHTML(swatch)}">
-                      </span>
-
-                      <span class="gm-color-label">
-                        ${escapeHTML(colorName)}
-                      </span>
-                      ${colorImage ? '<img src="' + escapeHTML(colorImage) + '" alt="' + escapeHTML(colorName) + ' color" style="width:42px;height:42px;object-fit:cover;border-radius:7px;margin-left:6px;">' : ""}
+                      ${colorImage
+                        ? '<img class="gm-color-image" src="' + escapeHTML(colorImage) + '" alt="' + escapeHTML(colorName) + '" loading="lazy">'
+                        : '<span class="gm-color-image-placeholder" aria-hidden="true">?</span>'}
                     </button>
                   `;
                 }).join("")}
