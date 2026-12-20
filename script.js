@@ -58,8 +58,28 @@ let sellerSignupMode = false;
 
   const FASHION_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
   const SHOE_SIZES = ["EU 36", "EU 37", "EU 38", "EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"];
-  const isShoeProduct = product => /shoe|shoes|footwear|sneaker|sneakers|کفش/i.test(String(product?.category || ""));
-  const getProductSizes = product => isShoeProduct(product) ? SHOE_SIZES : isFashionProduct(product) ? FASHION_SIZES : [];
+
+  // Detect apparel type from category, product name and description.
+  const getProductTypeText = product =>
+    [product?.category, product?.name, product?.name_en, product?.description, product?.description_en]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+  const isShoeProduct = product =>
+    /shoe|shoes|footwear|sneaker|sneakers|trainer|trainers|boot|boots|heel|heels|sandals|slippers|کفش/i
+      .test(getProductTypeText(product));
+
+  const isFashionProduct = product =>
+    /fashion|clothing|apparel|jacket|coat|shirt|t-shirt|tee|hoodie|sweater|dress|trouser|pants|jeans|shorts|skirt|blouse|لباس|پیراهن|جاکت|کاپشن/i
+      .test(getProductTypeText(product));
+
+  const getProductSizes = product =>
+    isShoeProduct(product)
+      ? SHOE_SIZES
+      : isFashionProduct(product)
+        ? FASHION_SIZES
+        : [];
 
   // -----------------------------------------------------
   // GENERAL HELPERS
