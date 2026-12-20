@@ -5949,7 +5949,7 @@ async function detectProductColors(button) {
       const images = getProductImages(product);
       const colors = Array.isArray(product.colors) ? product.colors : [];
       const savedSizes = Array.isArray(product.sizes) ? product.sizes : [];
-      const sizeType = savedSizes.some(size => /^EU\\s*\\d+/i.test(String(size))) ? "shoes" : (savedSizes.length || isFashionProduct(product)) && !isShoeProduct(product) ? "clothing" : isShoeProduct(product) ? "shoes" : "none";
+      const sizeType = savedSizes.some(size => /^EU\s*\d+/i.test(String(size))) ? "shoes" : (savedSizes.length || isFashionProduct(product)) && !isShoeProduct(product) ? "clothing" : isShoeProduct(product) ? "shoes" : "none";
       const sizeChoices = (type, choices) => choices.map(size => '<label style="display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border:1px solid #dce5df;border-radius:7px;margin:3px;font-size:13px;"><input type="checkbox" name="sizes" value="' + escapeHTML(size) + '"' + (savedSizes.includes(size) ? " checked" : "") + '>' + escapeHTML(type === "shoes" ? size.replace("EU ", "") : size) + '</label>').join("");
       const modal = document.createElement("div");
       modal.id = "gm-edit-product-modal";
@@ -6139,7 +6139,7 @@ async function detectProductColors(button) {
       if (updateError) throw updateError;
       if (!updatedRows?.length) throw new Error("Product update was not confirmed. Check seller permissions.");
 
-      showMessage("Product details, colors and photos updated.", "success");
+      showMessage("Product details, sizes, colors and photos updated.", "success");
       document.getElementById("gm-edit-product-modal")?.remove();
       await loadSellerProducts();
       await loadPublicProducts();
