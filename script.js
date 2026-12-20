@@ -4685,6 +4685,8 @@ async function sellerScreen() {
         </form>
       </div>
 
+      </div>
+
       <!-- MY PRODUCTS -->
       <div
         class="gm-floating-window"
