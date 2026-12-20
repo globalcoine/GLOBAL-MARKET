@@ -4595,7 +4595,7 @@ async function sellerScreen() {
 
                 
 
-                <label>Product Images (up to 5)</label>
+                <label>Product Images (up to 20)</label>
 
                 <input
                   type="file"
@@ -4928,8 +4928,8 @@ async function detectProductColors(button) {
     return;
   }
 
-  if (files.length > 5) {
-    showMessage("You can select a maximum of 5 images.", "error");
+  if (files.length > 20) {
+    showMessage("You can select a maximum of 20 images.", "error");
     return;
   }
 
@@ -5047,8 +5047,11 @@ async function detectProductColors(button) {
           </span>
         </label>
         <div style="margin:0 0 12px 34px;padding:8px;border:1px dashed #dce7e1;border-radius:8px;">
-          <small style="display:block;margin-bottom:5px;">Photo for ${escapeHTML(name)} (optional)</small>
-          <input type="file" accept="image/jpeg,image/png,image/webp" data-color-image data-color-name="${escapeHTML(name)}" style="width:100%;font-size:12px;">
+          <small style="display:block;margin-bottom:5px;">Choose the uploaded photo for ${escapeHTML(name)} (optional)</small>
+          <select data-color-image data-color-name="${escapeHTML(name)}" style="width:100%;font-size:13px;padding:8px;">
+            <option value="">Use the main product photo</option>
+            ${files.map((file, imageIndex) => `<option value="${imageIndex}">Photo ${imageIndex + 1} — ${escapeHTML(file.name)}</option>`).join("")}
+          </select>
         </div>
       `;
     }).join("");
@@ -5134,9 +5137,9 @@ async function detectProductColors(button) {
     }
 
     // Validate images
-    if (files.length > 5) {
+    if (files.length > 20) {
       showMessage(
-        "You can upload a maximum of 5 images.",
+        "You can upload a maximum of 20 images.",
         "error"
       );
       return;
@@ -5162,17 +5165,6 @@ async function detectProductColors(button) {
           "Each image must be smaller than 5 MB.",
           "error"
         );
-        return;
-      }
-    }
-
-    // Validate optional color-specific images.
-    for (const input of colorImageInputs) {
-      const file = input.files?.[0];
-      const colorName = String(input.dataset.colorName || "").trim();
-      if (!file || !colors.some(color => color.toLowerCase() === colorName.toLowerCase())) continue;
-      if (!allowedImageTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
-        showMessage("Color photos must be JPG, PNG or WEBP and smaller than 5 MB.", "error");
         return;
       }
     }
@@ -5246,26 +5238,20 @@ async function detectProductColors(button) {
         }
       }
 
-      // Upload the photo assigned to each selected color.
+      // Link each selected color to one of the images already uploaded above.
       for (const input of colorImageInputs) {
-        const file = input.files?.[0];
         const colorName = String(input.dataset.colorName || "").trim();
-        if (!file || !colors.some(color => color.toLowerCase() === colorName.toLowerCase())) continue;
+        const imageIndex = Number(input.value);
 
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-        const safeColor = colorName.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
-        const path = `${currentUser.id}/${Date.now()}-color-${safeColor}-${safeName}`;
-        const { error: colorUploadError } = await supabase.storage
-          .from("product-images")
-          .upload(path, file, { cacheControl: "3600", upsert: false });
-        if (colorUploadError) throw colorUploadError;
-        uploadedImagePaths.push(path);
+        if (
+          !colorName ||
+          !Number.isInteger(imageIndex) ||
+          imageIndex < 0 ||
+          imageIndex >= imageUrls.length ||
+          !colors.some(color => color.toLowerCase() === colorName.toLowerCase())
+        ) continue;
 
-        const { data: colorPublicUrlData } = supabase.storage
-          .from("product-images")
-          .getPublicUrl(path);
-        if (!colorPublicUrlData?.publicUrl) throw new Error("Could not generate color image URL.");
-        colorImages[colorName.toLowerCase()] = colorPublicUrlData.publicUrl;
+        colorImages[colorName.toLowerCase()] = imageUrls[imageIndex];
       }
 
       // Upload optional product video
@@ -7647,13 +7633,13 @@ function toggleFloatingPanel(panelName, button = null) {
 
     const files = Array.from(input.files || []);
 
-    if (files.length > 5) {
+    if (files.length > 20) {
       input.value = "";
 
       preview.innerHTML = "";
 
       showMessage(
-        "You can select a maximum of 5 images.",
+        "You can select a maximum of 20 images.",
         "error"
       );
       return;
