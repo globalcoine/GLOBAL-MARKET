@@ -1808,11 +1808,68 @@ function addToCart(productId) {
       document.body.appendChild(button);
     }
 
+    // Enable touch/mouse dragging once; preserve the user's chosen position.
+    if (!button.dataset.dragEnabled) {
+      button.dataset.dragEnabled = "true";
+      button.addEventListener("pointerdown", function(event) {
+        if (event.button !== undefined && event.button !== 0) return;
+        const rect = button.getBoundingClientRect();
+        button.dataset.dragStartX = String(event.clientX);
+        button.dataset.dragStartY = String(event.clientY);
+        button.dataset.dragLeft = String(rect.left);
+        button.dataset.dragTop = String(rect.top);
+        button.dataset.dragMoved = "false";
+        button.setPointerCapture?.(event.pointerId);
+        button.style.right = "auto";
+        button.style.bottom = "auto";
+        button.style.left = rect.left + "px";
+        button.style.top = rect.top + "px";
+      });
+
+      button.addEventListener("pointermove", function(event) {
+        if (!button.hasPointerCapture?.(event.pointerId)) return;
+        const dx = event.clientX - Number(button.dataset.dragStartX || 0);
+        const dy = event.clientY - Number(button.dataset.dragStartY || 0);
+        if (Math.abs(dx) + Math.abs(dy) > 7) {
+          button.dataset.dragMoved = "true";
+          button.dataset.userPositioned = "true";
+        }
+        if (button.dataset.dragMoved !== "true") return;
+        const maxLeft = Math.max(0, window.innerWidth - button.offsetWidth);
+        const maxTop = Math.max(0, window.innerHeight - button.offsetHeight);
+        const left = Math.min(maxLeft, Math.max(0, Number(button.dataset.dragLeft) + dx));
+        const top = Math.min(maxTop, Math.max(0, Number(button.dataset.dragTop) + dy));
+        button.style.left = left + "px";
+        button.style.top = top + "px";
+      });
+
+      const finishCartDrag = function(event) {
+        if (button.hasPointerCapture?.(event.pointerId)) {
+          button.releasePointerCapture(event.pointerId);
+        }
+        if (button.dataset.dragMoved === "true") {
+          button.dataset.userPositioned = "true";
+          button.dataset.suppressClick = "true";
+        }
+      };
+      button.addEventListener("pointerup", finishCartDrag);
+      button.addEventListener("pointercancel", finishCartDrag);
+      button.addEventListener("click", function(event) {
+        if (button.dataset.suppressClick === "true") {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          button.dataset.suppressClick = "false";
+        }
+      }, true);
+    }
+
     // Always preserve the cart click action.
     button.dataset.action = "toggle-cart";
 
     button.style.cssText = `
       position:fixed;
+      left:auto;
+      top:auto;
       right:16px;
       bottom:18px;
       z-index:9990;
@@ -1830,6 +1887,12 @@ function addToCart(productId) {
       overflow:visible;
       -webkit-tap-highlight-color:transparent;
     `;
+    if (button.dataset.userPositioned !== "true") {
+      button.style.left = "auto";
+      button.style.top = "auto";
+      button.style.right = "16px";
+      button.style.bottom = "18px";
+    }
 
     const count = getCartItems().reduce(
       (total, item) => total + item.quantity,
