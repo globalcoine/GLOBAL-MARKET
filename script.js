@@ -5578,14 +5578,13 @@ async function detectProductColors(button) {
     setButtonLoading(button, true, "Importing " + rows.length + " products...");
 
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("products")
-        .insert(rows)
-        .select("id");
+        .insert(rows);
 
       if (error) throw error;
 
-      const importedCount = Array.isArray(data) ? data.length : rows.length;
+      const importedCount = rows.length;
       showMessage(importedCount + " products submitted for admin approval.", "success");
       form.reset();
       await loadSellerProducts();
