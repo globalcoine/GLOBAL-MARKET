@@ -1831,6 +1831,148 @@ function addToCart(productId) {
       -webkit-tap-highlight-color:transparent;
     `;
 
+    // Restore a saved position and enable safe finger/mouse dragging.
+    button.style.touchAction = "none";
+    button.style.userSelect = "none";
+
+    const cartPositionKey = "gm_floating_cart_position";
+    const clampCartPosition = (left, top) => ({
+      left: Math.max(8, Math.min(left, window.innerWidth - button.offsetWidth - 8)),
+      top: Math.max(8, Math.min(top, window.innerHeight - button.offsetHeight - 8))
+    });
+
+    try {
+      const savedPosition = JSON.parse(
+        localStorage.getItem(cartPositionKey) || "null"
+      );
+      if (
+        savedPosition &&
+        Number.isFinite(savedPosition.left) &&
+        Number.isFinite(savedPosition.top)
+      ) {
+        const safePosition = clampCartPosition(
+          savedPosition.left,
+          savedPosition.top
+        );
+        button.style.left = safePosition.left + "px";
+        button.style.top = safePosition.top + "px";
+        button.style.right = "auto";
+        button.style.bottom = "auto";
+      }
+    } catch (error) {
+      console.warn("Could not restore cart button position:", error);
+    }
+
+    if (button.dataset.dragBound !== "true") {
+      button.dataset.dragBound = "true";
+
+      let pointerStartX = 0;
+      let pointerStartY = 0;
+      let buttonStartLeft = 0;
+      let buttonStartTop = 0;
+      let dragging = false;
+      let moved = false;
+
+      button.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+
+        const rect = button.getBoundingClientRect();
+        pointerStartX = event.clientX;
+        pointerStartY = event.clientY;
+        buttonStartLeft = rect.left;
+        buttonStartTop = rect.top;
+        dragging = true;
+        moved = false;
+      });
+
+      button.addEventListener("pointermove", event => {
+        if (!dragging) return;
+
+        const deltaX = event.clientX - pointerStartX;
+        const deltaY = event.clientY - pointerStartY;
+
+        if (!moved && Math.hypot(deltaX, deltaY) < 7) return;
+
+        if (!moved) {
+          moved = true;
+          try {
+            button.setPointerCapture(event.pointerId);
+          } catch (error) {
+            // Pointer capture is optional; dragging still works.
+          }
+        }
+
+        event.preventDefault();
+
+        const nextPosition = clampCartPosition(
+          buttonStartLeft + deltaX,
+          buttonStartTop + deltaY
+        );
+
+        button.style.left = nextPosition.left + "px";
+        button.style.top = nextPosition.top + "px";
+        button.style.right = "auto";
+        button.style.bottom = "auto";
+      });
+
+      const finishCartDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+
+        if (moved) {
+          const rect = button.getBoundingClientRect();
+          const safePosition = clampCartPosition(rect.left, rect.top);
+
+          button.style.left = safePosition.left + "px";
+          button.style.top = safePosition.top + "px";
+          button.style.right = "auto";
+          button.style.bottom = "auto";
+
+          try {
+            localStorage.setItem(
+              cartPositionKey,
+              JSON.stringify(safePosition)
+            );
+          } catch (error) {
+            console.warn("Could not save cart button position:", error);
+          }
+
+          button.dataset.draggedAt = String(Date.now());
+        }
+      };
+
+      button.addEventListener("pointerup", finishCartDrag);
+      button.addEventListener("pointercancel", finishCartDrag);
+
+      // A drag must not trigger the cart's normal click action.
+      button.addEventListener("click", event => {
+        const draggedAt = Number(button.dataset.draggedAt || 0);
+        if (draggedAt && Date.now() - draggedAt < 500) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          delete button.dataset.draggedAt;
+        }
+      }, true);
+
+      window.addEventListener("resize", () => {
+        const rect = button.getBoundingClientRect();
+        if (button.style.left === "auto" || !button.style.left) return;
+
+        const safePosition = clampCartPosition(rect.left, rect.top);
+        button.style.left = safePosition.left + "px";
+        button.style.top = safePosition.top + "px";
+
+        try {
+          localStorage.setItem(
+            cartPositionKey,
+            JSON.stringify(safePosition)
+          );
+        } catch (error) {
+          // Ignore unavailable local storage.
+        }
+      });
+    }
+
     const count = getCartItems().reduce(
       (total, item) => total + item.quantity,
       0
