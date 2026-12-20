@@ -74,12 +74,16 @@ let sellerSignupMode = false;
     /fashion|clothing|apparel|jacket|coat|shirt|t-shirt|tee|hoodie|sweater|dress|trouser|pants|jeans|shorts|skirt|blouse|لباس|پیراهن|جاکت|کاپشن/i
       .test(getProductTypeText(product));
 
-  const getProductSizes = product =>
-    isShoeProduct(product)
+  const getProductSizes = product => {
+    if (Array.isArray(product?.sizes) && product.sizes.length) {
+      return product.sizes.map(size => String(size).trim()).filter(Boolean);
+    }
+    return isShoeProduct(product)
       ? SHOE_SIZES
       : isFashionProduct(product)
         ? FASHION_SIZES
         : [];
+  };
 
   // -----------------------------------------------------
   // GENERAL HELPERS
@@ -435,6 +439,83 @@ let sellerSignupMode = false;
   min-height: 100px;
 }
 
+[data-floating-panel="seller-add-product"] .gm-product-size-builder {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid #dce9e2;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #f8fcf9, #f1f7f3);
+}
+.gm-product-size-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.gm-product-size-heading strong {
+  display: block;
+  color: #173c30;
+  font-size: 16px;
+}
+.gm-product-size-heading small,
+.gm-size-helper {
+  display: block;
+  margin-top: 5px;
+  color: #66776f;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.gm-size-required-tag {
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #e6f1eb;
+  color: #27664e;
+  font-size: 11px;
+  font-weight: 700;
+}
+.gm-size-check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.gm-size-check-grid[hidden] { display: none !important; }
+.gm-size-check-grid > p {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+  color: #33483e;
+  font-size: 13px;
+  font-weight: 700;
+}
+.gm-size-check {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  margin: 0 !important;
+  padding: 6px 8px;
+  border: 1px solid #d3e2d9;
+  border-radius: 9px;
+  background: #fff;
+  cursor: pointer;
+}
+.gm-size-check:has(input:checked) {
+  border-color: #147d62;
+  background: #e8f4ee;
+  color: #12634e;
+}
+.gm-size-check input {
+  width: auto !important;
+  margin: 0;
+  accent-color: #147d62;
+}
+.gm-size-check span {
+  font-size: 13px;
+  font-weight: 700;
+}
+
 [data-floating-panel="seller-add-product"] #gm-add-product-form .gm-button {
   width: 100%;
   margin-top: 22px;
@@ -637,6 +718,7 @@ function header(title = "GLOBAL MARKET") {
         price_eur,
         stock,
         category,
+        sizes,
         colors,
         color_images,
         image_url,
@@ -909,7 +991,7 @@ ${
             ? `
               <div class="gm-size-options"
                 data-product-sizes="${escapeHTML(product.id)}">
-                <p><strong>Select ${isShoeProduct(product) ? "Shoe Size (EU)" : "Size"}:</strong></p>
+                <p><strong>Select ${productSizes.some(size => String(size).startsWith("EU ")) ? "Shoe Size (EU)" : "Size"}:</strong></p>
                 ${productSizes.map(size => `
                   <button
                     type="button"
@@ -4664,6 +4746,41 @@ async function sellerScreen() {
                   <option value="Other">Other</option>
                 </select>
 
+                <section class="gm-product-size-builder">
+                  <div class="gm-product-size-heading">
+                    <div>
+                      <strong>Size & Variants</strong>
+                      <small>Choose the size system and mark only sizes you actually have in stock.</small>
+                    </div>
+                    <span class="gm-size-required-tag">Optional</span>
+                  </div>
+                  <label for="gm-product-size-type">Product size type</label>
+                  <select name="size_type" id="gm-product-size-type">
+                    <option value="none">No size selection</option>
+                    <option value="clothing">Clothing sizes</option>
+                    <option value="shoes">Shoe sizes (EU)</option>
+                  </select>
+                  <div id="gm-clothing-size-options" class="gm-size-check-grid" hidden>
+                    <p>Available clothing sizes</p>
+                    \${FASHION_SIZES.map(size => \`
+                      <label class="gm-size-check">
+                        <input type="checkbox" name="sizes" value="\${size}" form="gm-add-product-form">
+                        <span>\${size}</span>
+                      </label>
+                    \`).join("")}
+                  </div>
+                  <div id="gm-shoe-size-options" class="gm-size-check-grid" hidden>
+                    <p>Available shoe sizes (EU)</p>
+                    \${SHOE_SIZES.map(size => \`
+                      <label class="gm-size-check">
+                        <input type="checkbox" name="sizes" value="\${size}" form="gm-add-product-form">
+                        <span>\${size.replace("EU ", "")}</span>
+                      </label>
+                    \`).join("")}
+                  </div>
+                  <small class="gm-size-helper">Customers will only see the sizes selected here.</small>
+                </section>
+
                 <label>Available Colors</label>
 
 <p style="font-size:13px;color:#66756e;">
@@ -5267,6 +5384,23 @@ async function detectProductColors(button) {
       data.get("category") || ""
     ).trim();
 
+    const sizeType = String(data.get("size_type") || "none");
+    const allowedSizeList = sizeType === "shoes"
+      ? SHOE_SIZES
+      : sizeType === "clothing"
+        ? FASHION_SIZES
+        : [];
+    const sizes = [...new Set(
+      data.getAll("sizes")
+        .map(value => String(value).trim())
+        .filter(value => allowedSizeList.includes(value))
+    )];
+
+    if (sizeType !== "none" && !sizes.length) {
+      showMessage("Select at least one available size, or choose No size selection.", "error");
+      return;
+    }
+
     // Read confirmed AI colors directly from the live form controls.
     // Keep the draft as a fallback in case the dashboard re-renders the form.
     const colorContainer = document.getElementById(
@@ -5483,6 +5617,7 @@ async function detectProductColors(button) {
         price_eur: price,
         stock,
         category,
+        sizes,
         colors,
         color_images: colorImages,
         image_url: imageUrls[0] || null,
@@ -8131,6 +8266,21 @@ function toggleFloatingPanel(panelName, button = null) {
 
   app.addEventListener("change", event => {
     if (event.target.closest("#gm-add-product-form")) {
+      if (event.target.id === "gm-product-size-type") {
+        const type = event.target.value;
+        const clothing = document.getElementById("gm-clothing-size-options");
+        const shoes = document.getElementById("gm-shoe-size-options");
+        if (clothing) clothing.hidden = type !== "clothing";
+        if (shoes) shoes.hidden = type !== "shoes";
+        document.querySelectorAll('#gm-add-product-form input[name="sizes"]').forEach(input => {
+          const active = type === "clothing"
+            ? FASHION_SIZES.includes(input.value)
+            : type === "shoes"
+              ? SHOE_SIZES.includes(input.value)
+              : false;
+          if (!active) input.checked = false;
+        });
+      }
       saveSellerProductDraft();
     }
   });
