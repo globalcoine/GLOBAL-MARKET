@@ -167,11 +167,6 @@ let sellerSignupMode = false;
     return "";
   };
 
-  const isFashionProduct = product =>
-    String(product?.category || "")
-      .toLowerCase()
-      .includes("fashion");
-
   const withTimeout = (promise, milliseconds = 15000) => {
     let timeoutId;
 
