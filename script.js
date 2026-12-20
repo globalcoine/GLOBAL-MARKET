@@ -75,7 +75,9 @@ let sellerSignupMode = false;
       .test(getProductTypeText(product));
 
   const getProductSizes = product => {
-    if (Array.isArray(product?.sizes) && product.sizes.length) {
+    // An explicit empty array means the seller chose not to offer sizes.
+    // Null/undefined keeps legacy auto-detection for older products.
+    if (Array.isArray(product?.sizes)) {
       return product.sizes.map(size => String(size).trim()).filter(Boolean);
     }
     return isShoeProduct(product)
