@@ -1812,14 +1812,15 @@ function addToCart(productId) {
     if (!button.dataset.dragEnabled) {
       button.dataset.dragEnabled = "true";
       button.addEventListener("pointerdown", function(event) {
-        if (event.button !== undefined && event.button !== 0) return;
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        event.preventDefault();
         const rect = button.getBoundingClientRect();
         button.dataset.dragStartX = String(event.clientX);
         button.dataset.dragStartY = String(event.clientY);
         button.dataset.dragLeft = String(rect.left);
         button.dataset.dragTop = String(rect.top);
         button.dataset.dragMoved = "false";
-        button.setPointerCapture?.(event.pointerId);
+        button.setPointerCapture(event.pointerId);
         button.style.right = "auto";
         button.style.bottom = "auto";
         button.style.left = rect.left + "px";
@@ -1849,6 +1850,8 @@ function addToCart(productId) {
         }
         if (button.dataset.dragMoved === "true") {
           button.dataset.userPositioned = "true";
+          button.dataset.cartLeft = button.style.left;
+          button.dataset.cartTop = button.style.top;
           button.dataset.suppressClick = "true";
         }
       };
@@ -1886,8 +1889,15 @@ function addToCart(productId) {
       cursor:pointer;
       overflow:visible;
       -webkit-tap-highlight-color:transparent;
+      touch-action:none;
+      user-select:none;
     `;
-    if (button.dataset.userPositioned !== "true") {
+    if (button.dataset.userPositioned === "true" && button.dataset.cartLeft && button.dataset.cartTop) {
+      button.style.right = "auto";
+      button.style.bottom = "auto";
+      button.style.left = button.dataset.cartLeft;
+      button.style.top = button.dataset.cartTop;
+    } else {
       button.style.left = "auto";
       button.style.top = "auto";
       button.style.right = "16px";
@@ -1974,25 +1984,7 @@ function addToCart(productId) {
     panel.style.display = gmCartOpen ? "block" : "none";
   }
 
- 
-  // -----------------------------------------------------
-  // TOGGLE CART
-  // -----------------------------------------------------
-
-  function toggleCart() {
-    gmCartOpen = !gmCartOpen;
-
-    renderFloatingCartButton();
-
-    if (gmCartOpen) {
-      document.getElementById("gm-cart-panel")?.scrollTo({
-        top: 0,
-        behavior: "smooth"
-      });
-    }
-  }
-
-  // -----------------------------------------------------
+ ---
   // CHECKOUT FORM
   // -----------------------------------------------------
 
