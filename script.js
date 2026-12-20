@@ -56,13 +56,10 @@ let sellerSignupMode = false;
     "cancelled"
   ];
 
-  const FASHION_SIZES = [
-    "XS",
-    "S",
-    "M",
-    "L",
-    "XL"
-  ];
+  const FASHION_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+  const SHOE_SIZES = ["EU 36", "EU 37", "EU 38", "EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45"];
+  const isShoeProduct = product => /shoe|shoes|footwear|sneaker|sneakers|کفش/i.test(String(product?.category || ""));
+  const getProductSizes = product => isShoeProduct(product) ? SHOE_SIZES : isFashionProduct(product) ? FASHION_SIZES : [];
 
   // -----------------------------------------------------
   // GENERAL HELPERS
@@ -749,7 +746,7 @@ function header(title = "GLOBAL MARKET") {
       count: 0
     };
 
-    const fashion = isFashionProduct(product);
+    const productSizes = getProductSizes(product);
 
     const colorMap = {
       black: "#000000",
@@ -893,23 +890,26 @@ ${
         }
 
         ${
-          fashion
+          productSizes.length
             ? `
               <div class="gm-size-options"
                 data-product-sizes="${escapeHTML(product.id)}">
-                ${FASHION_SIZES.map(size => `
+                <p><strong>Select ${isShoeProduct(product) ? "Shoe Size (EU)" : "Size"}:</strong></p>
+                ${productSizes.map(size => `
                   <button
                     type="button"
                     data-action="select-product-size"
                     data-product-id="${escapeHTML(product.id)}"
                     data-size="${size}"
-                    aria-pressed="false">
+                    aria-pressed="${selectedProductSizes[product.id] === size ? "true" : "false"}"
+                    class="${selectedProductSizes[product.id] === size ? "active" : ""}">
                     ${size}
                   </button>
                 `).join("")}
               </div>
             `
             : ""
+        }
         }
 
         <p class="gm-product-rating">
@@ -1254,7 +1254,12 @@ ${
     const productId = button.dataset.productId;
     const size = button.dataset.size;
 
-    if (!productId || !FASHION_SIZES.includes(size)) {
+    const product = publicProducts.find(
+      item => String(item.id) === String(productId)
+    );
+    const allowedSizes = product ? getProductSizes(product) : [];
+
+    if (!productId || !allowedSizes.includes(size)) {
       return;
     }
 
@@ -1360,12 +1365,16 @@ function addToCart(productId) {
 
   let size = null;
 
-  if (isFashionProduct(product)) {
+  const availableSizes = getProductSizes(product);
+
+  if (availableSizes.length) {
     size = selectedProductSizes[productId];
 
-    if (!size) {
+    if (!size || !availableSizes.includes(size)) {
       showMessage(
-        "Please select a size before adding this product.",
+        isShoeProduct(product)
+          ? "Please select a shoe size (EU) before adding this product."
+          : "Please select a clothing size before adding this product.",
         "error"
       );
       return;
