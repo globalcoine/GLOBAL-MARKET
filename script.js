@@ -8078,7 +8078,11 @@ function toggleFloatingPanel(panelName, button = null) {
           break;
 
         case "open-product-image":
-          openProductImage(button.dataset.productId, 0);
+          if (button.closest("#gm-product-details-modal")) {
+            openProductImage(button.dataset.productId, 0);
+          } else {
+            openProductDetails(button.dataset.productId);
+          }
           break;
 
         case "close-lightbox":
