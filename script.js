@@ -1812,17 +1812,23 @@ function addToCart(productId) {
     button.dataset.action = "toggle-cart";
 
     button.style.cssText = `
-    position: fixed;
-    right: 18px;
-     bottom: 20px;
-     z-index: 9990;
-      width: 108px;
-      height: 102px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-      overflow: visible;
+      position:fixed;
+      right:16px;
+      bottom:18px;
+      z-index:9990;
+      width:68px;
+      height:68px;
+      padding:0;
+      border:0;
+      border-radius:50%;
+      background:#147d62;
+      box-shadow:0 4px 16px rgba(0,0,0,.24);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      overflow:visible;
+      -webkit-tap-highlight-color:transparent;
     `;
 
     const count = getCartItems().reduce(
@@ -1830,79 +1836,35 @@ function addToCart(productId) {
       0
     );
 
-    button.innerHTML = `
-      <span style="
-        position:absolute;
-        top:0;
-        left:9px;
-        width:90px;
-        height:90px;
-        border-radius:50%;
-        background:#147d62;
-        pointer-events:none;
-      "></span>
+    button.setAttribute("aria-label", `Shopping cart, ${count} items`);
 
+    button.innerHTML = `
       <svg
-        viewBox="0 0 100 100"
-        style="
-          position:absolute;
-          top:17px;
-          left:19px;
-          width:70px;
-          height:63px;
-          z-index:2;
-          pointer-events:none;
-        "
+        viewBox="0 0 24 24"
+        style="width:34px;height:34px;display:block;pointer-events:none;"
         aria-hidden="true"
       >
         <path
-          d="M8 15 H22 L35 66 Q37 73 46 73 H78
-             Q85 73 88 65 L98 35 H29"
+          d="M2.5 3.5h2.2l2.1 11.1a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4l2-7.3H6"
           fill="none"
           stroke="#ffffff"
-          stroke-width="7"
+          stroke-width="1.8"
           stroke-linecap="round"
           stroke-linejoin="round"
         />
-        <path
-          d="M37 45 H89 M41 55 H85
-             M52 35 L56 66 M72 35 L72 66"
-          fill="none"
-          stroke="#ffffff"
-          stroke-width="4"
-          stroke-linecap="round"
-        />
-        <circle cx="48" cy="83" r="6" fill="#ffffff"/>
-        <circle cx="80" cy="83" r="6" fill="#ffffff"/>
+        <circle cx="9.5" cy="20" r="1.5" fill="#ffffff"/>
+        <circle cx="18" cy="20" r="1.5" fill="#ffffff"/>
       </svg>
 
       <span style="
         position:absolute;
-        top:71px;
-        left:0;
-        width:108px;
-        height:29px;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        background:#147d62;
-        border-radius:5px;
-        color:#ffffff;
-        font-size:12px;
-        font-weight:900;
-        letter-spacing:.2px;
-        white-space:nowrap;
-        z-index:3;
-        pointer-events:none;
-      ">FREE SHIPPING</span>
-
-      <span style="
-        position:absolute;
-        top:2px;
-        right:3px;
-        min-width:20px;
-        height:20px;
-        padding:0 3px;
+        top:-7px;
+        left:50%;
+        transform:translateX(-50%);
+        min-width:23px;
+        height:23px;
+        padding:0 5px;
+        box-sizing:border-box;
         display:flex;
         align-items:center;
         justify-content:center;
@@ -1910,8 +1872,10 @@ function addToCart(productId) {
         color:#ffffff;
         border:2px solid #ffffff;
         border-radius:50px;
-        font-size:11px;
-        font-weight:800;
+        font-size:12px;
+        line-height:1;
+        font-weight:900;
+        text-align:center;
         z-index:4;
         pointer-events:none;
       ">${count}</span>
