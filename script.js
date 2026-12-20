@@ -1249,10 +1249,25 @@ function selectProductColor(button) {
   );
 
   if (!product || !Array.isArray(product.colors)) return;
-  if (!product.colors.includes(color)) return;
+
+  // Support both old colors and AI colors with HEX
+  const availableColors = product.colors.map(raw => {
+    const value = String(raw).trim();
+    const separator = value.lastIndexOf("|");
+
+    return separator >= 0
+      ? value.slice(0, separator).trim()
+      : value;
+  });
+
+  const matchedColor = availableColors.find(
+    item => item.toLowerCase() === color.toLowerCase()
+  );
+
+  if (!matchedColor) return;
 
   // Save selected product color
-  selectedProductColors[productId] = color;
+  selectedProductColors[productId] = matchedColor;
 
   const card = button.closest(".gm-product-card");
 
@@ -1263,7 +1278,8 @@ function selectProductColor(button) {
     "[data-action='select-product-color']"
   ).forEach(item => {
     const active =
-      item.dataset.color.toLowerCase() === color.toLowerCase();
+      item.dataset.color.toLowerCase() ===
+      matchedColor.toLowerCase();
 
     item.classList.toggle("active", active);
 
@@ -1274,97 +1290,119 @@ function selectProductColor(button) {
   });
 }
 
-  // -----------------------------------------------------
-  // ADD TO CART
-  // -----------------------------------------------------
+  
+// -----------------------------------------------------
+// ADD TO CART
+// -----------------------------------------------------
 
-  function addToCart(productId) {
-    const product = publicProducts.find(
-      item => String(item.id) === String(productId)
-    );
+function addToCart(productId) {
+  const product = publicProducts.find(
+    item => String(item.id) === String(productId)
+  );
 
-    if (!product) {
-      showMessage("Product is no longer available.", "error");
-      return;
-    }
-
-    const stock = safeNumber(product.stock);
-
-    if (stock <= 0) {
-      showMessage("This product is out of stock.", "error");
-      return;
-    }
-
-    let size = null;
-
-    if (isFashionProduct(product)) {
-      size = selectedProductSizes[productId];
-
-      if (!size) {
-        showMessage(
-          "Please select a size before adding this product.",
-          "error"
-        );
-        return;
-      }
-    }
-let color = null;
-
-if (Array.isArray(product.colors) && product.colors.length) {
-  color = selectedProductColors[productId];
-
-  if (!color || !product.colors.includes(color)) {
-    showMessage(
-      "Please select a color before adding this product.",
-      "error"
-    );
+  if (!product) {
+    showMessage("Product is no longer available.", "error");
     return;
   }
-}
-    const cart = getCart();
 
-    const existingQuantity = cart
-      .filter(item =>
-        String(item.product_id) === String(productId)
-      )
-      .reduce(
-        (total, item) =>
-          total + safeNumber(item.quantity),
-        0
-      );
+  const stock = safeNumber(product.stock);
 
-    if (existingQuantity >= stock) {
+  if (stock <= 0) {
+    showMessage("This product is out of stock.", "error");
+    return;
+  }
+
+  let size = null;
+
+  if (isFashionProduct(product)) {
+    size = selectedProductSizes[productId];
+
+    if (!size) {
       showMessage(
-        "You cannot add more than the available stock.",
+        "Please select a size before adding this product.",
+        "error"
+      );
+      return;
+    }
+  }
+
+  // Read available colors (old and AI formats)
+  const availableColors = Array.isArray(product.colors)
+    ? product.colors.map(raw => {
+        const value = String(raw).trim();
+        const separator = value.lastIndexOf("|");
+
+        return separator >= 0
+          ? value.slice(0, separator).trim()
+          : value;
+      })
+    : [];
+
+  let color = null;
+
+  if (availableColors.length) {
+    color = selectedProductColors[productId];
+
+    const matchedColor = availableColors.find(
+      item =>
+        item.toLowerCase() === String(color || "").toLowerCase()
+    );
+
+    if (!matchedColor) {
+      showMessage(
+        "Please select a color before adding this product.",
         "error"
       );
       return;
     }
 
-    const existing = cart.find(item =>
-  String(item.product_id) === String(productId) &&
-  String(item.size || "") === String(size || "") &&
-  String(item.color || "") === String(color || "")
-);
-
-    if (existing) {
-      existing.quantity =
-        safeNumber(existing.quantity, 1) + 1;
-    } else {
-      cart.push({
-        product_id: String(productId),
-        size,
-        color,
-        quantity: 1
-      });
-    }
-
-    saveCart(cart);
-    renderCart();
-    renderFloatingCartButton();
-
-    showMessage("Product added to cart.", "success");
+    color = matchedColor;
   }
+
+  const cart = getCart();
+
+  const existingQuantity = cart
+    .filter(item =>
+      String(item.product_id) === String(productId)
+    )
+    .reduce(
+      (total, item) =>
+        total + safeNumber(item.quantity),
+      0
+    );
+
+  if (existingQuantity >= stock) {
+    showMessage(
+      "You cannot add more than the available stock.",
+      "error"
+    );
+    return;
+  }
+
+  const existing = cart.find(item =>
+    String(item.product_id) === String(productId) &&
+    String(item.size || "") === String(size || "") &&
+    String(item.color || "") === String(color || "")
+  );
+
+  if (existing) {
+    existing.quantity =
+      safeNumber(existing.quantity, 1) + 1;
+  } else {
+    cart.push({
+      product_id: String(productId),
+      size,
+      color,
+      quantity: 1
+    });
+  }
+
+  saveCart(cart);
+  renderCart();
+  renderFloatingCartButton();
+
+  showMessage("Product added to cart.", "success");
+}
 
   // -----------------------------------------------------
   // REMOVE CART ITEM
@@ -4502,21 +4540,33 @@ async function sellerScreen() {
                   <option value="Other">Other</option>
                 </select>
 
-                <label>Available Colors (Optional)</label>
+                <label>Available Colors</label>
 
-                <div class="gm-product-color-checkboxes">
-                  <label><input type="checkbox" name="colors" value="Black"> Black</label>
-                  <label><input type="checkbox" name="colors" value="White"> White</label>
-                  <label><input type="checkbox" name="colors" value="Red"> Red</label>
-                  <label><input type="checkbox" name="colors" value="Blue"> Blue</label>
-                  <label><input type="checkbox" name="colors" value="Green"> Green</label>
-                  <label><input type="checkbox" name="colors" value="Yellow"> Yellow</label>
-                  <label><input type="checkbox" name="colors" value="Pink"> Pink</label>
-                  <label><input type="checkbox" name="colors" value="Gray"> Gray</label>
-                  <label><input type="checkbox" name="colors" value="Brown"> Brown</label>
-                  <label><input type="checkbox" name="colors" value="Purple"> Purple</label>
-                  <label><input type="checkbox" name="colors" value="Orange"> Orange</label>
-                </div>
+<p style="font-size:13px;color:#66756e;">
+  Select product images first, then use AI to detect visible colors.
+  Confirm only colors that are actually available in your stock.
+</p>
+
+<button
+  type="button"
+  class="gm-button"
+  data-action="detect-product-colors"
+  style="margin:10px 0;background:#245caa;"
+>
+  AI Detect Colors
+</button>
+
+<div
+  id="gm-ai-color-status"
+  style="margin:10px 0;font-size:13px;"
+></div>
+
+<div
+  id="gm-product-color-checkboxes"
+  class="gm-product-color-checkboxes"
+></div>
+
+                
 
                 <label>Product Images (up to 5)</label>
 
@@ -4809,7 +4859,190 @@ async function sellerScreen() {
         "<p>Unable to load your products.</p>";
     }
   }
+// -----------------------------------------------------
+// AI PRODUCT COLOR DETECTION
+// -----------------------------------------------------
 
+function productImageToDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => resolve(reader.result);
+
+    reader.onerror = () => {
+      reject(new Error("Could not read product image."));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+async function detectProductColors(button) {
+  const form = button.closest("#gm-add-product-form");
+
+  if (!form || !currentUser || !currentSeller) {
+    showMessage("Please sign in as a seller first.", "error");
+    return;
+  }
+
+  if (!sellerSubscriptionIsActive()) {
+    showMessage(
+      "An approved and active seller account is required.",
+      "error"
+    );
+    return;
+  }
+
+  const input = form.querySelector('[name="images"]');
+  const files = Array.from(input?.files || []);
+
+  if (!files.length) {
+    showMessage("Please select product images first.", "error");
+    return;
+  }
+
+  if (files.length > 5) {
+    showMessage("You can select a maximum of 5 images.", "error");
+    return;
+  }
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  for (const file of files) {
+    if (
+      !allowedTypes.includes(file.type) ||
+      file.size > 5 * 1024 * 1024
+    ) {
+      showMessage(
+        "Images must be JPG, PNG or WEBP and smaller than 5 MB.",
+        "error"
+      );
+      return;
+    }
+  }
+
+  const status = document.getElementById(
+    "gm-ai-color-status"
+  );
+
+  const container = document.getElementById(
+    "gm-product-color-checkboxes"
+  );
+
+  if (!status || !container) return;
+
+  button.disabled = true;
+  button.textContent = "Analyzing Images...";
+
+  status.textContent =
+    "AI is analyzing your product images. Please wait.";
+
+  try {
+    const images = await Promise.all(
+      files.map(productImageToDataURL)
+    );
+
+    const { data, error } = await supabase.functions.invoke(
+      "detect-product-colors",
+      {
+        body: { images }
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data?.success || !Array.isArray(data.colors)) {
+      throw new Error(
+        data?.error || "Color detection failed."
+      );
+    }
+
+    const validColors = data.colors.filter(color =>
+      color &&
+      typeof color.name === "string" &&
+      /^#[0-9a-f]{6}$/i.test(color.hex || "") &&
+      color.name.trim()
+    );
+
+    if (!validColors.length) {
+      status.textContent = "No reliable colors were detected.";
+      return;
+    }
+
+    container.innerHTML = validColors.map((color, index) => {
+      const name = color.name.trim();
+      const hex = color.hex.toUpperCase();
+      const confidence = Number(color.confidence);
+
+      return `
+        <label style="
+          display:flex;
+          align-items:center;
+          gap:9px;
+          padding:9px;
+          margin:5px 0;
+          border:1px solid #dce7e1;
+          border-radius:9px;
+          background:#fff;
+        ">
+          <input
+            type="checkbox"
+            name="colors"
+            value="${escapeHTML(name)}"
+            data-color-hex="${hex}"
+            checked
+            style="width:auto;"
+          >
+
+          <span style="
+            width:25px;
+            height:25px;
+            flex-shrink:0;
+            border-radius:50%;
+            background:${hex};
+            border:1px solid #ccc;
+          "></span>
+
+          <span>
+            <strong>${escapeHTML(name)}</strong>
+            <small style="display:block;color:#66756e;">
+              ${hex}
+              ${
+                Number.isFinite(confidence)
+                  ? " · " + Math.round(confidence * 100) + "% confidence"
+                  : ""
+              }
+            </small>
+          </span>
+        </label>
+      `;
+    }).join("");
+
+    status.textContent =
+      validColors.length +
+      " colors detected. Confirm only colors available in your stock.";
+
+    showMessage("Product colors detected successfully.", "success");
+
+  } catch (error) {
+    console.error("AI product color detection error:", error);
+
+    status.textContent = "Color detection could not be completed.";
+
+    showMessage(
+      getErrorMessage(error),
+      "error"
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "AI Detect Colors";
+  }
+}
  
   // -----------------------------------------------------
   // ADD SELLER PRODUCT
@@ -6921,226 +7154,236 @@ function toggleFloatingPanel(panelName, button = null) {
   // ACTION HANDLER
   // -----------------------------------------------------
 
- 
-async function handleAction(button, event) {
-  const action = button?.dataset?.action;
+  async function handleAction(button, event) {
+    const action = button?.dataset?.action;
 
-  if (!action) return;
+    if (!action) return;
 
-  try {
-    switch (action) {
-      case "show-login":
-        authScreen();
-        break;
-case "show-register":
-  sellerSignupMode = false;
-  registerScreen();
-  break;
-      
+    try {
+      switch (action) {
 
-      case "show-password-reset":
-        passwordResetScreen();
-        break;
+        case "show-login":
+          authScreen();
+          break;
 
-      case "logout":
-        await signOut();
-        break;
-case "become-seller":
-  event.preventDefault();
+        case "show-register":
+          sellerSignupMode = false;
+          registerScreen();
+          break;
 
-  if (!currentUser) {
-    sellerSignupMode = true;
-    registerScreen();
-    break;
-  }
+        case "show-password-reset":
+          passwordResetScreen();
+          break;
 
-  try {
-    await loadSellerDashboard();
-  } catch (error) {
-    console.error("Become a Seller error:", error);
-    showMessage(getErrorMessage(error), "error");
-  }
-  break;
-      case "go-home":
-        closeFloatingPanels();
-        document.getElementById("home")?.scrollIntoView({
-          behavior: "smooth"
-        });
-        break;
+        case "logout":
+          await signOut();
+          break;
 
-      case "go-marketplace":
-        closeFloatingPanels();
-        document.getElementById("marketplace")?.scrollIntoView({
-          behavior: "smooth"
-        });
-        break;
+        case "become-seller":
+          event.preventDefault();
 
-      case "go-categories":
-        closeFloatingPanels();
-        document.getElementById("categories")?.scrollIntoView({
-          behavior: "smooth"
-        });
-        break;
+          if (!currentUser) {
+            sellerSignupMode = true;
+            registerScreen();
+            break;
+          }
 
-      case "toggle-panel":
-        toggleFloatingPanel(button.dataset.panel, button);
-        break;
+          try {
+            await loadSellerDashboard();
+          } catch (error) {
+            console.error("Become a Seller error:", error);
+            showMessage(getErrorMessage(error), "error");
+          }
+          break;
 
-      case "close-floating-panel":
-        closeFloatingPanels();
-        break;
+        case "go-home":
+          closeFloatingPanels();
+          document.getElementById("home")?.scrollIntoView({
+            behavior: "smooth"
+          });
+          break;
 
-      case "toggle-cart":
-        toggleCart();
-        break;
+        case "go-marketplace":
+          closeFloatingPanels();
+          document.getElementById("marketplace")?.scrollIntoView({
+            behavior: "smooth"
+          });
+          break;
 
-      case "close-cart":
-        gmCartOpen = false;
-        renderFloatingCartButton();
-        break;
+        case "go-categories":
+          closeFloatingPanels();
+          document.getElementById("categories")?.scrollIntoView({
+            behavior: "smooth"
+          });
+          break;
 
-      case "checkout":
-        await checkout();
-        break;
+        case "toggle-panel":
+          toggleFloatingPanel(button.dataset.panel, button);
+          break;
 
-      case "cancel-checkout":
-        cancelCheckout();
-        break;
+        case "close-floating-panel":
+          closeFloatingPanels();
+          break;
 
-      case "add-cart":
-        addToCart(button.dataset.productId);
-        break;
+        case "toggle-cart":
+          toggleCart();
+          break;
 
-      case "remove-cart-item":
-        removeFromCart(button.dataset.cartIndex);
-        break;
+        case "close-cart":
+          gmCartOpen = false;
+          renderFloatingCartButton();
+          break;
 
-      case "change-cart-quantity":
-        changeCartQuantity(
-          button.dataset.cartIndex,
-          button.dataset.change
-        );
-        break;
+        case "checkout":
+          await checkout();
+          break;
 
-      case "select-product-size":
-        selectProductSize(button);
-        break;
-      case "select-product-color":
-        selectProductColor(button);
-        break;
-      case "select-product-image":
-        selectProductImage(button);
-        break;
+        case "cancel-checkout":
+          cancelCheckout();
+          break;
 
-      case "open-product-image":
-        openProductImage(button.dataset.productId, 0);
-        break;
+        case "add-cart":
+          addToCart(button.dataset.productId);
+          break;
 
-      case "close-lightbox":
-        closeProductImage();
-        break;
+        case "remove-cart-item":
+          removeFromCart(button.dataset.cartIndex);
+          break;
 
-      case "next-lightbox-image":
-        moveLightbox(1);
-        break;
+        case "change-cart-quantity":
+          changeCartQuantity(
+            button.dataset.cartIndex,
+            button.dataset.change
+          );
+          break;
 
-      case "previous-lightbox-image":
-        moveLightbox(-1);
-        break;
+        case "select-product-size":
+          selectProductSize(button);
+          break;
 
-      case "seller-subscription":
-        await startSellerSubscriptionCheckout();
-        break;
+        case "select-product-color":
+          selectProductColor(button);
+          break;
 
-      case "edit-seller-product":
-        await editSellerProduct(button.dataset.productId);
-        break;
+        case "select-product-image":
+          selectProductImage(button);
+          break;
 
-      case "delete-seller-product":
-        await deleteSellerProduct(button.dataset.productId);
-        break;
+        case "open-product-image":
+          openProductImage(button.dataset.productId, 0);
+          break;
 
-      case "toggle-seller-product":
-        await setSellerProductActive(
-          button.dataset.productId,
-          button.dataset.active === "true"
-        );
-        break;
+        case "close-lightbox":
+          closeProductImage();
+          break;
 
-      case "mark-sold-out":
-        await markSellerProductSoldOut(button.dataset.productId);
-        break;
+        case "next-lightbox-image":
+          moveLightbox(1);
+          break;
 
-      case "delete-shipping-rate":
-        await deleteSellerShippingRate(button.dataset.rateId);
-        break;
+        case "previous-lightbox-image":
+          moveLightbox(-1);
+          break;
 
-      case "seller-approval":
-        await setSellerApproval(
-          button.dataset.sellerId,
-          button.dataset.approved === "true"
-        );
-        break;
+        // AI PRODUCT COLOR DETECTION
+        case "detect-product-colors":
+          await detectProductColors(button);
+          break;
 
-      case "activate-seller":
-        await activateSeller(button.dataset.sellerId);
-        break;
+        case "seller-subscription":
+          await startSellerSubscriptionCheckout();
+          break;
 
-      case "suspend-seller":
-        await suspendSeller(button.dataset.sellerId);
-        break;
+        case "edit-seller-product":
+          await editSellerProduct(button.dataset.productId);
+          break;
 
-      case "approve-product":
-        await approveProduct(button.dataset.productId);
-        break;
+        case "delete-seller-product":
+          await deleteSellerProduct(button.dataset.productId);
+          break;
 
-      case "delete-admin-product":
-        await deleteAdminProduct(button.dataset.productId);
-        break;
+        case "toggle-seller-product":
+          await setSellerProductActive(
+            button.dataset.productId,
+            button.dataset.active === "true"
+          );
+          break;
 
-      case "moderate-review":
-        await moderateProductReview(
-          button.dataset.reviewId,
-          button.dataset.moderation
-        );
-        break;
+        case "mark-sold-out":
+          await markSellerProductSoldOut(button.dataset.productId);
+          break;
 
-      case "update-order-status":
-        await updateOrderStatus(button.dataset.orderId);
-        break;
+        case "delete-shipping-rate":
+          await deleteSellerShippingRate(button.dataset.rateId);
+          break;
 
-      case "cancel-order":
-        await cancelOrder(button.dataset.orderId);
-        break;
+        case "seller-approval":
+          await setSellerApproval(
+            button.dataset.sellerId,
+            button.dataset.approved === "true"
+          );
+          break;
 
-      case "reload-orders":
-        await loadMyOrders();
-        break;
+        case "activate-seller":
+          await activateSeller(button.dataset.sellerId);
+          break;
 
-      case "view-product-reviews":
-        showMessage(
-          "Product review information is displayed in the review section.",
-          "info"
-        );
-        break;
+        case "suspend-seller":
+          await suspendSeller(button.dataset.sellerId);
+          break;
 
-      default:
-        console.warn("GLOBAL MARKET: Unknown action:", action);
-        break;
+        case "approve-product":
+          await approveProduct(button.dataset.productId);
+          break;
+
+        case "delete-admin-product":
+          await deleteAdminProduct(button.dataset.productId);
+          break;
+
+        case "moderate-review":
+          await moderateProductReview(
+            button.dataset.reviewId,
+            button.dataset.moderation
+          );
+          break;
+
+        case "update-order-status":
+          await updateOrderStatus(button.dataset.orderId);
+          break;
+
+        case "cancel-order":
+          await cancelOrder(button.dataset.orderId);
+          break;
+
+        case "reload-orders":
+          await loadMyOrders();
+          break;
+
+        case "view-product-reviews":
+          showMessage(
+            "Product review information is displayed in the review section.",
+            "info"
+          );
+          break;
+
+        default:
+          console.warn("GLOBAL MARKET: Unknown action:", action);
+          break;
+      }
+
+    } catch (error) {
+      console.error(
+        "GLOBAL MARKET action error:",
+        action,
+        error
+      );
+
+      showMessage(
+        "This action could not be completed. Please try again.",
+        "error"
+      );
     }
-  } catch (error) {
-    console.error(
-      "GLOBAL MARKET action error:",
-      action,
-      error
-    );
-
-    showMessage(
-      "This action could not be completed. Please try again.",
-      "error"
-    );
   }
-}
 
   // -----------------------------------------------------
   // FORM SUBMISSION HANDLER
