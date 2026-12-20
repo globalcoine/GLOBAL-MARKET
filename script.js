@@ -1939,11 +1939,62 @@ function addToCart(productId) {
           autocomplete="postal-code">
 
         <label>Country *</label>
-        <input
+        <select
           name="country"
-          value="Hungary"
           required
           autocomplete="country-name">
+          <option value="">Select Country</option>
+          <option value="France">France</option>
+          <option value="Germany">Germany</option>
+          <option value="Hungary">Hungary</option>
+          <option value="Austria">Austria</option>
+          <option value="Belgium">Belgium</option>
+          <option value="Netherlands">Netherlands</option>
+          <option value="Luxembourg">Luxembourg</option>
+          <option value="Spain">Spain</option>
+          <option value="Italy">Italy</option>
+          <option value="Portugal">Portugal</option>
+          <option value="Ireland">Ireland</option>
+          <option value="United Kingdom">United Kingdom</option>
+          <option value="Switzerland">Switzerland</option>
+          <option value="Poland">Poland</option>
+          <option value="Czechia">Czechia</option>
+          <option value="Slovakia">Slovakia</option>
+          <option value="Romania">Romania</option>
+          <option value="Bulgaria">Bulgaria</option>
+          <option value="Greece">Greece</option>
+          <option value="Croatia">Croatia</option>
+          <option value="Slovenia">Slovenia</option>
+          <option value="Denmark">Denmark</option>
+          <option value="Sweden">Sweden</option>
+          <option value="Norway">Norway</option>
+          <option value="Finland">Finland</option>
+          <option value="Estonia">Estonia</option>
+          <option value="Latvia">Latvia</option>
+          <option value="Lithuania">Lithuania</option>
+          <option value="United States">United States</option>
+          <option value="Canada">Canada</option>
+          <option value="Australia">Australia</option>
+          <option value="New Zealand">New Zealand</option>
+          <option value="Turkey">Turkey</option>
+          <option value="United Arab Emirates">United Arab Emirates</option>
+          <option value="Saudi Arabia">Saudi Arabia</option>
+          <option value="Qatar">Qatar</option>
+          <option value="Japan">Japan</option>
+          <option value="South Korea">South Korea</option>
+          <option value="China">China</option>
+          <option value="India">India</option>
+          <option value="Pakistan">Pakistan</option>
+          <option value="Bangladesh">Bangladesh</option>
+          <option value="Morocco">Morocco</option>
+          <option value="Algeria">Algeria</option>
+          <option value="Tunisia">Tunisia</option>
+          <option value="Egypt">Egypt</option>
+          <option value="South Africa">South Africa</option>
+          <option value="Brazil">Brazil</option>
+          <option value="Mexico">Mexico</option>
+          <option value="Argentina">Argentina</option>
+        </select>
 
         <label>Delivery Notes</label>
         <textarea name="delivery_notes"></textarea>
