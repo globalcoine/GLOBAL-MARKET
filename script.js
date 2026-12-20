@@ -368,6 +368,119 @@ let sellerSignupMode = false;
         display: block;
       }
 
+      .gm-product-details-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 99990;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+        background: rgba(8, 18, 14, .72);
+        box-sizing: border-box;
+      }
+
+      .gm-product-details-dialog {
+        width: min(720px, 100%);
+        max-height: calc(100dvh - 28px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding: 14px;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: 0 20px 70px rgba(0,0,0,.3);
+        box-sizing: border-box;
+      }
+
+      .gm-product-details-header {
+        position: sticky;
+        top: -14px;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: -14px -14px 12px;
+        padding: 12px 14px;
+        background: #fff;
+        border-bottom: 1px solid #e5eee9;
+      }
+
+      .gm-product-details-close {
+        flex: 0 0 38px;
+        width: 38px;
+        height: 38px;
+        border: 0;
+        border-radius: 10px;
+        background: #edf3ef;
+        color: #173c30;
+        font-size: 25px;
+        cursor: pointer;
+      }
+
+      .gm-product-details-dialog .gm-product-card {
+        width: 100%;
+        max-width: 100%;
+        padding: 8px !important;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .gm-product-details-dialog .gm-product-main-image {
+        height: min(42vh, 360px) !important;
+        max-height: 360px !important;
+        object-fit: contain !important;
+        background: #f7f9f7 !important;
+      }
+
+      .gm-product-details-dialog .gm-product-gallery img {
+        width: 58px !important;
+        height: 58px !important;
+      }
+
+      .gm-product-details-dialog .gm-color-option {
+        width: 58px !important;
+        height: 58px !important;
+        min-width: 58px !important;
+      }
+
+      .gm-product-details-dialog .gm-size-options button {
+        min-width: 42px !important;
+        padding: 9px 12px !important;
+        font-size: 13px !important;
+      }
+
+      .gm-product-details-dialog .gm-product-card h3 {
+        font-size: 20px !important;
+      }
+
+      .gm-product-details-dialog .gm-product-card > p {
+        font-size: 14px !important;
+      }
+
+      .gm-product-details-dialog .gm-product-card > .gm-row button {
+        min-height: 46px;
+        font-size: 14px !important;
+      }
+
+      @media (max-width: 600px) {
+        .gm-product-details-backdrop {
+          padding: 8px;
+          align-items: center;
+        }
+        .gm-product-details-dialog {
+          width: 100%;
+          max-height: calc(100dvh - 16px);
+          padding: 12px;
+          border-radius: 15px;
+        }
+        .gm-product-details-dialog .gm-product-main-image {
+          height: min(38vh, 300px) !important;
+          max-height: 300px !important;
+        }
+      }
+
 /* =========================================
    GLOBAL MARKET — ADD PRODUCT MODAL
 ========================================= */
@@ -864,6 +977,7 @@ function header(title = "GLOBAL MARKET") {
 
     return `
       <article class="gm-card gm-product-card"
+        data-action="open-product-details"
         data-product-id="${escapeHTML(product.id)}">
 
         ${
@@ -1051,6 +1165,65 @@ ${
         </div>
       </article>
     `;
+  }
+
+  // -----------------------------------------------------
+  // PUBLIC PRODUCT DETAILS MODAL
+  // -----------------------------------------------------
+
+  function openProductDetails(productId) {
+    const product = publicProducts.find(
+      item => String(item.id) === String(productId)
+    );
+
+    if (!product) return;
+
+    closeProductDetails();
+
+    const modal = document.createElement("div");
+    modal.id = "gm-product-details-modal";
+    modal.className = "gm-product-details-backdrop";
+    modal.dataset.action = "close-product-details";
+
+    const cardHTML = productCard(product).replace(
+      'data-action="open-product-details"',
+      ""
+    );
+
+    modal.innerHTML = `
+      <div class="gm-product-details-dialog"
+        data-action="keep-product-details-open"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Product details">
+
+        <div class="gm-product-details-header">
+          <strong>Product Details</strong>
+          <button type="button"
+            class="gm-product-details-close"
+            data-action="close-product-details"
+            aria-label="Close">×</button>
+        </div>
+
+        ${cardHTML}
+      </div>
+    `;
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeProductDetails();
+    });
+
+    document.body.appendChild(modal);
+    modal.dataset.previousOverflow = document.body.style.overflow || "";
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeProductDetails() {
+    const modal = document.getElementById("gm-product-details-modal");
+    if (!modal) return;
+
+    document.body.style.overflow = modal.dataset.previousOverflow || "";
+    modal.remove();
   }
 
   // -----------------------------------------------------
@@ -1559,6 +1732,7 @@ function addToCart(productId) {
   renderFloatingCartButton();
 
   showMessage("Product added to cart.", "success");
+  closeProductDetails();
 }
 
   // -----------------------------------------------------
@@ -7846,6 +8020,17 @@ function toggleFloatingPanel(panelName, button = null) {
 
         case "close-floating-panel":
           closeFloatingPanels();
+          break;
+
+        case "open-product-details":
+          openProductDetails(button.dataset.productId);
+          break;
+
+        case "keep-product-details-open":
+          break;
+
+        case "close-product-details":
+          closeProductDetails();
           break;
 
         case "toggle-cart":
