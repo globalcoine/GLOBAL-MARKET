@@ -5541,6 +5541,7 @@ async function detectProductColors(button) {
   // EDIT SELLER PRODUCT
   // -----------------------------------------------------
 
+
   async function editSellerProduct(productId) {
     if (!currentSeller) return;
 
@@ -5554,64 +5555,164 @@ async function detectProductColors(button) {
 
       if (error) throw error;
 
-      const name = prompt(
-        "Product name:",
-        product.name || ""
-      );
+      document.getElementById("gm-edit-product-modal")?.remove();
 
-      if (name === null) return;
+      const images = getProductImages(product);
+      const colors = Array.isArray(product.colors) ? product.colors : [];
+      const modal = document.createElement("div");
+      modal.id = "gm-edit-product-modal";
+      modal.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:14px;";
 
-      const priceInput = prompt(
-        "Price in EUR:",
-        String(product.price_eur ?? product.price ?? "")
-      );
+      const categoryOptions = ["Electronics", "Fashion", "Home & living", "Sports", "Other"];
+      const selectedCategory = categoryOptions.includes(product.category) ? product.category : "Other";
 
-      if (priceInput === null) return;
+      modal.innerHTML =
+        '<section style="background:#fff;color:#17231e;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:14px;padding:20px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><h3>Edit Product</h3><button type="button" data-action="close-edit-product-modal" style="font-size:24px;">×</button></div>' +
+          '<form id="gm-edit-product-form" data-product-id="' + escapeHTML(product.id) + '" style="display:grid;gap:10px;">' +
+            '<label>Product name<input name="name" required maxlength="180" value="' + escapeHTML(product.name || "") + '" style="width:100%;padding:10px;"></label>' +
+            '<label>Description<textarea name="description" rows="4" style="width:100%;padding:10px;">' + escapeHTML(product.description || product.description_en || "") + '</textarea></label>' +
+            '<label>Price (EUR)<input name="price_eur" type="number" min="0.01" step="0.01" required value="' + safeNumber(product.price_eur ?? product.price) + '" style="width:100%;padding:10px;"></label>' +
+            '<label>Available stock<input name="stock" type="number" min="0" step="1" required value="' + safeNumber(product.stock) + '" style="width:100%;padding:10px;"></label>' +
+            '<label>Category<select name="category" required style="width:100%;padding:10px;">' +
+              categoryOptions.map(function(option) { return '<option value="' + escapeHTML(option) + '"' + (option === selectedCategory ? " selected" : "") + '>' + escapeHTML(option) + '</option>'; }).join("") +
+            '</select></label>' +
+            '<label>Available colors (separate with commas)<textarea name="colors" rows="2" style="width:100%;padding:10px;">' + escapeHTML(colors.join(", ")) + '</textarea></label>' +
+            '<strong>Current photos</strong><div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+              (images.length ? images.map(function(url, index) { return '<div><img src="' + escapeHTML(url) + '" alt="Product photo ' + (index + 1) + '" style="width:78px;height:78px;object-fit:cover;border-radius:8px;"><small>Photo ' + (index + 1) + '</small></div>'; }).join("") : "<small>No photos uploaded.</small>") +
+            '</div>' +
+            '<label>Add more photos (optional)<input type="file" name="new_images" accept="image/jpeg,image/png,image/webp" multiple style="width:100%;padding:8px;"></label>' +
+            '<small>Current photos and existing color-photo links will be kept. New photos are added to the gallery. Maximum 20 photos total.</small>' +
+            '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;"><button type="button" data-action="close-edit-product-modal">Cancel</button><button type="submit" style="background:#147d62;color:white;padding:11px 18px;border:0;border-radius:8px;">Save Changes</button></div>' +
+          '</form></section>';
 
-      const stockInput = prompt(
-        "Available stock:",
-        String(product.stock ?? 0)
-      );
+      document.body.appendChild(modal);
+    } catch (error) {
+      console.error("GLOBAL MARKET edit product error:", error);
+      showMessage(getErrorMessage(error), "error");
+    }
+  }
 
-      if (stockInput === null) return;
+  async function saveSellerProductEdit(form) {
+    if (!currentSeller || !currentUser) return;
 
-      const price = safeNumber(priceInput, -1);
-      const stock = safeNumber(stockInput, -1);
+    const productId = form.dataset.productId;
+    const name = String(form.elements.name.value || "").trim();
+    const description = String(form.elements.description.value || "").trim();
+    const price = safeNumber(form.elements.price_eur.value, -1);
+    const stock = safeNumber(form.elements.stock.value, -1);
+    const category = String(form.elements.category.value || "").trim();
+    const colors = [...new Set(String(form.elements.colors.value || "").split(",").map(value => value.trim()).filter(Boolean))];
+    const files = Array.from(form.elements.new_images.files || []);
+    const button = form.querySelector('button[type="submit"]');
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
-      if (!name.trim() || price <= 0 || stock < 0) {
-        showMessage(
-          "Please enter valid product details.",
-          "error"
-        );
+    if (!name || price <= 0 || stock < 0 || !category) {
+      showMessage("Please enter a valid name, price, stock and category.", "error");
+      return;
+    }
+
+    for (const file of files) {
+      if (!allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        showMessage("Photos must be JPG, PNG or WEBP and smaller than 5 MB each.", "error");
         return;
       }
+    }
 
-      const { error: updateError } = await supabase
+    setButtonLoading(button, true, "Saving changes...");
+    const uploadedPaths = [];
+
+    try {
+      const { data: product, error: fetchError } = await supabase
         .from("products")
-        .update({
-          name: name.trim(),
-          name_en: name.trim(),
-          price,
-          price_eur: price,
-          stock
-        })
+        .select("*")
         .eq("id", productId)
-        .eq("seller_id", currentSeller.id);
+        .eq("seller_id", currentSeller.id)
+        .single();
+
+      if (fetchError) throw fetchError;
+
+      const imageUrls = getProductImages(product);
+      if (imageUrls.length + files.length > 20) {
+        throw new Error("A maximum of 20 product photos is allowed.");
+      }
+
+      for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+        const path = currentUser.id + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + safeName;
+
+        const { error: uploadError } = await supabase.storage
+          .from("product-images")
+          .upload(path, file, { cacheControl: "3600", upsert: false });
+
+        if (uploadError) throw uploadError;
+        uploadedPaths.push(path);
+
+        const { data: publicUrlData } = supabase.storage
+          .from("product-images")
+          .getPublicUrl(path);
+
+        if (!publicUrlData?.publicUrl) throw new Error("Could not create a public photo URL.");
+        imageUrls.push(publicUrlData.publicUrl);
+      }
+
+      const oldColorImages = product.color_images && typeof product.color_images === "object"
+        ? product.color_images
+        : {};
+      const colorImages = {};
+
+      colors.forEach(function(color) {
+        const oldKey = Object.keys(oldColorImages).find(function(key) {
+          return key.toLowerCase() === color.toLowerCase();
+        });
+        if (oldKey && typeof oldColorImages[oldKey] === "string") {
+          colorImages[color.toLowerCase()] = oldColorImages[oldKey];
+        }
+      });
+
+      const update = {
+        name: name,
+        name_en: name,
+        description: description,
+        description_en: description,
+        price: price,
+        price_eur: price,
+        stock: stock,
+        category: category,
+        colors: colors,
+        color_images: colorImages,
+        image_url: imageUrls[0] || null,
+        image_urls: imageUrls
+      };
+
+      const { data: updatedRows, error: updateError } = await supabase
+        .from("products")
+        .update(update)
+        .eq("id", productId)
+        .eq("seller_id", currentSeller.id)
+        .select("id");
 
       if (updateError) throw updateError;
+      if (!updatedRows?.length) throw new Error("Product update was not confirmed. Check seller permissions.");
 
-      showMessage("Product updated.", "success");
-
+      showMessage("Product details, colors and photos updated.", "success");
+      document.getElementById("gm-edit-product-modal")?.remove();
       await loadSellerProducts();
       await loadPublicProducts();
 
     } catch (error) {
-      console.error(
-        "GLOBAL MARKET edit product error:",
-        error
-      );
+      console.error("GLOBAL MARKET save product edit error:", error);
+
+      if (uploadedPaths.length) {
+        const { error: cleanupError } = await supabase.storage
+          .from("product-images")
+          .remove(uploadedPaths);
+        if (cleanupError) console.error("Product photo cleanup error:", cleanupError);
+      }
 
       showMessage(getErrorMessage(error), "error");
+    } finally {
+      setButtonLoading(button, false);
     }
   }
 
@@ -7388,6 +7489,10 @@ function toggleFloatingPanel(panelName, button = null) {
           await editSellerProduct(button.dataset.productId);
           break;
 
+        case "close-edit-product-modal":
+          document.getElementById("gm-edit-product-modal")?.remove();
+          break;
+
         case "delete-seller-product":
           await deleteSellerProduct(button.dataset.productId);
           break;
@@ -7521,6 +7626,11 @@ function toggleFloatingPanel(panelName, button = null) {
         case "gm-add-product-form":
           event.preventDefault();
           await addSellerProduct(form);
+          break;
+
+        case "gm-edit-product-form":
+          event.preventDefault();
+          await saveSellerProductEdit(form);
           break;
 
         case "gm-shipping-rate-form":
