@@ -1196,7 +1196,7 @@ ${
         product,
         size: item.size || null,
         color: item.color || null,
-        image_url: item.image_url || getColorImage(product, item.color) || getProductImages(product)[0] || product.image_url || null,
+        image_url: getColorImage(product, item.color) || item.image_url || getProductImages(product)[0] || product.image_url || null,
         quantity: Math.max(1, safeNumber(item.quantity, 1)),
         price_eur: getProductPrice(product)
       };
@@ -1521,12 +1521,12 @@ function addToCart(productId) {
       ? items.map((item, index) => {
           const product = item.product || item;
 
-          const image =
-            item.image_url ||
-            getColorImage(product, item.color) ||
-            product.image_urls?.[0] ||
-            product.image_url ||
-            "";
+       const image =
+  getColorImage(product, item.color) ||
+  item.image_url ||
+  product.image_urls?.[0] ||
+  product.image_url ||
+  "";
 
           return `
             <article class="gm-cart-item">
