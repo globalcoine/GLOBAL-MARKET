@@ -4764,21 +4764,21 @@ async function sellerScreen() {
                   </select>
                   <div id="gm-clothing-size-options" class="gm-size-check-grid" hidden>
                     <p>Available clothing sizes</p>
-                    \${FASHION_SIZES.map(size => \`
+                    ${FASHION_SIZES.map(size => `
                       <label class="gm-size-check">
-                        <input type="checkbox" name="sizes" value="\${size}" form="gm-add-product-form">
-                        <span>\${size}</span>
+                        <input type="checkbox" name="sizes" value="${size}" form="gm-add-product-form">
+                        <span>${size}</span>
                       </label>
-                    \`).join("")}
+                    `).join("")}
                   </div>
                   <div id="gm-shoe-size-options" class="gm-size-check-grid" hidden>
                     <p>Available shoe sizes (EU)</p>
-                    \${SHOE_SIZES.map(size => \`
+                    ${SHOE_SIZES.map(size => `
                       <label class="gm-size-check">
-                        <input type="checkbox" name="sizes" value="\${size}" form="gm-add-product-form">
-                        <span>\${size.replace("EU ", "")}</span>
+                        <input type="checkbox" name="sizes" value="${size}" form="gm-add-product-form">
+                        <span>${size.replace("EU ", "")}</span>
                       </label>
-                    \`).join("")}
+                    `).join("")}
                   </div>
                   <small class="gm-size-helper">Customers will only see the sizes selected here.</small>
                 </section>
