@@ -5582,11 +5582,50 @@ async function detectProductColors(button) {
               (images.length ? images.map(function(url, index) { return '<div><img src="' + escapeHTML(url) + '" alt="Product photo ' + (index + 1) + '" style="width:78px;height:78px;object-fit:cover;border-radius:8px;"><small>Photo ' + (index + 1) + '</small></div>'; }).join("") : "<small>No photos uploaded.</small>") +
             '</div>' +
             '<label>Add more photos (optional)<input type="file" name="new_images" accept="image/jpeg,image/png,image/webp" multiple style="width:100%;padding:8px;"></label>' +
-            '<small>Current photos and existing color-photo links will be kept. New photos are added to the gallery. Maximum 20 photos total.</small>' +
+            '<small>Choose the photo that belongs to each color below. Existing photos are kept; new photos are added. Maximum 20 photos total.</small>' +
+            '<div id="gm-edit-color-mappings" style="display:grid;gap:8px;"></div>' +
             '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;"><button type="button" data-action="close-edit-product-modal">Cancel</button><button type="submit" style="background:#147d62;color:white;padding:11px 18px;border:0;border-radius:8px;">Save Changes</button></div>' +
           '</form></section>';
 
       document.body.appendChild(modal);
+
+      const editForm = modal.querySelector("#gm-edit-product-form");
+      const colorField = editForm.elements.colors;
+      const photoField = editForm.elements.new_images;
+      const mappingBox = modal.querySelector("#gm-edit-color-mappings");
+
+      function renderEditColorMappings() {
+        const colorNames = [...new Set(String(colorField.value || "").split(",").map(value => value.trim()).filter(Boolean))];
+        const newPhotos = Array.from(photoField.files || []);
+        const photoOptions = images.map(function(url, index) {
+          return '<option value="' + index + '">Current photo ' + (index + 1) + '</option>';
+        }).join("") + newPhotos.map(function(file, index) {
+          return '<option value="' + (images.length + index) + '">New photo: ' + escapeHTML(file.name) + '</option>';
+        }).join("");
+
+        mappingBox.innerHTML = colorNames.length
+          ? '<strong>Photo for each color</strong>' + colorNames.map(function(color) {
+              return '<label style="display:grid;gap:4px;">' + escapeHTML(color) +
+                '<select data-edit-color-map="' + escapeHTML(color) + '" style="width:100%;padding:9px;">' +
+                '<option value="">Use default product photo</option>' + photoOptions + '</select></label>';
+            }).join("")
+          : '<small>No colors entered.</small>';
+
+        colorNames.forEach(function(color) {
+          const select = Array.from(mappingBox.querySelectorAll("[data-edit-color-map]"))
+            .find(function(item) { return item.dataset.editColorMap.toLowerCase() === color.toLowerCase(); });
+          const oldKey = Object.keys(product.color_images || {}).find(function(key) {
+            return key.toLowerCase() === color.toLowerCase();
+          });
+          const oldUrl = oldKey ? product.color_images[oldKey] : "";
+          const oldIndex = images.indexOf(oldUrl);
+          if (select && oldIndex >= 0) select.value = String(oldIndex);
+        });
+      }
+
+      colorField.addEventListener("input", renderEditColorMappings);
+      photoField.addEventListener("change", renderEditColorMappings);
+      renderEditColorMappings();
     } catch (error) {
       console.error("GLOBAL MARKET edit product error:", error);
       showMessage(getErrorMessage(error), "error");
@@ -5656,17 +5695,15 @@ async function detectProductColors(button) {
         imageUrls.push(publicUrlData.publicUrl);
       }
 
-      const oldColorImages = product.color_images && typeof product.color_images === "object"
-        ? product.color_images
-        : {};
       const colorImages = {};
 
       colors.forEach(function(color) {
-        const oldKey = Object.keys(oldColorImages).find(function(key) {
-          return key.toLowerCase() === color.toLowerCase();
-        });
-        if (oldKey && typeof oldColorImages[oldKey] === "string") {
-          colorImages[color.toLowerCase()] = oldColorImages[oldKey];
+        const select = Array.from(form.querySelectorAll("[data-edit-color-map]"))
+          .find(function(item) { return item.dataset.editColorMap.toLowerCase() === color.toLowerCase(); });
+        const selectedIndex = select && select.value !== "" ? Number(select.value) : -1;
+
+        if (Number.isInteger(selectedIndex) && selectedIndex >= 0 && selectedIndex < imageUrls.length) {
+          colorImages[color.toLowerCase()] = imageUrls[selectedIndex];
         }
       });
 
