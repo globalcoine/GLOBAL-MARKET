@@ -4593,6 +4593,24 @@ async function sellerScreen() {
   class="gm-product-color-checkboxes"
 ></div>
 
+<div
+  id="gm-manual-product-colors"
+  style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;"
+>
+  ${["Black","White","Brown","Pink","Gray","Blue","Red","Green","Beige","Yellow","Orange","Purple","Navy","Cream"].map(color => `
+    <label style="display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #dce7e1;border-radius:9px;background:#fff;">
+      <input
+        type="checkbox"
+        name="colors"
+        form="gm-add-product-form"
+        value="${color}"
+        style="width:auto;"
+      >
+      <span>${color}</span>
+    </label>
+  `).join("")}
+</div>
+
                 
 
                 <label>Product Images (up to 20)</label>
