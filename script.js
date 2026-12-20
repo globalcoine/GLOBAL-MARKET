@@ -910,7 +910,6 @@ ${
             `
             : ""
         }
-        }
 
         <p class="gm-product-rating">
           ${
