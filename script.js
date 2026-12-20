@@ -5948,6 +5948,9 @@ async function detectProductColors(button) {
 
       const images = getProductImages(product);
       const colors = Array.isArray(product.colors) ? product.colors : [];
+      const savedSizes = Array.isArray(product.sizes) ? product.sizes : [];
+      const sizeType = savedSizes.some(size => /^EU\\s*\\d+/i.test(String(size))) ? "shoes" : (savedSizes.length || isFashionProduct(product)) && !isShoeProduct(product) ? "clothing" : isShoeProduct(product) ? "shoes" : "none";
+      const sizeChoices = (type, choices) => choices.map(size => '<label style="display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border:1px solid #dce5df;border-radius:7px;margin:3px;font-size:13px;"><input type="checkbox" name="sizes" value="' + escapeHTML(size) + '"' + (savedSizes.includes(size) ? " checked" : "") + '>' + escapeHTML(type === "shoes" ? size.replace("EU ", "") : size) + '</label>').join("");
       const modal = document.createElement("div");
       modal.id = "gm-edit-product-modal";
       modal.style.cssText = "position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:14px;";
@@ -5966,6 +5969,10 @@ async function detectProductColors(button) {
             '<label>Category<select name="category" required style="width:100%;padding:10px;">' +
               categoryOptions.map(function(option) { return '<option value="' + escapeHTML(option) + '"' + (option === selectedCategory ? " selected" : "") + '>' + escapeHTML(option) + '</option>'; }).join("") +
             '</select></label>' +
+             '<label>Size type<select name="size_type" style="width:100%;padding:10px;"><option value="none"' + (sizeType === "none" ? " selected" : "") + '>No size selection</option><option value="clothing"' + (sizeType === "clothing" ? " selected" : "") + '>Clothing sizes</option><option value="shoes"' + (sizeType === "shoes" ? " selected" : "") + '>Shoe sizes (EU)</option></select></label>' +
+             '<div id="gm-edit-clothing-sizes" style="display:' + (sizeType === "clothing" ? "block" : "none") + ';padding:8px;border:1px solid #e1e8e3;border-radius:8px;"><strong>Clothing sizes</strong><div>' + sizeChoices("clothing", FASHION_SIZES) + '</div></div>' +
+             '<div id="gm-edit-shoe-sizes" style="display:' + (sizeType === "shoes" ? "block" : "none") + ';padding:8px;border:1px solid #e1e8e3;border-radius:8px;"><strong>Shoe sizes (EU)</strong><div>' + sizeChoices("shoes", SHOE_SIZES) + '</div></div>' +
+             '<small>Only selected sizes will be shown to customers.</small>' +
             '<label>Available colors (separate with commas)<textarea name="colors" rows="2" style="width:100%;padding:10px;">' + escapeHTML(colors.join(", ")) + '</textarea></label>' +
             '<strong>Current photos</strong><div style="display:flex;flex-wrap:wrap;gap:8px;">' +
               (images.length ? images.map(function(url, index) { return '<div><img src="' + escapeHTML(url) + '" alt="Product photo ' + (index + 1) + '" style="width:78px;height:78px;object-fit:cover;border-radius:8px;"><small>Photo ' + (index + 1) + '</small></div>'; }).join("") : "<small>No photos uploaded.</small>") +
@@ -5982,6 +5989,14 @@ async function detectProductColors(button) {
       const colorField = editForm.elements.colors;
       const photoField = editForm.elements.new_images;
       const mappingBox = modal.querySelector("#gm-edit-color-mappings");
+
+       const sizeTypeField = editForm.elements.size_type;
+       const clothingSizeBox = modal.querySelector("#gm-edit-clothing-sizes");
+       const shoeSizeBox = modal.querySelector("#gm-edit-shoe-sizes");
+       sizeTypeField.addEventListener("change", function() {
+         clothingSizeBox.style.display = sizeTypeField.value === "clothing" ? "block" : "none";
+         shoeSizeBox.style.display = sizeTypeField.value === "shoes" ? "block" : "none";
+       });
 
       function renderEditColorMappings() {
         const colorNames = [...new Set(String(colorField.value || "").split(",").map(value => value.trim()).filter(Boolean))];
@@ -6031,6 +6046,8 @@ async function detectProductColors(button) {
     const stock = safeNumber(form.elements.stock.value, -1);
     const category = String(form.elements.category.value || "").trim();
     const colors = [...new Set(String(form.elements.colors.value || "").split(",").map(value => value.trim()).filter(Boolean))];
+     const sizeType = String(form.elements.size_type.value || "none");
+     const sizes = sizeType === "none" ? [] : [...new Set(Array.from(form.querySelectorAll('input[name="sizes"]:checked')).map(input => String(input.value).trim()).filter(Boolean))];
     const files = Array.from(form.elements.new_images.files || []);
     const button = form.querySelector('button[type="submit"]');
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
@@ -6106,6 +6123,7 @@ async function detectProductColors(button) {
         stock: stock,
         category: category,
         colors: colors,
+         sizes: sizes,
         color_images: colorImages,
         image_url: imageUrls[0] || null,
         image_urls: imageUrls
