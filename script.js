@@ -1938,7 +1938,6 @@ function addToCart(productId) {
           required
           autocomplete="postal-code">
 
-        <label>Country *</label>
         <select
           name="country"
           required
