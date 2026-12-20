@@ -110,6 +110,16 @@ let sellerSignupMode = false;
     )];
   };
 
+  const getColorImage = (product, color) => {
+    if (!color || !product?.color_images || typeof product.color_images !== "object") return "";
+    const wanted = String(color).trim().toLowerCase();
+    const match = Object.entries(product.color_images).find(([key]) =>
+      String(key).trim().toLowerCase() === wanted
+    );
+    const url = match?.[1];
+    return typeof url === "string" && /^https?:\/\//i.test(url) ? url : "";
+  };
+
   const isFashionProduct = product =>
     String(product?.category || "")
       .toLowerCase()
@@ -586,6 +596,7 @@ function header(title = "GLOBAL MARKET") {
         stock,
         category,
         colors,
+        color_images,
         image_url,
         image_urls,
         video_url,
@@ -700,7 +711,8 @@ function header(title = "GLOBAL MARKET") {
 
   function productCard(product) {
     const images = getProductImages(product);
-    const firstImage = images[0] || "";
+    const selectedColor = selectedProductColors[product.id] || "";
+    const firstImage = getColorImage(product, selectedColor) || images[0] || "";
 
     const stats = reviewStats[product.id] || {
       average: 0,
@@ -819,9 +831,12 @@ ${
                 <p><strong>Select Color:</strong></p>
 
                 ${product.colors.map(color => {
-                  const colorName = String(color).trim();
+                  const rawColor = String(color).trim();
+                  const separator = rawColor.lastIndexOf("|");
+                  const colorName = separator >= 0 ? rawColor.slice(0, separator).trim() : rawColor;
                   const colorKey = colorName.toLowerCase();
-                  const swatch = colorMap[colorKey] || colorName;
+                  const swatch = separator >= 0 ? rawColor.slice(separator + 1).trim() : (colorMap[colorKey] || colorName);
+                  const colorImage = getColorImage(product, colorName);
                   const selected =
                     selectedProductColors[product.id] === colorName;
 
@@ -843,6 +858,7 @@ ${
                       <span class="gm-color-label">
                         ${escapeHTML(colorName)}
                       </span>
+                      ${colorImage ? '<img src="' + escapeHTML(colorImage) + '" alt="' + escapeHTML(colorName) + ' color" style="width:42px;height:42px;object-fit:cover;border-radius:7px;margin-left:6px;">' : ""}
                     </button>
                   `;
                 }).join("")}
@@ -1180,6 +1196,7 @@ ${
         product,
         size: item.size || null,
         color: item.color || null,
+        image_url: item.image_url || getColorImage(product, item.color) || getProductImages(product)[0] || product.image_url || null,
         quantity: Math.max(1, safeNumber(item.quantity, 1)),
         price_eur: getProductPrice(product)
       };
@@ -1266,12 +1283,17 @@ function selectProductColor(button) {
 
   if (!matchedColor) return;
 
-  // Save selected product color
+  // Save selected product color and its matching image.
   selectedProductColors[productId] = matchedColor;
 
   const card = button.closest(".gm-product-card");
 
   if (!card) return;
+
+  const mainImage = card.querySelector(".gm-product-main-image");
+  if (mainImage && mainImage.tagName === "IMG") {
+    mainImage.src = getColorImage(product, matchedColor) || getProductImages(product)[0] || product.image_url || "";
+  }
 
   // Update selected color buttons
   card.querySelectorAll(
@@ -1359,6 +1381,8 @@ function addToCart(productId) {
     color = matchedColor;
   }
 
+  const selectedImageUrl = getColorImage(product, color) || getProductImages(product)[0] || product.image_url || null;
+
   const cart = getCart();
 
   const existingQuantity = cart
@@ -1388,11 +1412,13 @@ function addToCart(productId) {
   if (existing) {
     existing.quantity =
       safeNumber(existing.quantity, 1) + 1;
+    existing.image_url = selectedImageUrl;
   } else {
     cart.push({
       product_id: String(productId),
       size,
       color,
+      image_url: selectedImageUrl,
       quantity: 1
     });
   }
@@ -1496,9 +1522,10 @@ function addToCart(productId) {
           const product = item.product || item;
 
           const image =
+            item.image_url ||
+            getColorImage(product, item.color) ||
             product.image_urls?.[0] ||
             product.image_url ||
-            item.image_url ||
             "";
 
           return `
@@ -5019,6 +5046,10 @@ async function detectProductColors(button) {
             </small>
           </span>
         </label>
+        <div style="margin:0 0 12px 34px;padding:8px;border:1px dashed #dce7e1;border-radius:8px;">
+          <small style="display:block;margin-bottom:5px;">Photo for ${escapeHTML(name)} (optional)</small>
+          <input type="file" accept="image/jpeg,image/png,image/webp" data-color-image data-color-name="${escapeHTML(name)}" style="width:100%;font-size:12px;">
+        </div>
       `;
     }).join("");
 
@@ -5086,6 +5117,10 @@ async function detectProductColors(button) {
       form.querySelector('[name="images"]')?.files || []
     );
 
+    const colorImageInputs = Array.from(
+      form.querySelectorAll("[data-color-image]")
+    );
+
     const videoFile =
       form.querySelector('[name="video"]')?.files?.[0] || null;
 
@@ -5131,6 +5166,17 @@ async function detectProductColors(button) {
       }
     }
 
+    // Validate optional color-specific images.
+    for (const input of colorImageInputs) {
+      const file = input.files?.[0];
+      const colorName = String(input.dataset.colorName || "").trim();
+      if (!file || !colors.some(color => color.toLowerCase() === colorName.toLowerCase())) continue;
+      if (!allowedImageTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        showMessage("Color photos must be JPG, PNG or WEBP and smaller than 5 MB.", "error");
+        return;
+      }
+    }
+
     // Validate optional video
     if (videoFile) {
       const allowedVideoTypes = [
@@ -5163,6 +5209,7 @@ async function detectProductColors(button) {
 
     const uploadedImagePaths = [];
     const uploadedVideoPaths = [];
+    const colorImages = {};
 
     try {
       const imageUrls = [];
@@ -5197,6 +5244,28 @@ async function detectProductColors(button) {
         if (publicUrlData?.publicUrl) {
           imageUrls.push(publicUrlData.publicUrl);
         }
+      }
+
+      // Upload the photo assigned to each selected color.
+      for (const input of colorImageInputs) {
+        const file = input.files?.[0];
+        const colorName = String(input.dataset.colorName || "").trim();
+        if (!file || !colors.some(color => color.toLowerCase() === colorName.toLowerCase())) continue;
+
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+        const safeColor = colorName.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+        const path = `${currentUser.id}/${Date.now()}-color-${safeColor}-${safeName}`;
+        const { error: colorUploadError } = await supabase.storage
+          .from("product-images")
+          .upload(path, file, { cacheControl: "3600", upsert: false });
+        if (colorUploadError) throw colorUploadError;
+        uploadedImagePaths.push(path);
+
+        const { data: colorPublicUrlData } = supabase.storage
+          .from("product-images")
+          .getPublicUrl(path);
+        if (!colorPublicUrlData?.publicUrl) throw new Error("Could not generate color image URL.");
+        colorImages[colorName.toLowerCase()] = colorPublicUrlData.publicUrl;
       }
 
       // Upload optional product video
@@ -5247,6 +5316,7 @@ async function detectProductColors(button) {
         stock,
         category,
         colors,
+        color_images: colorImages,
         image_url: imageUrls[0] || null,
         image_urls: imageUrls,
         video_url: videoUrl,
