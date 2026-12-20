@@ -1906,11 +1906,11 @@ function addToCart(productId) {
         display:flex;
         align-items:center;
         justify-content:center;
-        background:#ffffff;
-        color:#147d62;
-        border:2px solid #147d62;
+        background:#e53935;
+        color:#ffffff;
+        border:2px solid #ffffff;
         border-radius:50px;
-        font-size:10px;
+        font-size:11px;
         font-weight:800;
         z-index:4;
         pointer-events:none;
