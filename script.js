@@ -1836,10 +1836,23 @@ function addToCart(productId) {
     button.style.userSelect = "none";
 
     const cartPositionKey = "gm_floating_cart_position";
-    const clampCartPosition = (left, top) => ({
-      left: Math.max(8, Math.min(left, window.innerWidth - button.offsetWidth - 8)),
-      top: Math.max(8, Math.min(top, window.innerHeight - button.offsetHeight - 8))
-    });
+    const clampCartPosition = (left, top) => {
+      // Use the visible page viewport (more reliable on mobile Safari).
+      const viewportWidth =
+        document.documentElement.clientWidth || window.innerWidth;
+      const viewportHeight =
+        window.visualViewport?.height ||
+        document.documentElement.clientHeight ||
+        window.innerHeight;
+      const margin = 10;
+      const maxLeft = Math.max(margin, viewportWidth - button.offsetWidth - margin);
+      const maxTop = Math.max(margin, viewportHeight - button.offsetHeight - margin);
+
+      return {
+        left: Math.max(margin, Math.min(Number(left) || margin, maxLeft)),
+        top: Math.max(margin, Math.min(Number(top) || margin, maxTop))
+      };
+    };
 
     try {
       const savedPosition = JSON.parse(
@@ -1977,6 +1990,16 @@ function addToCart(productId) {
       (total, item) => total + item.quantity,
       0
     );
+
+    // Keep the cart fully inside the visible screen on every render.
+    if (button.style.left && button.style.left !== "auto") {
+      const currentRect = button.getBoundingClientRect();
+      const safePosition = clampCartPosition(currentRect.left, currentRect.top);
+      button.style.left = safePosition.left + "px";
+      button.style.top = safePosition.top + "px";
+      button.style.right = "auto";
+      button.style.bottom = "auto";
+    }
 
     button.setAttribute("aria-label", `Shopping cart, ${count} items`);
 
