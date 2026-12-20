@@ -5049,6 +5049,7 @@ async function detectProductColors(button) {
           <input
             type="checkbox"
             name="colors"
+            form="gm-add-product-form"
             value="${escapeHTML(name)}"
             data-color-hex="${hex}"
             checked
@@ -5078,13 +5079,16 @@ async function detectProductColors(button) {
         </label>
         <div style="margin:0 0 12px 34px;padding:8px;border:1px dashed #dce7e1;border-radius:8px;">
           <small style="display:block;margin-bottom:5px;">Choose the uploaded photo for ${escapeHTML(name)} (optional)</small>
-          <select data-color-image data-color-name="${escapeHTML(name)}" style="width:100%;font-size:13px;padding:8px;">
+          <select data-color-image data-color-name="${escapeHTML(name)}" form="gm-add-product-form" style="width:100%;font-size:13px;padding:8px;">
             <option value="">Use the main product photo</option>
             ${files.map((file, imageIndex) => `<option value="${imageIndex}">Photo ${imageIndex + 1} — ${escapeHTML(file.name)}</option>`).join("")}
           </select>
         </div>
       `;
     }).join("");
+
+    // Persist the detected selection immediately, independent of later DOM changes.
+    sellerProductDraft.colors = validColors.map(color => color.name.trim());
 
     status.textContent =
       validColors.length +
@@ -5140,8 +5144,12 @@ async function detectProductColors(button) {
 
     // Read confirmed AI colors directly from the live form controls.
     // Keep the draft as a fallback in case the dashboard re-renders the form.
+    const colorContainer = document.getElementById(
+      "gm-product-color-checkboxes"
+    );
+
     const checkedColorInputs = Array.from(
-      form.querySelectorAll('input[name="colors"]:checked')
+      (colorContainer || form).querySelectorAll('input[name="colors"]:checked')
     );
 
     const submittedColors = checkedColorInputs
@@ -5166,7 +5174,7 @@ async function detectProductColors(button) {
     );
 
     const colorImageInputs = Array.from(
-      form.querySelectorAll("[data-color-image]")
+      (colorContainer || form).querySelectorAll("[data-color-image]")
     );
 
     const videoFile =
