@@ -451,6 +451,43 @@ let sellerSignupMode = false;
         font-size: 13px !important;
       }
 
+      .gm-details-quantity {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 14px 0;
+        padding: 12px;
+        border: 1px solid #e0eae4;
+        border-radius: 12px;
+        background: #f7faf8;
+      }
+
+      .gm-details-quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .gm-details-quantity-controls button {
+        width: 40px;
+        height: 40px;
+        border: 1px solid #cbdcd2;
+        border-radius: 10px;
+        background: #fff;
+        color: #147d62;
+        font-size: 24px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .gm-details-quantity-controls span {
+        min-width: 24px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 700;
+      }
+
       .gm-product-details-dialog .gm-product-card h3 {
         font-size: 20px !important;
       }
@@ -1185,10 +1222,26 @@ ${
     modal.className = "gm-product-details-backdrop";
     modal.dataset.action = "close-product-details";
 
-    const cardHTML = productCard(product).replace(
+    let cardHTML = productCard(product).replace(
       'data-action="open-product-details"',
       ""
     );
+
+    cardHTML = cardHTML.replace(
+      '<div class="gm-row">\n          <button',
+      `<div class="gm-details-quantity">
+        <strong>Quantity</strong>
+        <div class="gm-details-quantity-controls">
+          <button type="button" data-action="details-quantity-down" aria-label="Decrease quantity">−</button>
+          <span id="gm-details-quantity-value">1</span>
+          <button type="button" data-action="details-quantity-up" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+      <div class="gm-row">
+          <button`
+    );
+
+    modal.dataset.quantity = "1";
 
     modal.innerHTML = `
       <div class="gm-product-details-dialog"
@@ -1617,7 +1670,7 @@ function selectProductColor(button) {
 // ADD TO CART
 // -----------------------------------------------------
 
-function addToCart(productId) {
+function addToCart(productId, requestedQuantity = 1) {
   const product = publicProducts.find(
     item => String(item.id) === String(productId)
   );
@@ -1628,6 +1681,7 @@ function addToCart(productId) {
   }
 
   const stock = safeNumber(product.stock);
+  requestedQuantity = Math.max(1, Math.floor(safeNumber(requestedQuantity, 1)));
 
   if (stock <= 0) {
     showMessage("This product is out of stock.", "error");
@@ -1699,7 +1753,7 @@ function addToCart(productId) {
       0
     );
 
-  if (existingQuantity >= stock) {
+  if (existingQuantity + requestedQuantity > stock) {
     showMessage(
       "You cannot add more than the available stock.",
       "error"
@@ -1715,7 +1769,7 @@ function addToCart(productId) {
 
   if (existing) {
     existing.quantity =
-      safeNumber(existing.quantity, 1) + 1;
+      safeNumber(existing.quantity, 1) + requestedQuantity;
     existing.image_url = selectedImageUrl;
   } else {
     cart.push({
@@ -1723,7 +1777,7 @@ function addToCart(productId) {
       size,
       color,
       image_url: selectedImageUrl,
-      quantity: 1
+      quantity: requestedQuantity
     });
   }
 
@@ -8050,9 +8104,35 @@ function toggleFloatingPanel(panelName, button = null) {
           cancelCheckout();
           break;
 
-        case "add-cart":
-          addToCart(button.dataset.productId);
+        case "add-cart": {
+          const detailsModal = button.closest("#gm-product-details-modal");
+          const quantity = detailsModal
+            ? safeNumber(detailsModal.dataset.quantity, 1)
+            : 1;
+          addToCart(button.dataset.productId, quantity);
           break;
+        }
+
+        case "details-quantity-up":
+        case "details-quantity-down": {
+          const detailsModal = button.closest("#gm-product-details-modal");
+          if (!detailsModal) break;
+
+          const productId = detailsModal.querySelector("[data-product-id]")?.dataset.productId;
+          const product = publicProducts.find(item => String(item.id) === String(productId));
+          if (!product) break;
+
+          const stock = Math.max(1, safeNumber(product.stock, 1));
+          const current = Math.max(1, safeNumber(detailsModal.dataset.quantity, 1));
+          const next = action === "details-quantity-up"
+            ? Math.min(stock, current + 1)
+            : Math.max(1, current - 1);
+
+          detailsModal.dataset.quantity = String(next);
+          const value = detailsModal.querySelector("#gm-details-quantity-value");
+          if (value) value.textContent = String(next);
+          break;
+        }
 
         case "remove-cart-item":
           removeFromCart(button.dataset.cartIndex);
