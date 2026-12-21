@@ -7247,10 +7247,15 @@ function closeFloatingPanels() {
     button.classList.remove("active");
   });
 
-  // Remove Add Product backdrop
+  // Remove the mobile overlay backdrop and restore page scrolling.
   document.querySelector(
     ".gm-product-modal-backdrop"
   )?.remove();
+
+  if (document.body.__gmPreviousOverflow !== undefined) {
+    document.body.style.overflow = document.body.__gmPreviousOverflow;
+    delete document.body.__gmPreviousOverflow;
+  }
 
   gmActiveFloatingPanel = null;
 }
@@ -7278,17 +7283,21 @@ function toggleFloatingPanel(panelName, button = null) {
     return;
   }
 
-  // On phones, move the active panel to body so it overlays the page
-  // instead of appearing far below the dashboard content.
-  if (window.matchMedia("(max-width: 700px)").matches) {
+  // On phones, every dashboard section opens as a true modal overlay.
+  const isMobileOverlay =
+    window.matchMedia("(max-width: 700px)").matches;
+
+  if (isMobileOverlay) {
     panel.__gmOriginalParent = panel.parentNode;
     panel.__gmOriginalNextSibling = panel.nextSibling;
     panel.__gmOriginalStyleAttribute = panel.getAttribute("style");
     panel.classList.add("gm-mobile-portal");
 
-    // Apply overlay positioning directly so every dashboard panel,
-    // not only Add Product, opens above the page on mobile.
+    // Put the panel directly under body to avoid dashboard layout positioning.
+    document.body.appendChild(panel);
+
     Object.assign(panel.style, {
+      display: "block",
       position: "fixed",
       top: "calc(env(safe-area-inset-top, 0px) + 10px)",
       left: "50%",
@@ -7306,22 +7315,14 @@ function toggleFloatingPanel(panelName, button = null) {
       boxSizing: "border-box"
     });
 
-    document.body.appendChild(panel);
-  }
-
-  // Create backdrop only for Add Product
-  if (panelName === "seller-add-product") {
+    // Match Add Product behavior: dim the page behind every open section.
     const backdrop = document.createElement("div");
-
-    backdrop.className =
-      "gm-product-modal-backdrop";
-
-    backdrop.addEventListener(
-      "click",
-      closeFloatingPanels
-    );
-
+    backdrop.className = "gm-product-modal-backdrop";
+    backdrop.addEventListener("click", closeFloatingPanels);
     document.body.appendChild(backdrop);
+
+    document.body.__gmPreviousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
   }
 
   panel.style.display = "block";
