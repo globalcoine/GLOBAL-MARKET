@@ -953,10 +953,10 @@ let sellerSignupMode = false;
 
       @media (max-width: 600px) {
         #gm-product-details-modal .gm-product-details-dialog {
-          width: calc(100vw - 24px) !important;
-          max-width: calc(100vw - 24px) !important;
-          max-height: calc(100dvh - 80px) !important;
-          margin: 40px 12px !important;
+          width: calc(100vw - 100px) !important;
+          max-width: calc(100vw - 100px) !important;
+          max-height: calc(100dvh - 156px) !important;
+          margin: 78px 50px !important;
           padding: 8px !important;
         }
         #gm-product-details-modal .gm-product-details-header {
