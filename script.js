@@ -1008,6 +1008,89 @@ let sellerSignupMode = false;
 
     `;
 
+
+      /* Final override: keep product image lightbox inside the visible viewport. */
+      #gm-product-lightbox {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        box-sizing: border-box !important;
+        display: none;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 72px 56px 64px !important;
+        overflow: hidden !important;
+        z-index: 100001 !important;
+        background: rgba(0,0,0,.96) !important;
+      }
+      #gm-product-lightbox.open {
+        display: flex !important;
+      }
+      #gm-product-lightbox img#gm-lightbox-image {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: calc(100vw - 112px) !important;
+        max-height: calc(100dvh - 136px) !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+        transform: none !important;
+        margin: 0 auto !important;
+        flex: 0 1 auto !important;
+      }
+      #gm-product-lightbox button {
+        position: fixed !important;
+        z-index: 100020 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box !important;
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 10px !important;
+        background: rgba(255,255,255,.22) !important;
+        color: #fff !important;
+        font-size: 28px !important;
+        line-height: 1 !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+      }
+      #gm-product-lightbox .gm-lightbox-close {
+        top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+        right: 10px !important;
+      }
+      #gm-product-lightbox .gm-lightbox-prev {
+        left: 8px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+      }
+      #gm-product-lightbox .gm-lightbox-next {
+        right: 8px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+      }
+      @media (max-width: 600px) {
+        #gm-product-lightbox {
+          padding: calc(env(safe-area-inset-top, 0px) + 62px) 48px 58px !important;
+        }
+        #gm-product-lightbox img#gm-lightbox-image {
+          max-width: calc(100vw - 96px) !important;
+          max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 130px) !important;
+        }
+        #gm-product-lightbox .gm-lightbox-close {
+          top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+          right: 8px !important;
+        }
+      }
+
     document.head.appendChild(style);
   }
 
