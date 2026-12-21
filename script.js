@@ -524,7 +524,8 @@ let sellerSignupMode = false;
           width: 100% !important;
           height: min(62vh, 480px) !important;
           max-height: 480px !important;
-          object-fit: contain !important;
+          object-fit: cover !important;
+          object-position: center !important;
           margin: 0 auto 8px !important;
         }
         .gm-lightbox {
