@@ -924,6 +924,38 @@ let sellerSignupMode = false;
         .gm-floating-window {
           padding: 12px;
         }
+
+        /* Keep dashboard panels inside the visible mobile viewport. */
+        .gm-floating-window:not([data-floating-panel="seller-add-product"]) {
+          position: fixed !important;
+          top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+          left: 50% !important;
+          right: auto !important;
+          bottom: auto !important;
+          transform: translateX(-50%) !important;
+          width: calc(100vw - 24px) !important;
+          max-width: 720px !important;
+          max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 20px) !important;
+          overflow-y: auto !important;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          margin: 0 !important;
+          z-index: 99991 !important;
+          box-sizing: border-box !important;
+        }
+
+        /* Place the Add Product form near the top instead of below the page. */
+        [data-floating-panel="seller-add-product"] {
+          top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+          left: 50% !important;
+          right: auto !important;
+          bottom: auto !important;
+          transform: translateX(-50%) !important;
+          width: calc(100vw - 24px) !important;
+          max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 20px) !important;
+          overflow-y: auto !important;
+          -webkit-overflow-scrolling: touch;
+        }
       }
 
       /* Final mobile-safe product details image sizing */
