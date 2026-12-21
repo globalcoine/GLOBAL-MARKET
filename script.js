@@ -1388,14 +1388,14 @@ ${
     const detailImage = modal.querySelector("img.gm-product-main-image");
     if (detailImage) {
       detailImage.style.setProperty("display", "block", "important");
-      detailImage.style.setProperty("width", "100%", "important");
-      detailImage.style.setProperty("min-width", "100%", "important");
-      detailImage.style.setProperty("max-width", "100%", "important");
+      detailImage.style.setProperty("width", "120%", "important");
+      detailImage.style.setProperty("min-width", "120%", "important");
+      detailImage.style.setProperty("max-width", "none", "important");
       detailImage.style.setProperty("height", "min(58vh, 460px)", "important");
       detailImage.style.setProperty("max-height", "460px", "important");
       detailImage.style.setProperty("object-fit", "cover", "important");
       detailImage.style.setProperty("object-position", "center center", "important");
-      detailImage.style.setProperty("margin", "0 0 8px", "important");
+      detailImage.style.setProperty("margin", "0 0 8px -10%", "important");
     }
 
     const addButton = modal.querySelector('[data-action="add-cart"]');
