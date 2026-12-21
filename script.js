@@ -1233,7 +1233,7 @@ ${
         <strong>Quantity</strong>
         <div class="gm-details-quantity-controls">
           <button type="button" data-action="details-quantity-down" aria-label="Decrease quantity">−</button>
-          <span id="gm-details-quantity-value">1</span>
+          <span id="gm-details-quantity-value">${initialQuantity}</span>
           <button type="button" data-action="details-quantity-up" aria-label="Increase quantity">+</button>
         </div>
       </div>
@@ -1241,7 +1241,8 @@ ${
           <button`
     );
 
-    modal.dataset.quantity = "1";
+    const initialQuantity = Math.max(0, Math.min(1, safeNumber(product.stock, 0)));
+    modal.dataset.quantity = String(initialQuantity);
 
     modal.innerHTML = `
       <div class="gm-product-details-dialog"
@@ -1267,6 +1268,8 @@ ${
     });
 
     document.body.appendChild(modal);
+    const addButton = modal.querySelector('[data-action="add-cart"]');
+    if (addButton) addButton.disabled = initialQuantity === 0;
     modal.dataset.previousOverflow = document.body.style.overflow || "";
     document.body.style.overflow = "hidden";
   }
@@ -8107,8 +8110,12 @@ function toggleFloatingPanel(panelName, button = null) {
         case "add-cart": {
           const detailsModal = button.closest("#gm-product-details-modal");
           const quantity = detailsModal
-            ? safeNumber(detailsModal.dataset.quantity, 1)
+            ? safeNumber(detailsModal.dataset.quantity, 0)
             : 1;
+          if (quantity <= 0) {
+            showMessage("Select a quantity greater than zero.", "error");
+            break;
+          }
           addToCart(button.dataset.productId, quantity);
           break;
         }
@@ -8122,15 +8129,17 @@ function toggleFloatingPanel(panelName, button = null) {
           const product = publicProducts.find(item => String(item.id) === String(productId));
           if (!product) break;
 
-          const stock = Math.max(1, safeNumber(product.stock, 1));
-          const current = Math.max(1, safeNumber(detailsModal.dataset.quantity, 1));
+          const stock = Math.max(0, safeNumber(product.stock, 0));
+          const current = Math.max(0, safeNumber(detailsModal.dataset.quantity, 0));
           const next = action === "details-quantity-up"
             ? Math.min(stock, current + 1)
-            : Math.max(1, current - 1);
+            : Math.max(0, current - 1);
 
           detailsModal.dataset.quantity = String(next);
           const value = detailsModal.querySelector("#gm-details-quantity-value");
           if (value) value.textContent = String(next);
+          const addButton = detailsModal.querySelector('[data-action="add-cart"]');
+          if (addButton) addButton.disabled = next === 0;
           break;
         }
 
