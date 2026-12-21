@@ -1627,26 +1627,16 @@ body:has(#gm-login-form) .gm-public-home {
    ========================================= */
 
 /*
-  Important:
-  Keep the public Marketplace visible after login.
-  Hide only the homepage Hero and Coming Soon sections.
+  Account view:
+  When a user is signed in (or viewing an account screen),
+  show the account dashboard only. Hide the public storefront
+  sections and footer so they do not continue below the dashboard.
 */
 
-body.gm-account-active .gm-public-home > .hero,
-body.gm-account-active .gm-public-home > #coming {
+body.gm-account-active .gm-public-home,
+body.gm-account-active > footer {
   display: none !important;
 }
-
-/* Hide seller promotion heading while account is active */
-
-body.gm-account-active .gm-public-home > #sell > .section-heading {
-  display: none !important;
-}
-
-/*
-  Do not hide .gm-public-home itself here.
-  Do not hide #browse or #marketplace here.
-*/
 
 /* =========================================
    RESPONSIVE DESIGN
