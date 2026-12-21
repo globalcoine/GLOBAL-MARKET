@@ -1006,7 +1006,6 @@ let sellerSignupMode = false;
         }
       }
 
-    `;
 
 
       /* Final override: keep product image lightbox inside the visible viewport. */
@@ -1090,6 +1089,8 @@ let sellerSignupMode = false;
           right: 8px !important;
         }
       }
+
+    `;
 
     document.head.appendChild(style);
   }
