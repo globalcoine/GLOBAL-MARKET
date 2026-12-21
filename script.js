@@ -1383,6 +1383,21 @@ ${
     });
 
     document.body.appendChild(modal);
+
+    // Apply image sizing directly to the modal image so external card styles cannot shrink it.
+    const detailImage = modal.querySelector("img.gm-product-main-image");
+    if (detailImage) {
+      detailImage.style.setProperty("display", "block", "important");
+      detailImage.style.setProperty("width", "100%", "important");
+      detailImage.style.setProperty("min-width", "100%", "important");
+      detailImage.style.setProperty("max-width", "100%", "important");
+      detailImage.style.setProperty("height", "min(58vh, 460px)", "important");
+      detailImage.style.setProperty("max-height", "460px", "important");
+      detailImage.style.setProperty("object-fit", "cover", "important");
+      detailImage.style.setProperty("object-position", "center center", "important");
+      detailImage.style.setProperty("margin", "0 0 8px", "important");
+    }
+
     const addButton = modal.querySelector('[data-action="add-cart"]');
     if (addButton) addButton.disabled = initialQuantity === 0;
     modal.dataset.previousOverflow = document.body.style.overflow || "";
