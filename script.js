@@ -957,7 +957,8 @@ let sellerSignupMode = false;
           width: calc(100vw - 176px) !important;
           max-width: calc(100vw - 176px) !important;
           max-height: calc(100dvh - 232px) !important;
-          margin: 116px 88px !important;
+          margin: 0 auto !important;
+          flex-shrink: 0 !important;
           padding: 8px !important;
         }
         #gm-product-details-modal .gm-product-details-header {
