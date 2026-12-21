@@ -5040,35 +5040,20 @@ async function sellerScreen() {
 
     <section class="gm-panel gm-seller-dashboard">
 
-      <!-- STORE BANNER -->
-      <div class="gm-store-banner-section">
-
-        <h3>Store Banner</h3>
-
-        <p>
-          Upload a banner image to make your store stand out.
-          JPG, PNG or WEBP. Maximum size: 5 MB.
-        </p>
-
-        <img
-          id="gm-store-banner-preview"
-          src="${escapeHTML(currentSeller?.store_banner_url || "")}"
-          alt="Store banner"
-          style="
-            display: ${currentSeller?.store_banner_url ? "block" : "none"};
-            width: 100%;
-            max-height: 260px;
-            object-fit: cover;
-            border-radius: 12px;
-            margin: 12px 0;
-          "
-        >
-
+      <!-- STORE BANNER UPLOAD CONTROL -->
+      <div class="gm-store-banner-section" style="
+        display:flex;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:10px;
+        margin-bottom:16px;
+      ">
         <label
           for="gm-store-banner-file"
           class="gm-button"
+          style="padding:8px 14px; font-size:13px; margin:0;"
         >
-          Upload / Change Banner
+          ${currentSeller?.store_banner_url ? 'Change Store Banner' : 'Upload Store Banner'}
         </label>
 
         <input
@@ -5082,11 +5067,16 @@ async function sellerScreen() {
           type="button"
           id="gm-remove-store-banner"
           class="gm-button"
-          style="background:#b42318; margin-left:8px;"
+          style="
+            background:#b42318;
+            padding:8px 12px;
+            font-size:13px;
+            margin:0;
+            ${currentSeller?.store_banner_url ? '' : 'display:none;'}
+          "
         >
-          Remove Banner
+          Remove
         </button>
-
       </div>
 
       <!-- STORE NAME -->
