@@ -509,16 +509,16 @@ let sellerSignupMode = false;
       @media (max-width: 600px) {
         .gm-product-details-backdrop {
           inset: 0;
-          padding: 0;
+          padding: 16px !important;
           align-items: center;
           justify-content: center;
         }
         .gm-product-details-dialog {
           box-sizing: border-box !important;
-          width: calc(100vw - 24px) !important;
-          max-width: calc(100vw - 24px) !important;
+          width: calc(100vw - 48px) !important;
+          max-width: calc(100vw - 48px) !important;
           max-height: calc(100dvh - 100px) !important;
-          margin: 50px 12px !important;
+          margin: 0 auto !important;
           padding: 10px;
           border-radius: 16px;
           border-radius: 12px;
@@ -952,15 +952,6 @@ let sellerSignupMode = false;
       }
 
       @media (max-width: 600px) {
-        #gm-product-details-modal .gm-product-details-dialog {
-          box-sizing: border-box !important;
-          width: calc(100vw - 176px) !important;
-          max-width: calc(100vw - 176px) !important;
-          max-height: calc(100dvh - 232px) !important;
-          margin: 0 auto !important;
-          flex-shrink: 0 !important;
-          padding: 8px !important;
-        }
         #gm-product-details-modal .gm-product-details-header {
           margin: -8px -8px 8px !important;
           padding: 8px 10px !important;
@@ -1407,18 +1398,6 @@ ${
     });
 
     document.body.appendChild(modal);
-
-    // Apply the dialog dimensions inline to prevent competing CSS rules
-    // from overriding the mobile modal size.
-    const detailsDialog = modal.querySelector(".gm-product-details-dialog");
-    if (detailsDialog && window.matchMedia("(max-width: 600px)").matches) {
-      detailsDialog.style.setProperty("box-sizing", "border-box", "important");
-      detailsDialog.style.setProperty("width", "calc(100vw - 176px)", "important");
-      detailsDialog.style.setProperty("max-width", "calc(100vw - 176px)", "important");
-      detailsDialog.style.setProperty("max-height", "calc(100dvh - 232px)", "important");
-      detailsDialog.style.setProperty("margin", "0 auto", "important");
-      detailsDialog.style.setProperty("flex", "0 0 auto", "important");
-    }
 
     // Apply image sizing directly to the modal image so external card styles cannot shrink it.
     const detailImage = modal.querySelector("img.gm-product-main-image");
