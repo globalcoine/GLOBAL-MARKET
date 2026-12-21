@@ -520,8 +520,8 @@ let sellerSignupMode = false;
           padding: 3px !important;
         }
         .gm-product-details-dialog .gm-product-main-image {
-          height: min(19vh, 145px) !important;
-          max-height: 145px !important;
+          height: min(30vh, 220px) !important;
+          max-height: 220px !important;
         }
         .gm-product-details-dialog .gm-product-gallery {
           gap: 5px !important;
