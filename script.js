@@ -7220,7 +7220,14 @@ function closeFloatingPanels() {
     panel.classList.remove("open", "gm-mobile-portal");
     panel.style.display = "none";
 
-    // Return mobile-portaled panels to their original dashboard location.
+    // Restore the panel's original inline styles and dashboard position.
+    if (panel.__gmOriginalStyleAttribute === null) {
+      panel.removeAttribute("style");
+    } else if (panel.__gmOriginalStyleAttribute !== undefined) {
+      panel.setAttribute("style", panel.__gmOriginalStyleAttribute);
+    }
+    delete panel.__gmOriginalStyleAttribute;
+
     if (panel.__gmOriginalParent) {
       const parent = panel.__gmOriginalParent;
       const next = panel.__gmOriginalNextSibling;
@@ -7276,7 +7283,29 @@ function toggleFloatingPanel(panelName, button = null) {
   if (window.matchMedia("(max-width: 700px)").matches) {
     panel.__gmOriginalParent = panel.parentNode;
     panel.__gmOriginalNextSibling = panel.nextSibling;
+    panel.__gmOriginalStyleAttribute = panel.getAttribute("style");
     panel.classList.add("gm-mobile-portal");
+
+    // Apply overlay positioning directly so every dashboard panel,
+    // not only Add Product, opens above the page on mobile.
+    Object.assign(panel.style, {
+      position: "fixed",
+      top: "calc(env(safe-area-inset-top, 0px) + 10px)",
+      left: "50%",
+      right: "auto",
+      bottom: "auto",
+      transform: "translateX(-50%)",
+      width: "calc(100vw - 24px)",
+      maxWidth: "720px",
+      maxHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - 20px)",
+      overflowY: "auto",
+      overscrollBehavior: "contain",
+      WebkitOverflowScrolling: "touch",
+      margin: "0",
+      zIndex: "1000001",
+      boxSizing: "border-box"
+    });
+
     document.body.appendChild(panel);
   }
 
