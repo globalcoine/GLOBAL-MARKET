@@ -541,17 +541,7 @@ let sellerSignupMode = false;
           background: #f7f9f7 !important;
           border-radius: 10px;
         }
-        .gm-lightbox {
-          padding: 0 !important;
-          inset: 0 !important;
-        }
-        .gm-lightbox img {
-          width: 100vw !important;
-          height: 100dvh !important;
-          max-width: 100vw !important;
-          max-height: 100dvh !important;
-          object-fit: contain !important;
-        }
+        /* Lightbox sizing is controlled in the final lightbox rules below. */
         .gm-product-details-dialog .gm-product-gallery {
           gap: 5px !important;
           margin: 4px 0 !important;
@@ -884,14 +874,14 @@ let sellerSignupMode = false;
 
       .gm-lightbox img {
         display: block;
-        width: 100vw !important;
-        height: 100dvh !important;
-        max-width: 100vw !important;
-        max-height: 100dvh !important;
-        object-fit: cover !important;
-        object-position: center center !important;
-        transform: scale(1.12);
-        margin: 0;
+        width: auto;
+        height: auto;
+        max-width: 90vw;
+        max-height: 85dvh;
+        object-fit: contain;
+        object-position: center center;
+        transform: none;
+        margin: auto;
       }
 
       .gm-lightbox button {
@@ -957,43 +947,52 @@ let sellerSignupMode = false;
           padding: 8px 10px !important;
         }
 
-        /* Compact mobile lightbox and keep all controls above the image. */
+        /* One authoritative mobile lightbox layout. */
         #gm-product-lightbox {
           position: fixed !important;
           inset: 0 !important;
           display: none;
           align-items: center !important;
           justify-content: center !important;
-          padding: 58px 54px 58px !important;
+          padding: 64px 52px 56px !important;
           box-sizing: border-box !important;
           overflow: hidden !important;
+          z-index: 100001 !important;
         }
         #gm-product-lightbox.open {
           display: flex !important;
         }
         #gm-product-lightbox img#gm-lightbox-image {
           display: block !important;
-          width: 48vw !important;
-          height: 34dvh !important;
-          max-width: 48vw !important;
-          max-height: 34dvh !important;
+          width: auto !important;
+          height: auto !important;
+          max-width: 52vw !important;
+          max-height: 42dvh !important;
           object-fit: contain !important;
           object-position: center center !important;
           transform: none !important;
           margin: auto !important;
+          flex: 0 1 auto !important;
         }
         #gm-product-lightbox button {
           position: fixed !important;
+          display: flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          width: 44px !important;
+          height: 44px !important;
+          min-width: 44px !important;
+          min-height: 44px !important;
+          margin: 0 !important;
+          padding: 0 !important;
           z-index: 100020 !important;
-          min-width: 42px !important;
-          min-height: 42px !important;
-          padding: 8px !important;
           visibility: visible !important;
           opacity: 1 !important;
+          line-height: 1 !important;
         }
         #gm-product-lightbox .gm-lightbox-close {
-          top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
-          right: 8px !important;
+          top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+          right: 10px !important;
         }
         #gm-product-lightbox .gm-lightbox-prev {
           left: 6px !important;
