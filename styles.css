@@ -3337,3 +3337,98 @@ body:has(#gm-seller-registration-form) .gm-public-home {
     gap: 8px !important;
   }
 }
+
+/* MOBILE — EXTRA COMPACT HOMEPAGE, PRODUCTS FIRST */
+@media (max-width: 700px) {
+  /* Keep the introduction to one short headline and the two actions. */
+  .gm-public-home > .hero {
+    padding: 9px 13px 8px !important;
+  }
+  .gm-public-home .hero .eyebrow,
+  .gm-public-home .hero .intro,
+  .gm-public-home .hero .trust {
+    display: none !important;
+  }
+  .gm-public-home .hero h1 {
+    margin: 0 0 7px !important;
+    font-size: clamp(21px, 5.8vw, 25px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -.7px !important;
+  }
+  .gm-public-home .hero .actions {
+    margin: 0 !important;
+    gap: 12px !important;
+  }
+  .gm-public-home .hero .primary {
+    min-height: 30px !important;
+    padding: 6px 9px !important;
+    font-size: 10px !important;
+  }
+  .gm-public-home .hero .secondary {
+    padding: 5px 2px !important;
+    font-size: 10px !important;
+  }
+
+  /* Category row: small heading and compact tiles. */
+  .gm-public-home > #browse.section {
+    padding: 7px 10px 8px !important;
+  }
+  .gm-public-home #browse .section-heading {
+    margin: 0 0 6px !important;
+  }
+  .gm-public-home #browse .section-heading .eyebrow,
+  .gm-public-home #browse .section-heading p,
+  .gm-public-home #browse .section-heading > .muted {
+    display: none !important;
+  }
+  .gm-public-home #browse .section-heading h2 {
+    margin: 0 !important;
+    font-size: 15px !important;
+    line-height: 1.2 !important;
+  }
+  .gm-public-home #browse .categories {
+    gap: 5px !important;
+  }
+  .gm-public-home #browse .category {
+    min-height: 48px !important;
+    padding: 4px 2px !important;
+    gap: 3px !important;
+    border-radius: 7px !important;
+  }
+  .gm-public-home #browse .category span {
+    width: 20px !important;
+    height: 20px !important;
+    font-size: 12px !important;
+    border-radius: 5px !important;
+  }
+  .gm-public-home #browse .category b {
+    font-size: 8px !important;
+    line-height: 1.1 !important;
+  }
+
+  /* Remove nonessential heading copy and bring the search/products upward. */
+  .gm-public-home > #marketplace.section {
+    padding: 8px 10px 18px !important;
+  }
+  .gm-public-home #marketplace .section-heading {
+    margin: 0 0 6px !important;
+  }
+  .gm-public-home #marketplace .section-heading .eyebrow,
+  .gm-public-home #marketplace .section-heading p {
+    display: none !important;
+  }
+  .gm-public-home #marketplace .section-heading h2 {
+    margin: 0 !important;
+    font-size: 17px !important;
+    line-height: 1.2 !important;
+  }
+  .gm-public-home #marketplace #gm-search {
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+  }
+  .gm-public-home #gm-public-products {
+    margin-top: 7px !important;
+    gap: 7px !important;
+  }
+}
