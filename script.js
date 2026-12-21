@@ -508,12 +508,13 @@ let sellerSignupMode = false;
 
       @media (max-width: 600px) {
         .gm-product-details-backdrop {
-          padding: 4px;
+          inset: -5px;
+          padding: 0;
           align-items: center;
         }
         .gm-product-details-dialog {
           width: 100%;
-          max-height: calc(100dvh - 8px);
+          max-height: calc(100dvh + 10px);
           padding: 7px;
           border-radius: 12px;
         }
