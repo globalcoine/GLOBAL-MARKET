@@ -3343,6 +3343,26 @@ function addToCart(productId, requestedQuantity = 1) {
       "gm-account-active",
       active
     );
+
+    // Keep the public storefront completely separate from account screens.
+    const publicHome = document.querySelector(".gm-public-home");
+    const publicFooter = document.querySelector("body > footer");
+
+    if (publicHome) {
+      if (active) {
+        publicHome.style.setProperty("display", "none", "important");
+      } else {
+        publicHome.style.removeProperty("display");
+      }
+    }
+
+    if (publicFooter) {
+      if (active) {
+        publicFooter.style.setProperty("display", "none", "important");
+      } else {
+        publicFooter.style.removeProperty("display");
+      }
+    }
   }
 
   // -----------------------------------------------------
