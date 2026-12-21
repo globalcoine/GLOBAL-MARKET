@@ -517,9 +517,9 @@ let sellerSignupMode = false;
           box-sizing: border-box !important;
           width: calc(100vw - 42mm) !important;
           max-width: calc(100vw - 42mm) !important;
-          max-height: calc(100dvh - 42mm) !important;
-          margin: 21mm !important;
-          padding: 7px;
+          max-height: calc(100dvh - 32px) !important;
+          margin: 16px 21mm !important;
+          padding: 10px;
           border-radius: 12px;
         }
         .gm-product-details-header {
