@@ -503,18 +503,88 @@ let sellerSignupMode = false;
 
       @media (max-width: 600px) {
         .gm-product-details-backdrop {
-          padding: 8px;
+          padding: 4px;
           align-items: center;
         }
         .gm-product-details-dialog {
           width: 100%;
-          max-height: calc(100dvh - 16px);
-          padding: 12px;
-          border-radius: 15px;
+          max-height: calc(100dvh - 8px);
+          padding: 7px;
+          border-radius: 12px;
+        }
+        .gm-product-details-header {
+          padding: 5px 0;
+          margin-bottom: 4px;
+        }
+        .gm-product-details-dialog .gm-product-card {
+          padding: 3px !important;
         }
         .gm-product-details-dialog .gm-product-main-image {
-          height: min(38vh, 300px) !important;
-          max-height: 300px !important;
+          height: min(19vh, 145px) !important;
+          max-height: 145px !important;
+        }
+        .gm-product-details-dialog .gm-product-gallery {
+          gap: 5px !important;
+          margin: 4px 0 !important;
+        }
+        .gm-product-details-dialog .gm-product-gallery img {
+          width: 38px !important;
+          height: 38px !important;
+        }
+        .gm-product-details-dialog .gm-color-option {
+          width: 40px !important;
+          height: 40px !important;
+          min-width: 40px !important;
+        }
+        .gm-product-details-dialog .gm-color-options,
+        .gm-product-details-dialog .gm-size-options {
+          gap: 5px !important;
+          margin: 5px 0 !important;
+        }
+        .gm-product-details-dialog .gm-color-options p,
+        .gm-product-details-dialog .gm-size-options p {
+          margin: 3px 0 !important;
+          font-size: 12px !important;
+        }
+        .gm-product-details-dialog .gm-size-options button {
+          min-width: 34px !important;
+          min-height: 32px !important;
+          padding: 5px 8px !important;
+          font-size: 12px !important;
+        }
+        .gm-details-quantity {
+          margin: 5px 0 !important;
+          padding: 5px 8px !important;
+        }
+        .gm-details-quantity-controls {
+          gap: 9px !important;
+        }
+        .gm-details-quantity-controls button {
+          width: 32px !important;
+          height: 32px !important;
+          font-size: 20px !important;
+        }
+        .gm-product-details-dialog .gm-product-card h3 {
+          margin: 3px 0 !important;
+          font-size: 16px !important;
+        }
+        .gm-product-details-dialog .gm-product-card > p {
+          margin: 3px 0 !important;
+          font-size: 12px !important;
+        }
+        .gm-product-details-dialog .gm-product-card > .gm-row {
+          position: sticky;
+          bottom: -7px;
+          z-index: 3;
+          gap: 6px !important;
+          padding: 6px 0 2px;
+          margin-top: 5px !important;
+          background: #fff;
+        }
+        .gm-product-details-dialog .gm-product-card > .gm-row button {
+          min-height: 38px !important;
+          padding: 7px !important;
+          font-size: 12px !important;
         }
       }
 
