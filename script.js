@@ -515,11 +515,12 @@ let sellerSignupMode = false;
         }
         .gm-product-details-dialog {
           box-sizing: border-box !important;
-          width: calc(100vw - 50mm) !important;
-          max-width: calc(100vw - 50mm) !important;
-          max-height: calc(100dvh - 160px) !important;
-          margin: 80px 25mm !important;
-          padding: 7px;
+          width: calc(100vw - 24px) !important;
+          max-width: calc(100vw - 24px) !important;
+          max-height: calc(100dvh - 100px) !important;
+          margin: 50px 12px !important;
+          padding: 10px;
+          border-radius: 16px;
           border-radius: 12px;
         }
         .gm-product-details-header {
@@ -532,11 +533,13 @@ let sellerSignupMode = false;
         .gm-product-details-dialog .gm-product-main-image {
           display: block !important;
           width: 100% !important;
-          height: min(62vh, 480px) !important;
-          max-height: 480px !important;
-          object-fit: cover !important;
+          height: clamp(160px, 32vh, 280px) !important;
+          max-height: 280px !important;
+          object-fit: contain !important;
           object-position: center !important;
           margin: 0 auto 8px !important;
+          background: #f7f9f7 !important;
+          border-radius: 10px;
         }
         .gm-lightbox {
           padding: 0 !important;
@@ -1393,14 +1396,14 @@ ${
     const detailImage = modal.querySelector("img.gm-product-main-image");
     if (detailImage) {
       detailImage.style.setProperty("display", "block", "important");
-      detailImage.style.setProperty("width", "120%", "important");
-      detailImage.style.setProperty("min-width", "120%", "important");
-      detailImage.style.setProperty("max-width", "none", "important");
-      detailImage.style.setProperty("height", "min(58vh, 460px)", "important");
-      detailImage.style.setProperty("max-height", "460px", "important");
-      detailImage.style.setProperty("object-fit", "cover", "important");
+      detailImage.style.setProperty("width", "100%", "important");
+      detailImage.style.setProperty("min-width", "0", "important");
+      detailImage.style.setProperty("max-width", "100%", "important");
+      detailImage.style.setProperty("height", "clamp(160px, 32vh, 280px)", "important");
+      detailImage.style.setProperty("max-height", "280px", "important");
+      detailImage.style.setProperty("object-fit", "contain", "important");
       detailImage.style.setProperty("object-position", "center center", "important");
-      detailImage.style.setProperty("margin", "0 0 8px -10%", "important");
+      detailImage.style.setProperty("margin", "0 auto 8px", "important");
     }
 
     const addButton = modal.querySelector('[data-action="add-cart"]');
