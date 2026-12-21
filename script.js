@@ -529,12 +529,14 @@ let sellerSignupMode = false;
           margin: 0 auto 8px !important;
         }
         .gm-lightbox {
-          padding: 6px !important;
+          padding: 0 !important;
+          inset: 0 !important;
         }
         .gm-lightbox img {
-          width: 100% !important;
-          max-width: 100% !important;
-          max-height: 94vh !important;
+          width: 100vw !important;
+          height: 100dvh !important;
+          max-width: 100vw !important;
+          max-height: 100dvh !important;
           object-fit: contain !important;
         }
         .gm-product-details-dialog .gm-product-gallery {
@@ -858,8 +860,9 @@ let sellerSignupMode = false;
         display: none;
         align-items: center;
         justify-content: center;
-        padding: 20px;
-        background: rgba(0,0,0,.9);
+        padding: 0;
+        overflow: hidden;
+        background: rgba(0,0,0,.96);
       }
 
       .gm-lightbox.open {
@@ -867,9 +870,13 @@ let sellerSignupMode = false;
       }
 
       .gm-lightbox img {
-        max-width: 95%;
-        max-height: 85vh;
-        object-fit: contain;
+        display: block;
+        width: 100vw !important;
+        height: 100dvh !important;
+        max-width: 100vw !important;
+        max-height: 100dvh !important;
+        object-fit: contain !important;
+        margin: 0;
       }
 
       .gm-lightbox button {
