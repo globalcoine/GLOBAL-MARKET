@@ -515,10 +515,10 @@ let sellerSignupMode = false;
         }
         .gm-product-details-dialog {
           box-sizing: border-box !important;
-          width: calc(100vw - 16mm) !important;
-          max-width: calc(100vw - 16mm) !important;
-          max-height: calc(100dvh - 16mm) !important;
-          margin: 8mm !important;
+          width: calc(100vw - 22mm) !important;
+          max-width: calc(100vw - 22mm) !important;
+          max-height: calc(100dvh - 22mm) !important;
+          margin: 11mm !important;
           padding: 7px;
           border-radius: 12px;
         }
