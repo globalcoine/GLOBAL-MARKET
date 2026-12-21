@@ -927,6 +927,22 @@ let sellerSignupMode = false;
           padding: 12px;
         }
       }
+
+      /* Final override: make the product photo use the full modal width */
+      #gm-product-details-modal .gm-product-details-dialog .gm-product-card > img.gm-product-main-image {
+        display: block !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        height: min(58vh, 460px) !important;
+        max-height: 460px !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+        margin: 0 0 8px !important;
+        justify-self: stretch !important;
+        align-self: stretch !important;
+      }
+
     `;
 
     document.head.appendChild(style);
