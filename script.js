@@ -509,12 +509,16 @@ let sellerSignupMode = false;
       @media (max-width: 600px) {
         .gm-product-details-backdrop {
           inset: 0;
-          padding: 4mm;
+          padding: 0;
           align-items: center;
+          justify-content: center;
         }
         .gm-product-details-dialog {
-          width: calc(100% - 8mm);
-          max-height: calc(100dvh - 8mm);
+          box-sizing: border-box !important;
+          width: calc(100vw - 16mm) !important;
+          max-width: calc(100vw - 16mm) !important;
+          max-height: calc(100dvh - 16mm) !important;
+          margin: 8mm !important;
           padding: 7px;
           border-radius: 12px;
         }
