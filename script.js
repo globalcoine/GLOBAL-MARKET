@@ -520,8 +520,19 @@ let sellerSignupMode = false;
           padding: 3px !important;
         }
         .gm-product-details-dialog .gm-product-main-image {
-          height: min(30vh, 220px) !important;
-          max-height: 220px !important;
+          width: 100% !important;
+          height: min(42vh, 320px) !important;
+          max-height: 320px !important;
+          object-fit: contain !important;
+        }
+        .gm-lightbox {
+          padding: 6px !important;
+        }
+        .gm-lightbox img {
+          width: 100% !important;
+          max-width: 100% !important;
+          max-height: 94vh !important;
+          object-fit: contain !important;
         }
         .gm-product-details-dialog .gm-product-gallery {
           gap: 5px !important;
