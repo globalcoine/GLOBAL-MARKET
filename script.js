@@ -1222,6 +1222,8 @@ ${
     modal.className = "gm-product-details-backdrop";
     modal.dataset.action = "close-product-details";
 
+    const initialQuantity = Math.max(0, Math.min(1, safeNumber(product.stock, 0)));
+
     let cardHTML = productCard(product).replace(
       'data-action="open-product-details"',
       ""
@@ -1241,7 +1243,6 @@ ${
           <button`
     );
 
-    const initialQuantity = Math.max(0, Math.min(1, safeNumber(product.stock, 0)));
     modal.dataset.quantity = String(initialQuantity);
 
     modal.innerHTML = `
