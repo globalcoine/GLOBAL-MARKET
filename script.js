@@ -957,39 +957,53 @@ let sellerSignupMode = false;
           padding: 8px 10px !important;
         }
 
-        /* Keep the product image fully visible and the controls reachable on phones. */
+        /* Compact mobile lightbox and keep all controls above the image. */
         #gm-product-lightbox {
-          padding: 68px 58px 76px !important;
+          position: fixed !important;
+          inset: 0 !important;
+          display: none;
+          align-items: center !important;
+          justify-content: center !important;
+          padding: 58px 54px 58px !important;
           box-sizing: border-box !important;
+          overflow: hidden !important;
+        }
+        #gm-product-lightbox.open {
+          display: flex !important;
         }
         #gm-product-lightbox img#gm-lightbox-image {
           display: block !important;
-          width: auto !important;
-          height: auto !important;
-          max-width: 56vw !important;
-          max-height: 44dvh !important;
+          width: 48vw !important;
+          height: 34dvh !important;
+          max-width: 48vw !important;
+          max-height: 34dvh !important;
           object-fit: contain !important;
           object-position: center center !important;
           transform: none !important;
           margin: auto !important;
         }
-        #gm-product-lightbox .gm-lightbox-close {
+        #gm-product-lightbox button {
           position: fixed !important;
-          top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
-          right: 10px !important;
-          z-index: 100010 !important;
-          min-width: 46px !important;
-          min-height: 46px !important;
+          z-index: 100020 !important;
+          min-width: 42px !important;
+          min-height: 42px !important;
+          padding: 8px !important;
+          visibility: visible !important;
+          opacity: 1 !important;
+        }
+        #gm-product-lightbox .gm-lightbox-close {
+          top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+          right: 8px !important;
         }
         #gm-product-lightbox .gm-lightbox-prev {
-          left: 8px !important;
+          left: 6px !important;
           top: 50% !important;
-          z-index: 100010 !important;
+          transform: translateY(-50%) !important;
         }
         #gm-product-lightbox .gm-lightbox-next {
-          right: 8px !important;
+          right: 6px !important;
           top: 50% !important;
-          z-index: 100010 !important;
+          transform: translateY(-50%) !important;
         }
       }
 
