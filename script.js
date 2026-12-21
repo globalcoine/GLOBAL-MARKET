@@ -1408,6 +1408,18 @@ ${
 
     document.body.appendChild(modal);
 
+    // Apply the dialog dimensions inline to prevent competing CSS rules
+    // from overriding the mobile modal size.
+    const detailsDialog = modal.querySelector(".gm-product-details-dialog");
+    if (detailsDialog && window.matchMedia("(max-width: 600px)").matches) {
+      detailsDialog.style.setProperty("box-sizing", "border-box", "important");
+      detailsDialog.style.setProperty("width", "calc(100vw - 176px)", "important");
+      detailsDialog.style.setProperty("max-width", "calc(100vw - 176px)", "important");
+      detailsDialog.style.setProperty("max-height", "calc(100dvh - 232px)", "important");
+      detailsDialog.style.setProperty("margin", "0 auto", "important");
+      detailsDialog.style.setProperty("flex", "0 0 auto", "important");
+    }
+
     // Apply image sizing directly to the modal image so external card styles cannot shrink it.
     const detailImage = modal.querySelector("img.gm-product-main-image");
     if (detailImage) {
