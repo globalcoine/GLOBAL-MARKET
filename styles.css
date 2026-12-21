@@ -3432,3 +3432,5 @@ body:has(#gm-seller-registration-form) .gm-public-home {
     gap: 7px !important;
   }
 }
+
+/* Vercel redeploy trigger — mobile homepage compact styles retained */
