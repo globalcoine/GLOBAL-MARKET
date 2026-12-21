@@ -4951,7 +4951,7 @@ async function uploadSellerBanner(file) {
     const uploadLabel = document.querySelector(
       'label[for="gm-store-banner-file"]'
     );
-    if (uploadLabel) uploadLabel.textContent = "Change Store Banner";
+    if (uploadLabel) uploadLabel.textContent = "Change Photo";
 
     const preview = document.getElementById("gm-store-banner-preview");
 
@@ -5027,7 +5027,7 @@ async function removeSellerBanner() {
     const uploadLabel = document.querySelector(
       'label[for="gm-store-banner-file"]'
     );
-    if (uploadLabel) uploadLabel.textContent = "Upload Store Banner";
+    if (uploadLabel) uploadLabel.textContent = "Upload Photo";
 
     if (oldBannerPath) {
       const { error: removeError } = await supabase.storage
@@ -5076,20 +5076,27 @@ async function sellerScreen() {
 
     <section class="gm-panel gm-seller-dashboard">
 
-      <!-- STORE BANNER UPLOAD CONTROL -->
+      <!-- COMPACT STORE BANNER UPLOAD -->
       <div class="gm-store-banner-section" style="
         display:flex;
-        align-items:center;
-        flex-wrap:wrap;
-        gap:10px;
-        margin-bottom:16px;
+        justify-content:flex-end;
+        margin:0 0 10px;
       ">
         <label
           for="gm-store-banner-file"
           class="gm-button"
-          style="padding:8px 14px; font-size:13px; margin:0;"
+          style="
+            display:inline-flex;
+            align-items:center;
+            gap:5px;
+            padding:5px 9px;
+            font-size:11px;
+            line-height:1.2;
+            margin:0;
+            border-radius:8px;
+          "
         >
-          ${currentSeller?.store_banner_url ? 'Change Store Banner' : 'Upload Store Banner'}
+          ${currentSeller?.store_banner_url ? 'Change Photo' : 'Upload Photo'}
         </label>
 
         <input
@@ -5098,38 +5105,6 @@ async function sellerScreen() {
           accept="image/jpeg,image/png,image/webp"
           style="display:none;"
         >
-
-        <button
-          type="button"
-          id="gm-remove-store-banner"
-          class="gm-button"
-          style="
-            background:#b42318;
-            padding:8px 12px;
-            font-size:13px;
-            margin:0;
-            ${currentSeller?.store_banner_url ? '' : 'display:none;'}
-          "
-        >
-          Remove
-        </button>
-      </div>
-
-      <!-- STORE NAME -->
-      <div class="gm-row">
-
-        <div>
-          <h2>
-            ${escapeHTML(
-              currentSeller?.store_name || "Your Store"
-            )}
-          </h2>
-
-          <p>
-            Manage your store and products.
-          </p>
-        </div>
-
       </div>
 
       <!-- SELLER ACCOUNT -->
