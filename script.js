@@ -956,6 +956,34 @@ let sellerSignupMode = false;
           margin: -8px -8px 8px !important;
           padding: 8px 10px !important;
         }
+
+        /* Keep the product image fully visible and the controls reachable on phones. */
+        #gm-product-lightbox {
+          padding: 54px 12px 64px !important;
+          box-sizing: border-box !important;
+        }
+        #gm-product-lightbox img#gm-lightbox-image {
+          width: 88vw !important;
+          height: 76dvh !important;
+          max-width: 88vw !important;
+          max-height: 76dvh !important;
+          object-fit: contain !important;
+          object-position: center center !important;
+          transform: none !important;
+          margin: auto !important;
+        }
+        #gm-product-lightbox .gm-lightbox-close {
+          position: fixed !important;
+          top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+          right: 12px !important;
+          z-index: 100010 !important;
+          min-width: 44px !important;
+          min-height: 44px !important;
+        }
+        #gm-product-lightbox .gm-lightbox-prev,
+        #gm-product-lightbox .gm-lightbox-next {
+          z-index: 100010 !important;
+        }
       }
 
     `;
