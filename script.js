@@ -925,6 +925,26 @@ let sellerSignupMode = false;
           padding: 12px;
         }
 
+        /* Mobile panels are portaled to body and shown as true overlays. */
+        .gm-floating-window.gm-mobile-portal,
+        [data-floating-panel="seller-add-product"].gm-mobile-portal {
+          position: fixed !important;
+          top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+          left: 50% !important;
+          right: auto !important;
+          bottom: auto !important;
+          transform: translateX(-50%) !important;
+          width: calc(100vw - 24px) !important;
+          max-width: 720px !important;
+          max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 20px) !important;
+          overflow-y: auto !important;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
+          margin: 0 !important;
+          z-index: 1000001 !important;
+          box-sizing: border-box !important;
+        }
+
         /* Keep dashboard panels inside the visible mobile viewport. */
         .gm-floating-window:not([data-floating-panel="seller-add-product"]) {
           position: fixed !important;
@@ -7197,8 +7217,21 @@ function closeFloatingPanels() {
   document.querySelectorAll(
     ".gm-floating-window"
   ).forEach(panel => {
-    panel.classList.remove("open");
+    panel.classList.remove("open", "gm-mobile-portal");
     panel.style.display = "none";
+
+    // Return mobile-portaled panels to their original dashboard location.
+    if (panel.__gmOriginalParent) {
+      const parent = panel.__gmOriginalParent;
+      const next = panel.__gmOriginalNextSibling;
+      if (next && next.parentNode === parent) {
+        parent.insertBefore(panel, next);
+      } else {
+        parent.appendChild(panel);
+      }
+      delete panel.__gmOriginalParent;
+      delete panel.__gmOriginalNextSibling;
+    }
   });
 
   document.querySelectorAll(
@@ -7236,6 +7269,15 @@ function toggleFloatingPanel(panelName, button = null) {
 
   if (isAlreadyOpen) {
     return;
+  }
+
+  // On phones, move the active panel to body so it overlays the page
+  // instead of appearing far below the dashboard content.
+  if (window.matchMedia("(max-width: 700px)").matches) {
+    panel.__gmOriginalParent = panel.parentNode;
+    panel.__gmOriginalNextSibling = panel.nextSibling;
+    panel.classList.add("gm-mobile-portal");
+    document.body.appendChild(panel);
   }
 
   // Create backdrop only for Add Product
