@@ -428,9 +428,14 @@ let sellerSignupMode = false;
       }
 
       .gm-product-details-dialog .gm-product-main-image {
-        height: min(42vh, 360px) !important;
-        max-height: 360px !important;
-        object-fit: contain !important;
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: min(48vh, 420px) !important;
+        max-height: 420px !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+        margin: 0 auto 8px !important;
         background: #f7f9f7 !important;
       }
 
