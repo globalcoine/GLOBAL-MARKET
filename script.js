@@ -936,19 +936,33 @@ let sellerSignupMode = false;
         }
       }
 
-      /* Final override: make the product photo use the full modal width */
+      /* Final mobile-safe product details image sizing */
       #gm-product-details-modal .gm-product-details-dialog .gm-product-card > img.gm-product-main-image {
         display: block !important;
         width: 100% !important;
-        min-width: 100% !important;
+        min-width: 0 !important;
         max-width: 100% !important;
-        height: min(58vh, 460px) !important;
-        max-height: 460px !important;
-        object-fit: cover !important;
+        height: clamp(150px, 30vh, 250px) !important;
+        max-height: 250px !important;
+        object-fit: contain !important;
         object-position: center center !important;
-        margin: 0 0 8px !important;
+        margin: 0 auto 8px !important;
         justify-self: stretch !important;
         align-self: stretch !important;
+      }
+
+      @media (max-width: 600px) {
+        #gm-product-details-modal .gm-product-details-dialog {
+          width: calc(100vw - 24px) !important;
+          max-width: calc(100vw - 24px) !important;
+          max-height: calc(100dvh - 80px) !important;
+          margin: 40px 12px !important;
+          padding: 8px !important;
+        }
+        #gm-product-details-modal .gm-product-details-header {
+          margin: -8px -8px 8px !important;
+          padding: 8px 10px !important;
+        }
       }
 
     `;
