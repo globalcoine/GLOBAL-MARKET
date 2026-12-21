@@ -520,10 +520,12 @@ let sellerSignupMode = false;
           padding: 3px !important;
         }
         .gm-product-details-dialog .gm-product-main-image {
+          display: block !important;
           width: 100% !important;
-          height: min(42vh, 320px) !important;
-          max-height: 320px !important;
+          height: min(62vh, 480px) !important;
+          max-height: 480px !important;
           object-fit: contain !important;
+          margin: 0 auto 8px !important;
         }
         .gm-lightbox {
           padding: 6px !important;
