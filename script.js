@@ -4925,6 +4925,14 @@ async function uploadSellerBanner(file) {
 
     currentSeller.store_banner_url = publicUrl;
 
+    const removeButton = document.getElementById("gm-remove-store-banner");
+    if (removeButton) removeButton.style.display = "inline-flex";
+
+    const uploadLabel = document.querySelector(
+      'label[for="gm-store-banner-file"]'
+    );
+    if (uploadLabel) uploadLabel.textContent = "Change Store Banner";
+
     const preview = document.getElementById("gm-store-banner-preview");
 
     if (preview) {
@@ -4992,6 +5000,14 @@ async function removeSellerBanner() {
     }
 
     currentSeller.store_banner_url = null;
+
+    const removeButton = document.getElementById("gm-remove-store-banner");
+    if (removeButton) removeButton.style.display = "none";
+
+    const uploadLabel = document.querySelector(
+      'label[for="gm-store-banner-file"]'
+    );
+    if (uploadLabel) uploadLabel.textContent = "Upload Store Banner";
 
     if (oldBannerPath) {
       const { error: removeError } = await supabase.storage
