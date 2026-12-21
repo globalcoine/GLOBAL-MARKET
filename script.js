@@ -875,7 +875,9 @@ let sellerSignupMode = false;
         height: 100dvh !important;
         max-width: 100vw !important;
         max-height: 100dvh !important;
-        object-fit: contain !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+        transform: scale(1.12);
         margin: 0;
       }
 
