@@ -959,14 +959,15 @@ let sellerSignupMode = false;
 
         /* Keep the product image fully visible and the controls reachable on phones. */
         #gm-product-lightbox {
-          padding: 54px 12px 64px !important;
+          padding: 68px 58px 76px !important;
           box-sizing: border-box !important;
         }
         #gm-product-lightbox img#gm-lightbox-image {
-          width: 88vw !important;
-          height: 76dvh !important;
-          max-width: 88vw !important;
-          max-height: 76dvh !important;
+          display: block !important;
+          width: auto !important;
+          height: auto !important;
+          max-width: 68vw !important;
+          max-height: 54dvh !important;
           object-fit: contain !important;
           object-position: center center !important;
           transform: none !important;
@@ -974,14 +975,20 @@ let sellerSignupMode = false;
         }
         #gm-product-lightbox .gm-lightbox-close {
           position: fixed !important;
-          top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
-          right: 12px !important;
+          top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+          right: 10px !important;
           z-index: 100010 !important;
-          min-width: 44px !important;
-          min-height: 44px !important;
+          min-width: 46px !important;
+          min-height: 46px !important;
         }
-        #gm-product-lightbox .gm-lightbox-prev,
+        #gm-product-lightbox .gm-lightbox-prev {
+          left: 8px !important;
+          top: 50% !important;
+          z-index: 100010 !important;
+        }
         #gm-product-lightbox .gm-lightbox-next {
+          right: 8px !important;
+          top: 50% !important;
           z-index: 100010 !important;
         }
       }
