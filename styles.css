@@ -3434,3 +3434,77 @@ body:has(#gm-seller-registration-form) .gm-public-home {
 }
 
 /* Vercel redeploy trigger — mobile homepage compact styles retained */
+
+
+/* SELLER MOBILE PANELS — KEEP TITLE AND CLOSE CONTROL VISIBLE */
+@media (max-width: 700px) {
+  .gm-floating-window[data-floating-panel^="seller-"],
+  [data-floating-panel="seller-add-product"] {
+    top: calc(env(safe-area-inset-top, 0px) + 8px) !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: translateX(-50%) !important;
+    width: calc(100vw - 20px) !important;
+    max-width: 680px !important;
+    max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 16px) !important;
+    padding: 12px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    border-radius: 15px !important;
+    box-sizing: border-box !important;
+  }
+
+  .gm-floating-window[data-floating-panel^="seller-"] .gm-floating-window-header,
+  [data-floating-panel="seller-add-product"] .gm-floating-window-header {
+    position: sticky !important;
+    top: -12px !important;
+    z-index: 30 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    min-height: 54px !important;
+    margin: -12px -12px 14px !important;
+    padding: 8px 12px !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e3ebe6 !important;
+    box-sizing: border-box !important;
+  }
+
+  .gm-floating-window[data-floating-panel^="seller-"] .gm-floating-window-header h2,
+  .gm-floating-window[data-floating-panel^="seller-"] .gm-floating-window-header h3,
+  [data-floating-panel="seller-add-product"] .gm-floating-window-header h2,
+  [data-floating-panel="seller-add-product"] .gm-floating-window-header h3 {
+    min-width: 0 !important;
+    margin: 0 !important;
+    font-size: 17px !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .gm-floating-window[data-floating-panel^="seller-"] .gm-floating-close,
+  [data-floating-panel="seller-add-product"] .gm-floating-close {
+    display: inline-flex !important;
+    flex: 0 0 42px !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #e8f1ec !important;
+    color: #147d62 !important;
+    font-size: 27px !important;
+    line-height: 1 !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    touch-action: manipulation !important;
+  }
+}
