@@ -7519,9 +7519,9 @@ function toggleFloatingPanel(panelName, button = null) {
 
            </section>
     `;
-               // Load admin data after dashboard is rendered
-    await loadAdminProducts();
-    await loadAdminSellers();
+    // Load every admin section after the dashboard is rendered.
+    // This includes reviews, which otherwise remain stuck on "Loading reviews...".
+    await loadAdminDashboardData();
   }
 
   // -----------------------------------------------------
