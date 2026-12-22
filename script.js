@@ -3445,6 +3445,12 @@ function addToCart(productId, requestedQuantity = 1) {
       ${header("Create Your Account")}
 
       <section class="gm-panel gm-register-panel">
+        <button
+          type="button"
+          class="gm-register-close"
+          data-action="show-login"
+          aria-label="Close registration"
+          title="Back to Sign In">×</button>
         <h2>Register</h2>
 
         <form id="gm-register-form" class="gm-register-form">
