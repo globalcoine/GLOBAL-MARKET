@@ -960,7 +960,7 @@ let sellerSignupMode = false;
           overscroll-behavior: contain;
           -webkit-overflow-scrolling: touch;
           margin: 0 !important;
-          z-index: 99991 !important;
+          z-index: 1000001 !important;
           box-sizing: border-box !important;
         }
 
