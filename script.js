@@ -7313,6 +7313,16 @@ function toggleFloatingPanel(panelName, button = null) {
   closeFloatingPanels();
 
   if (isAlreadyOpen) {
+    // Closing the Seller Dashboard summary returns to the public products page.
+    if (panelName === "seller-summary") {
+      app.innerHTML = "";
+      setAccountPageVisibility(false);
+      document.getElementById("gm-seller-top-menu")?.remove();
+      document.getElementById("gm-buyer-top-menu")?.remove();
+      document.getElementById("marketplace")?.scrollIntoView({
+        behavior: "smooth"
+      });
+    }
     return;
   }
 
@@ -8477,6 +8487,11 @@ function toggleFloatingPanel(panelName, button = null) {
 
         case "go-marketplace":
           closeFloatingPanels();
+          // Return from account/dashboard screens to the public storefront.
+          app.innerHTML = "";
+          setAccountPageVisibility(false);
+          document.getElementById("gm-seller-top-menu")?.remove();
+          document.getElementById("gm-buyer-top-menu")?.remove();
           document.getElementById("marketplace")?.scrollIntoView({
             behavior: "smooth"
           });
