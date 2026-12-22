@@ -3962,6 +3962,25 @@ updateHeaderAuthButton();
     }
   }
 
+  // Show sellers the public marketplace first, with a direct Dashboard link.
+  function setPublicSellerNavigation(isSeller) {
+    const sellerLink = document.querySelector(
+      '.topbar nav [data-action="become-seller"], .topbar nav [data-action="open-seller-dashboard"]'
+    );
+
+    if (!sellerLink) return;
+
+    if (isSeller) {
+      sellerLink.textContent = "Dashboard";
+      sellerLink.setAttribute("data-action", "open-seller-dashboard");
+      sellerLink.setAttribute("href", "#sell");
+    } else {
+      sellerLink.textContent = "Become a Seller";
+      sellerLink.setAttribute("data-action", "become-seller");
+      sellerLink.setAttribute("href", "#sell");
+    }
+  }
+
   // -----------------------------------------------------
   // LOAD ACCOUNT DASHBOARD
   // -----------------------------------------------------
@@ -3977,6 +3996,7 @@ async function loadDashboard() {
       document.body.classList.remove(
         "gm-account-active"
       );
+      setPublicSellerNavigation(false);
 
       return;
     }
@@ -4003,11 +4023,17 @@ async function loadDashboard() {
       if (error) throw error;
 if (seller) {
   currentSeller = seller;
-  await loadSellerDashboard();
+
+  // Keep the public storefront visible after seller sign-in.
+  setAccountPageVisibility(false);
+  app.innerHTML = "";
+  setPublicSellerNavigation(true);
+  renderFloatingCartButton();
   return;
 }
 
 currentSeller = null;
+setPublicSellerNavigation(false);
 
 // Continue seller registration after email confirmation.
 if (
@@ -8438,6 +8464,10 @@ function toggleFloatingPanel(panelName, button = null) {
           }
           break;
 
+        case "open-seller-dashboard":
+          await loadSellerDashboard();
+          break;
+
         case "go-home":
           closeFloatingPanels();
           document.getElementById("home")?.scrollIntoView({
@@ -9008,6 +9038,7 @@ function toggleFloatingPanel(panelName, button = null) {
         document.body.classList.remove(
           "gm-account-active"
         );
+        setPublicSellerNavigation(false);
 
         authScreen();
         return;
