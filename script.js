@@ -1512,6 +1512,15 @@ ${
             data-product-id="${escapeHTML(product.id)}">
             Add to Cart
           </button>
+
+          <button
+            type="button"
+            class="gm-share-product-button"
+            data-action="share-product"
+            data-product-id="${escapeHTML(product.id)}"
+            aria-label="Share ${escapeHTML(product.name || "product")}">
+            Share Product
+          </button>
         </div>
       </article>
     `;
@@ -1998,6 +2007,51 @@ function selectProductColor(button) {
 }
 
   
+// -----------------------------------------------------
+// ADD TO CART
+// -----------------------------------------------------
+
+async function shareProduct(productId) {
+  const product = publicProducts.find(
+    item => String(item.id) === String(productId)
+  );
+
+  if (!product) {
+    showMessage("Product is no longer available.", "error");
+    return;
+  }
+
+  const shareUrl = new URL("/api/share-product", window.location.origin);
+  shareUrl.searchParams.set("id", String(product.id));
+  const title = product.name || product.name_en || "GLOBAL MARKET product";
+  const price = money(getProductPrice(product));
+  const shareText = `${title} — ${price}`;
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title,
+        text: shareText,
+        url: shareUrl.toString()
+      });
+      return;
+    }
+
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl.toString());
+      showMessage("Product link copied. You can share it on Facebook, TikTok or WhatsApp.", "success");
+      return;
+    }
+
+    window.prompt("Copy this product link:", shareUrl.toString());
+  } catch (error) {
+    if (error?.name !== "AbortError") {
+      console.error("GLOBAL MARKET product share error:", error);
+      showMessage("Could not share this product. Please try again.", "error");
+    }
+  }
+}
+
 // -----------------------------------------------------
 // ADD TO CART
 // -----------------------------------------------------
@@ -8540,6 +8594,10 @@ function toggleFloatingPanel(panelName, button = null) {
           cancelCheckout();
           break;
 
+        case "share-product":
+          await shareProduct(button.dataset.productId);
+          break;
+
         case "add-cart": {
           const detailsModal = button.closest("#gm-product-details-modal");
           const quantity = detailsModal
@@ -9199,6 +9257,33 @@ function toggleFloatingPanel(panelName, button = null) {
     }
     // Finish loading public products.
     await publicProductsTask;
+
+    // Open the exact shared product after its public data is ready.
+    const sharedProductId = searchParams.get("product");
+    if (sharedProductId) {
+      const sharedProduct = publicProducts.find(
+        item => String(item.id) === String(sharedProductId)
+      );
+
+      if (sharedProduct) {
+        openProductDetails(sharedProduct.id);
+        document.getElementById("marketplace")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      } else {
+        showMessage("This product is no longer available.", "error");
+      }
+
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete("product");
+      cleanUrl.searchParams.delete("shop");
+      window.history.replaceState(
+        {},
+        document.title,
+        cleanUrl.pathname + cleanUrl.search + cleanUrl.hash
+      );
+    }
 
     // Process Stripe return after session and account are known.
     try {
