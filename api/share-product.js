@@ -75,6 +75,8 @@ module.exports = async function handler(req, res) {
     const image = product.image_url || (Array.isArray(product.image_urls) ? product.image_urls[0] : "") || "";
     const price = Number(product.price_eur ?? product.price ?? 0);
     const formattedPrice = "€" + (Number.isFinite(price) ? price : 0).toFixed(2);
+    const socialTitle = title + " | " + formattedPrice + " | GLOBAL MARKET";
+    const socialDescription = (formattedPrice + " • Shop Now – Buy Now at International Global Market. " + description).slice(0, 300);
     const productUrl = baseUrl + "/api/share-product?id=" + encodeURIComponent(product.id);
     const shopUrl = baseUrl + "/?product=" + encodeURIComponent(product.id) + "&shop=1";
 
@@ -88,18 +90,20 @@ module.exports = async function handler(req, res) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)} | International Global Market</title>
-  <meta name="description" content="${escapeHtml(description)}">
+  <meta name="description" content="${escapeHtml(socialDescription)}">
   <meta property="og:type" content="product">
   <meta property="og:site_name" content="International Global Market">
-  <meta property="og:title" content="${escapeHtml(title)}">
-  <meta property="og:description" content="${escapeHtml(description)}">
+  <meta property="og:title" content="${escapeHtml(socialTitle)}">
+  <meta property="og:description" content="${escapeHtml(socialDescription)}">
   <meta property="og:url" content="${escapeHtml(productUrl)}">
   ${image ? '<meta property="og:image" content="' + escapeHtml(image) + '">' : ""}
+  ${image ? '<meta property="og:image:alt" content="' + escapeHtml(title) + '">' : ""}
   <meta property="product:price:amount" content="${Number.isFinite(price) ? price.toFixed(2) : "0.00"}">
   <meta property="product:price:currency" content="EUR">
+  <meta property="product:availability" content="in stock">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${escapeHtml(title)}">
-  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:title" content="${escapeHtml(socialTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(socialDescription)}">
   ${image ? '<meta name="twitter:image" content="' + escapeHtml(image) + '">' : ""}
   <style>
     *{box-sizing:border-box}body{margin:0;padding:24px;background:#f7faf8;color:#14221f;font-family:Arial,sans-serif}
