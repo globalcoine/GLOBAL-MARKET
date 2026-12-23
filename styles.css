@@ -3598,3 +3598,23 @@ body:has(#gm-register-form) .gm-register-close {
     min-height: 38px !important;
   }
 }
+
+
+/* PRODUCT SOCIAL SHARING */
+.gm-share-product-button {
+  min-height: 42px;
+  padding: 10px 13px;
+  border: 1px solid #cfe2d8;
+  border-radius: 9px;
+  background: #f2f8f4;
+  color: #147d62;
+  font-size: 13px;
+  font-weight: 700;
+}
+.gm-share-product-button:hover {
+  border-color: #147d62;
+  background: #e8f5ef;
+}
+.gm-product-card > .gm-row {
+  flex-wrap: wrap;
+}
