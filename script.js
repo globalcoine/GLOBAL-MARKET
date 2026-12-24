@@ -6048,8 +6048,10 @@ async function detectProductColors(button) {
       "gm-product-color-checkboxes"
     );
 
+    // Read every checked color in the Add Product form, including
+    // the manual color choices outside the AI color container.
     const checkedColorInputs = Array.from(
-      (colorContainer || form).querySelectorAll('input[name="colors"]:checked')
+      form.querySelectorAll('input[name="colors"]:checked')
     );
 
     const submittedColors = checkedColorInputs
