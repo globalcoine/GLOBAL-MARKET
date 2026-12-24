@@ -9045,8 +9045,10 @@ function toggleFloatingPanel(panelName, button = null) {
     }
   });
 
-  app.addEventListener("change", event => {
-    if (event.target.closest("#gm-add-product-form")) {
+  // The Add Product panel is moved directly under <body> on mobile.
+  // Listen on document so size selection still works after that portal move.
+  document.addEventListener("change", event => {
+    if (event.target instanceof Element && event.target.closest("#gm-add-product-form")) {
       if (event.target.id === "gm-product-size-type") {
         const type = event.target.value;
         const clothing = document.getElementById("gm-clothing-size-options");
