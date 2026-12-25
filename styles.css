@@ -3618,3 +3618,159 @@ body:has(#gm-register-form) .gm-register-close {
 .gm-product-card > .gm-row {
   flex-wrap: wrap;
 }
+
+
+/* =====================================================
+   TEMU-INSPIRED MARKETPLACE GRID (isolated public tiles)
+   ===================================================== */
+#gm-public-products {
+  display: block;
+  margin-top: 22px;
+}
+.gm-public-seller-store { margin: 0 0 28px; }
+.gm-public-store-name { margin: 0 0 14px; font-size: 18px; }
+.gm-public-store-products {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.gm-market-tile {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e6ece8;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(20,50,38,.045);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.gm-market-tile:hover, .gm-market-tile:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(20,70,48,.11);
+  outline: 2px solid rgba(20,125,98,.28);
+}
+.gm-market-tile-image {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #f7f9f7;
+}
+.gm-market-tile-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  object-fit: contain;
+}
+.gm-market-no-image {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  place-items: center;
+  color: #788780;
+  font-size: 12px;
+}
+.gm-market-tile-stock {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.94);
+  color: #40514b;
+  font-size: 10px;
+}
+.gm-market-tile-info { padding: 11px 12px 12px; }
+.gm-market-tile-info h3 {
+  display: -webkit-box;
+  min-height: 38px;
+  margin: 0 0 8px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.gm-market-tile-price {
+  color: #147d62;
+  font-size: 19px;
+  font-weight: 800;
+}
+.gm-market-tile-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+  color: #697773;
+  font-size: 10px;
+}
+.gm-market-view-details {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #edf1ee;
+  color: #147d62;
+  font-size: 11px;
+  font-weight: 700;
+}
+/* Full product view: separate from the compact listing tiles. */
+.gm-product-details-backdrop { padding: 18px; }
+.gm-product-details-dialog {
+  width: min(1040px, 100%);
+  max-height: calc(100dvh - 36px);
+  padding: 20px;
+}
+.gm-product-details-dialog .gm-product-main-image {
+  height: min(58vh, 520px) !important;
+  max-height: 520px !important;
+  object-fit: contain !important;
+}
+.gm-product-details-dialog .gm-product-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 26px;
+  align-items: start;
+}
+.gm-product-details-dialog .gm-product-main-image,
+.gm-product-details-dialog .gm-product-gallery,
+.gm-product-details-dialog .gm-product-video {
+  grid-column: 1;
+}
+.gm-product-details-dialog .gm-product-card h3,
+.gm-product-details-dialog .gm-product-card > p,
+.gm-product-details-dialog .gm-color-options,
+.gm-product-details-dialog .gm-size-options,
+.gm-product-details-dialog .gm-details-quantity,
+.gm-product-details-dialog .gm-product-rating,
+.gm-product-details-dialog .gm-product-card > .gm-row {
+  grid-column: 2;
+}
+.gm-product-details-dialog .gm-product-card h3 { margin-top: 0 !important; }
+@media (max-width: 700px) {
+  .gm-public-store-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gm-market-tile { border-radius: 11px; }
+  .gm-market-tile-info { padding: 9px; }
+  .gm-market-tile-info h3 { font-size: 12px; min-height: 34px; }
+  .gm-market-tile-price { font-size: 17px; }
+  .gm-market-tile-meta { flex-wrap: wrap; font-size: 9px; }
+  .gm-market-view-details { font-size: 10px; }
+  .gm-product-details-backdrop { padding: 0 !important; align-items: stretch; }
+  .gm-product-details-dialog {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 100dvh !important;
+    height: 100dvh;
+    border-radius: 0 !important;
+    padding: 12px !important;
+  }
+  .gm-product-details-dialog .gm-product-card {
+    display: block;
+    padding: 4px !important;
+  }
+  .gm-product-details-dialog .gm-product-main-image {
+    height: 38vh !important;
+    max-height: 340px !important;
+  }
+}
