@@ -3774,3 +3774,42 @@ body:has(#gm-register-form) .gm-register-close {
     max-height: 340px !important;
   }
 }
+
+
+/* Customer policy links in the public footer */
+.gm-legal-footer {
+  display: flex;
+  flex: 1 1 420px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  min-width: 0;
+}
+.gm-legal-footer a {
+  color: #52635b;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.gm-legal-footer a:hover,
+.gm-legal-footer a:focus-visible {
+  color: #147d62;
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 24px 20px;
+  }
+  .gm-legal-footer {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    gap: 10px 14px;
+  }
+  footer > span {
+    text-align: left;
+  }
+}
