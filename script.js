@@ -2196,6 +2196,9 @@ function addToCart(productId, requestedQuantity = 1) {
 
   saveCart(cart);
   renderCart();
+
+  // Automatically open the cart after a successful Add to Cart action.
+  gmCartOpen = true;
   renderFloatingCartButton();
 
   showMessage("Product added to cart.", "success");
