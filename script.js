@@ -1298,6 +1298,33 @@ function header(title = "GLOBAL MARKET") {
   // PUBLIC PRODUCT CARD
   // -----------------------------------------------------
 
+  // Compact marketplace tile: full options stay inside Product Details.
+  function productGridCard(product) {
+    const images = getProductImages(product);
+    const image = getColorImage(product, selectedProductColors[product.id]) || images[0] || "";
+    const stats = reviewStats[product.id] || { average: 0, count: 0 };
+    const title = product.name || product.name_en || "Product";
+    return `
+      <article class="gm-market-tile" data-action="open-product-details"
+        data-product-id="${escapeHTML(product.id)}" tabindex="0" role="button"
+        aria-label="View ${escapeHTML(title)} details">
+        <div class="gm-market-tile-image">
+          ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(title)}" loading="lazy">` : '<div class="gm-market-no-image">No image available</div>'}
+          <span class="gm-market-tile-stock">${safeNumber(product.stock)} in stock</span>
+        </div>
+        <div class="gm-market-tile-info">
+          <h3>${escapeHTML(title)}</h3>
+          <div class="gm-market-tile-price">${money(getProductPrice(product))}</div>
+          <div class="gm-market-tile-meta">
+            <span>${escapeHTML(product.category || "Other")}</span>
+            <span>${stats.count ? `★ ${stats.average.toFixed(1)} · ${stats.count}` : "☆☆☆☆☆"}</span>
+          </div>
+          <span class="gm-market-view-details">View product <span aria-hidden="true">→</span></span>
+        </div>
+      </article>
+    `;
+  }
+
   function productCard(product) {
     const images = getProductImages(product);
     const selectedColor = selectedProductColors[product.id] || "";
@@ -1727,7 +1754,7 @@ ${
             </h2>
 
             <div class="gm-public-store-products">
-              ${products.map(productCard).join("")}
+              ${products.map(productGridCard).join("")}
             </div>
 
           </section>
