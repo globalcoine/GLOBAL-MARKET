@@ -4094,3 +4094,29 @@ body:has(#gm-register-form) .gm-register-close {
   .gm-hero-spark { font-size: 19px; }
   .gm-global-hero::after { bottom: -112px; height: 140px; }
 }
+
+/* Ensure the hero airplane renders consistently on iOS and desktop */
+.gm-global-hero .gm-hero-plane {
+  z-index: 5;
+  display: block !important;
+  width: 112px;
+  height: 72px;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  filter: drop-shadow(0 8px 7px rgba(0, 55, 45, .22));
+}
+.gm-global-hero .gm-hero-plane svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@media (max-width: 700px) {
+  .gm-global-hero .gm-hero-plane {
+    width: 82px;
+    height: 54px;
+    top: 0;
+    right: 4%;
+  }
+}
