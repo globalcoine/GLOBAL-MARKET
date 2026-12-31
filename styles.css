@@ -3813,3 +3813,11 @@ body:has(#gm-register-form) .gm-register-close {
     text-align: left;
   }
 }
+
+
+/* Increase only the mobile header brand name */
+@media (max-width: 700px) {
+  .gm-compact-topbar .brand-name {
+    font-size: 11px !important;
+  }
+}
