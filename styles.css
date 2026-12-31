@@ -4160,3 +4160,110 @@ body:has(#gm-register-form) .gm-register-close {
     z-index: 9 !important;
   }
 }
+
+
+/* COMPACT MOBILE HERO: keep the globe, airplane and shopping bags,
+   but reduce banner height so product cards appear higher on screen. */
+@media (max-width: 700px) {
+  .gm-public-home > .gm-global-hero {
+    min-height: 0 !important;
+    padding: 14px 14px 17px !important;
+    gap: 0 !important;
+  }
+  .gm-public-home .gm-global-hero .eyebrow {
+    margin: 0 0 6px !important;
+    padding: 4px 8px !important;
+    font-size: 8px !important;
+  }
+  .gm-public-home .gm-global-hero h1 {
+    margin: 0 0 7px !important;
+    font-size: clamp(24px, 6.7vw, 29px) !important;
+    line-height: 1.04 !important;
+    letter-spacing: -.8px !important;
+  }
+  .gm-public-home .gm-global-hero .intro {
+    margin: 0 0 8px !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-benefits {
+    gap: 5px 8px !important;
+    margin: 0 0 9px !important;
+    font-size: 8px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-benefits span + span {
+    padding-left: 7px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-benefits i {
+    width: 15px !important;
+    height: 15px !important;
+    font-size: 9px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-global-hero-actions {
+    gap: 7px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-global-hero-actions .primary,
+  .gm-public-home .gm-global-hero .gm-global-hero-actions .gm-start-selling {
+    min-height: 35px !important;
+    padding: 7px 10px !important;
+    border-radius: 8px !important;
+    font-size: 10px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-global-hero-art {
+    display: block !important;
+    height: 126px !important;
+    min-height: 126px !important;
+    margin-top: 2px !important;
+    overflow: visible !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-globe {
+    width: 112px !important;
+    height: 112px !important;
+    left: 34% !important;
+    top: 4% !important;
+    border-width: 3px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-plane {
+    width: 58px !important;
+    height: 39px !important;
+    top: 0 !important;
+    right: 7% !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-bag {
+    width: 45px !important;
+    height: 51px !important;
+    bottom: 0 !important;
+    border-radius: 5px 5px 8px 8px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-bag::before {
+    width: 20px !important;
+    height: 14px !important;
+    top: -11px !important;
+    border-width: 2px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-bag span {
+    font-size: 21px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-bag-green {
+    right: 18% !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-bag-white {
+    right: 3% !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-orbit {
+    top: 35% !important;
+    height: 33% !important;
+    border-width: 2px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-orbit-two {
+    top: 43% !important;
+    border-width: 1px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-global-hero-art .gm-hero-spark {
+    font-size: 13px !important;
+  }
+  .gm-public-home .gm-global-hero::after {
+    bottom: -118px !important;
+    height: 130px !important;
+  }
+}
