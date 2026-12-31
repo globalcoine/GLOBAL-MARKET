@@ -4120,3 +4120,43 @@ body:has(#gm-register-form) .gm-register-close {
     right: 4%;
   }
 }
+
+
+/* FIX: an earlier mobile rule hid every .hero-art element.
+   Re-enable the illustration specifically for the redesigned global hero. */
+.gm-public-home .gm-global-hero .gm-global-hero-art {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+.gm-public-home .gm-global-hero .gm-global-hero-art > * {
+  visibility: visible !important;
+}
+@media (max-width: 700px) {
+  .gm-public-home .gm-global-hero .gm-global-hero-art {
+    display: block !important;
+    height: 215px !important;
+    min-height: 215px !important;
+    margin-top: 8px !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-globe {
+    display: block !important;
+    width: 178px !important;
+    height: 178px !important;
+    left: 23% !important;
+    top: 5% !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-plane {
+    display: block !important;
+    top: 0 !important;
+    right: 3% !important;
+    z-index: 8 !important;
+  }
+  .gm-public-home .gm-global-hero .gm-hero-bag {
+    display: grid !important;
+    z-index: 9 !important;
+  }
+}
